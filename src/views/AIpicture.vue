@@ -53,6 +53,7 @@
                                 type="button"
                                 class="style-list-item"
                                 :class="{ selected: selectedStyleId === style.id }"
+                                :aria-pressed="selectedStyleId === style.id"
                                 :data-style-id="style.id"
                                 @click="selectStyle(style.id)"
                             >
@@ -122,7 +123,9 @@
                 <div class="editor-column">
             <!-- 主输入框 -->
             <div class="prompt-card" :class="{ 'is-focused': isFocused }">
+                <label for="illustration-prompt" class="prompt-label">{{ $i18n.locale === 'en' ? 'Describe your image' : '画面描述' }}</label>
                 <textarea
+                    id="illustration-prompt"
                     ref="promptInput"
                     v-model="subjectScene"
                     class="prompt-textarea"
@@ -181,6 +184,7 @@
                             type="button"
                             class="tool-btn icon-only"
                             :title="$t('aiPicture.addReference') || '添加参考图'"
+                            :aria-label="$t('aiPicture.addReference') || '添加参考图'"
                             @click="triggerReferenceUpload"
                         >
                             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -3456,4 +3460,10 @@ export default {
     }
 
 }
+
+.prompt-label { display: block; margin: 0 4px 8px; color: #302631; font-size: 14px; font-weight: 600; }
+.prompt-card, .inspiration-column { border-color: #e8dfee; background: #fffdf9; box-shadow: 0 3px 16px rgba(57, 35, 67, .05); }
+.prompt-card.is-focused { border-color: #8b5ad0; box-shadow: 0 0 0 3px rgba(124, 58, 237, .14); }
+.prompt-textarea::placeholder { color: #77707d; }
+.style-list-item:focus-visible, .style-tab:focus-visible, .link-btn:focus-visible, .tool-btn:focus-visible { outline: 3px solid #7540ca; outline-offset: 2px; }
 </style>

@@ -2,14 +2,14 @@
 <template>
   <div class="box">
     <ButtonGroup>
-      <Button @click="big">
+      <Button @click="big" :aria-label="$i18n.locale === 'en' ? 'Zoom in' : '放大'">
         <img :src="bigIcon" width="14" height="14" alt="" />
       </Button>
-      <Button @click="small">
+      <Button @click="small" :aria-label="$i18n.locale === 'en' ? 'Zoom out' : '缩小'">
         <img :src="smallIcon" width="14" height="14" alt="" />
       </Button>
-      <Button @click="rSet" icon="ios-expand"></Button>
-      <Button @click="setViewport" icon="md-contract"></Button>
+      <Button @click="rSet" :aria-label="$i18n.locale === 'en' ? 'Actual size' : '实际大小'" icon="ios-expand"></Button>
+      <Button @click="setViewport" :aria-label="$i18n.locale === 'en' ? 'Fit to screen' : '适应屏幕'" icon="md-contract"></Button>
     </ButtonGroup>
   </div>
 </template>
