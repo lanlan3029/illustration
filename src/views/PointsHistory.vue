@@ -10,11 +10,11 @@
         </p>
       </div>
       <div class="ph-header-links">
-        <router-link to="/member/generation-history" class="ph-recharge-link">
-          {{ $t('generationHistory.viewHistory') }} →
+        <router-link to="/member/generation-history" class="ph-recharge-link ph-recharge-link--secondary">
+          <span>{{ $t('generationHistory.viewHistory') }}</span><span class="ph-link-arrow" aria-hidden="true">→</span>
         </router-link>
-        <router-link to="/member/recharge" class="ph-recharge-link">
-          {{ $t('pointsHistory.goRecharge') }} →
+        <router-link to="/member/recharge" class="ph-recharge-link ph-recharge-link--primary">
+          <span>{{ $t('pointsHistory.goRecharge') }}</span><span class="ph-link-arrow" aria-hidden="true">→</span>
         </router-link>
       </div>
     </header>
@@ -324,4 +324,14 @@ export default {
 .ph-item-title { color:#302b32; } .ph-item-time { color:#6e6570; }
 .ph-tab:focus-visible, a:focus-visible { outline:3px solid #7943db; outline-offset:3px; }
 @media(max-width:600px) { .points-history-page { padding:20px 14px 48px; } .ph-header { flex-wrap:wrap; padding:18px; } .ph-header-links { align-items:flex-start; } }
+
+.ph-header-links { flex-direction:row; align-items:center; gap:10px; }
+.ph-recharge-link { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:44px; padding:0 16px; box-sizing:border-box; border:2px solid #30231e; border-radius:12px; color:#30231e; background:#fff; font-size:14px; font-weight:600; line-height:1.4; transition:transform .16s ease, box-shadow .16s ease, background-color .16s ease; }
+.ph-recharge-link--primary { background:#7838e8; color:#fff; box-shadow:3px 3px 0 #30231e; }
+.ph-recharge-link:hover { text-decoration:none; transform:translateY(-2px); box-shadow:3px 3px 0 #30231e; }
+.ph-recharge-link--secondary:hover { background:#f2e9ff; }
+.ph-link-arrow { font-size:18px; line-height:1; }
+@media(max-width:600px) { .ph-header-links { width:100%; align-items:stretch; } .ph-recharge-link { flex:1; padding-inline:10px; } }
+@media(max-width:360px) { .ph-header-links { flex-direction:column; } }
+@media(prefers-reduced-motion:reduce) { .ph-recharge-link { transition:none; } }
 </style>
