@@ -150,11 +150,12 @@
             :class="['content-card', { 'card-deleting': deletingIllId === item._id }]"
             shadow="hover"
           >
-            <div class="card-image" @click="showImagePreview(`https://static.kidstory.cc/${item.content}`)">
+            <div class="card-image" role="button" tabindex="0" :aria-label="($i18n.locale === 'en' ? 'Preview: ' : '预览：') + (item.title || $t('myHomePage.unnamedIllustration'))" @click="showImagePreview(`https://static.kidstory.cc/${item.content}`)" @keydown.enter.prevent="showImagePreview(`https://static.kidstory.cc/${item.content}`)" @keydown.space.prevent="showImagePreview(`https://static.kidstory.cc/${item.content}`)">
               <button
                 type="button"
                 class="card-delete-btn"
                 :title="$t('myHomePage.delete')"
+                :aria-label="$t('myHomePage.delete') + ' · ' + (item.title || $t('myHomePage.unnamedIllustration'))"
                 @click.stop="handleDeleteIll(item)"
               >
                 <el-icon><Delete /></el-icon>
@@ -237,7 +238,7 @@
             :class="['content-card', { 'card-deleting': deletingBookId === item._id }]"
             shadow="hover"
           >
-            <div class="card-image" @click="goReadBook(item._id)">
+            <div class="card-image" role="button" tabindex="0" :aria-label="($i18n.locale === 'en' ? 'Read: ' : '阅读：') + (item.title || $t('myHomePage.unnamedBook'))" @click="goReadBook(item._id)" @keydown.enter.prevent="goReadBook(item._id)" @keydown.space.prevent="goReadBook(item._id)">
               <el-image lazy loading="lazy" decoding="async"
                 :src="$illustrationPreview({ content: getBookCoverUrl(item), cover_thumbnail: item.cover_thumbnail })" @error="$thumbnailFailed(item)"
                 fit="cover"
@@ -315,11 +316,11 @@
           :alt="$t('myHomePage.previewImage')"
           @error="handleImageError"
         />
-        <div class="preview-close" @click="closeImagePreview">
+        <button type="button" class="preview-close" :aria-label="$i18n.locale === 'en' ? 'Close preview' : '关闭预览'" @click="closeImagePreview">
           <el-icon class="preview-close-icon">
             <CloseBold />
           </el-icon>
-        </div>
+        </button>
       </div>
     </div>
   </transition>
@@ -1789,4 +1790,27 @@ overflow: hidden;
 .active-scrollbar{
   height:calc(100vh-140px)
 }
+
+/* Workbench libraries share the existing warm paper, ink and purple language. */
+.container.studio-mode .studio-dash-header { padding:32px clamp(20px,3vw,40px) 22px; }
+.container.studio-mode .studio-dash-header h1 { font-size:clamp(26px,2.5vw,36px); line-height:1.25; color:var(--ks-ink); }
+.container.studio-mode .studio-dash-header p { color:var(--ks-muted); line-height:1.7; }
+.container.studio-mode .card-container { height:auto; min-height:320px; max-height:none; overflow:visible; padding:24px clamp(20px,3vw,40px) 56px; margin:0; background:transparent; border-radius:0; box-shadow:none; }
+.container.studio-mode .card-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr)); gap:20px; align-items:stretch; }
+.container.studio-mode .content-card { border:2px solid var(--ks-ink); border-radius:16px; overflow:hidden; background:#fff; box-shadow:3px 3px 0 var(--ks-blue); cursor:default; }
+.container.studio-mode .content-card :deep(.el-card__body) { padding:0; display:flex; flex-direction:column; height:100%; }
+.container.studio-mode .card-image { height:auto; aspect-ratio: 4 / 3; border-radius:0; background:#fff9ee; border-bottom:2px solid var(--ks-ink); }
+.container.studio-mode .card-image:focus-visible, .container.studio-mode button:focus-visible { outline:3px solid #7841d8; outline-offset:3px; }
+.container.studio-mode .card-content { padding:16px; gap:10px; }
+.container.studio-mode .card-header, .container.studio-mode .book-labels, .container.studio-mode .card-description { margin:0; }
+.container.studio-mode .card-title { font-size:16px; line-height:1.45; overflow-wrap:anywhere; }
+.container.studio-mode .card-actions { gap:8px; padding-top:4px; }
+.container.studio-mode .card-actions :deep(.el-button) { min-height:40px; border-radius:9px; font-size:13px; }
+.container.studio-mode .card-delete-btn { width:40px; height:40px; }
+.container.studio-mode .book-source-filters { gap:10px; margin-bottom:24px; }
+.container.studio-mode .book-source-filters :deep(.el-button) { min-height:40px; border-radius:10px; padding-inline:16px; }
+.container.studio-mode .empty-state { min-height:240px; height:auto; border:2px dashed #dbcce1; border-radius:16px; background:#fffdf9; color:#625a66; }
+@media(max-width:768px) { .container.studio-mode .studio-dash-header { padding:24px 16px 18px; } .container.studio-mode .card-container { padding:20px 16px 40px; } .container.studio-mode .card-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .container.studio-mode .card-content { padding:12px; } .container.studio-mode .card-actions { grid-template-columns:1fr; } .container.studio-mode .card-actions :deep(.el-button) { min-height:44px; } }
+@media(max-width:360px) { .container.studio-mode .card-grid { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { .container.studio-mode .content-card { transition:none; } }
 </style>

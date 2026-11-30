@@ -21,14 +21,21 @@
       <el-button v-if="!pickMode" type="primary" @click="goNew">{{ $t('characterStudio.createNew') }}</el-button>
     </div>
 
-    <div v-else class="cs-dash-grid">
+    <template v-else>
+    <div class="cs-dash-tools">
+      <label class="cs-search-label" for="character-search">{{ $i18n.locale === 'en' ? 'Find a character' : '查找角色' }}</label>
+      <input id="character-search" v-model.trim="characterQuery" type="search" :placeholder="$i18n.locale === 'en' ? 'Search by name' : '按角色名称搜索'" />
+      <span class="cs-count" role="status">{{ $i18n.locale === 'en' ? `${filteredCharacters.length} characters` : `共 ${filteredCharacters.length} 个角色` }}</span>
+    </div>
+    <p v-if="!filteredCharacters.length" class="cs-search-empty">{{ $i18n.locale === 'en' ? 'No matching characters. Try another name.' : '没有找到匹配的角色，试试其他名称。' }}</p>
+    <div class="cs-dash-grid">
       <button v-if="!pickMode" type="button" class="cs-card cs-card--new" @click="goNew">
         <div class="cs-card-new-icon">+</div>
         <span>{{ $t('characterStudio.createNew') }}</span>
       </button>
 
       <div
-        v-for="item in characters"
+        v-for="item in filteredCharacters"
         :key="item.id || item._id"
         class="cs-card cs-card--character"
         role="group"
@@ -60,6 +67,7 @@
         </div>
       </div>
     </div>
+    </template>
   </div>
 </template>
 
@@ -78,10 +86,15 @@ export default {
     return {
       loading: false,
       characters: [],
+      characterQuery: '',
       deletingId: null,
     };
   },
   computed: {
+    filteredCharacters() {
+      const query = this.characterQuery.toLocaleLowerCase();
+      return query ? this.characters.filter(item => String(item.character_name || item.name || '').toLocaleLowerCase().includes(query)) : this.characters;
+    },
     pickMode() {
       return this.$route.query.pickForGroup === '1';
     },
@@ -239,4 +252,15 @@ export default {
   .cs-card.cs-card--new { min-height: 180px; }
   .cs-card-actions :deep(.el-button) { min-height: 44px; }
 }
+
+.cs-dash-tools { display:flex; align-items:center; gap:12px; margin: -8px 0 24px; flex-wrap:wrap; }
+.cs-search-label { color:var(--ks-ink); font-size:14px; font-weight:600; }
+.cs-dash-tools input { width:min(300px,100%); min-height:44px; padding:10px 14px; border:1.5px solid #d5c6d7; border-radius:12px; background:#fff; color:var(--ks-ink); font:inherit; }
+.cs-dash-tools input:focus-visible, .cs-card button:focus-visible { outline:3px solid #7841d8; outline-offset:3px; }
+.cs-count { color:#6e626b; font-size:13px; }
+.cs-search-empty { padding:18px; border-radius:12px; background:#fff9ec; color:#62565f; }
+.cs-card-actions :deep(.cs-action-btn--full) { background:var(--ks-primary); color:#fff; }
+.cs-card-meta { gap:10px; }
+@media(max-width:768px) { .cs-dash-tools input { flex:1 1 180px; } .cs-dash-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .cs-card-meta { padding:12px; } .cs-card-name { font-size:16px; } .cs-card-actions { grid-template-columns:1fr; } .cs-card-actions :deep(.cs-action-btn--full) { grid-column:auto; } .cs-card.cs-card--new { min-height:200px; font-size:16px; } }
+@media(max-width:360px) { .cs-dash-grid { grid-template-columns:1fr; } }
 </style>
