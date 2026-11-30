@@ -30,6 +30,7 @@
         type="button"
         class="ph-tab"
         :class="{ active: activeKind === tab.key }"
+        :aria-pressed="activeKind === tab.key"
         @click="switchKind(tab.key)"
       >
         {{ $t(tab.label) }}
@@ -312,4 +313,15 @@ export default {
     flex-direction: column;
   }
 }
+
+.points-history-page { max-width:900px; padding:36px 20px 64px; }
+.ph-header { padding:24px; border:2px solid #30231e; border-radius:18px; background:#fff9ed; box-shadow:4px 4px 0 #ffe47a; align-items:center; }
+.ph-header h1 { color:#30231e; font-size:30px; }
+.ph-balance { color:#5e5258; } .ph-balance strong { color:#7134cf; font-size:26px; }
+.ph-tab { min-height:44px; border:1.5px solid #d7cbd9; color:#413640; }
+.ph-tab.active { background:#7838e8; border-color:#7838e8; }
+.ph-list { border:1px solid #e7dce8; box-shadow:none; overflow:hidden; }
+.ph-item-title { color:#302b32; } .ph-item-time { color:#6e6570; }
+.ph-tab:focus-visible, a:focus-visible { outline:3px solid #7943db; outline-offset:3px; }
+@media(max-width:600px) { .points-history-page { padding:20px 14px 48px; } .ph-header { flex-wrap:wrap; padding:18px; } .ph-header-links { align-items:flex-start; } }
 </style>

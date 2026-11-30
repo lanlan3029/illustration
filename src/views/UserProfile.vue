@@ -7,13 +7,14 @@
   </button>
 </div>
 <div class="box">
+<header class="profile-heading"><h1>{{ $t('nav.accountSettings') }}</h1><p>{{ $i18n.locale === 'en' ? 'Manage your profile information.' : '管理你的头像和个人资料。' }}</p></header>
 <el-form ref="form" :model="form" label-width="120px" label-position="left">
     <el-form-item :label="$t('userProfile.avatar')">
       <div v-if="form.avatar && form.avatar.trim()" class="hasImg">
         <el-avatar shape="square" :size="120" :src="form.avatar"></el-avatar>
-        <span class="editIcon" @click="editAvatar">
+        <button type="button" class="editIcon" :aria-label="$i18n.locale === 'en' ? 'Remove avatar' : '移除头像'" @click="editAvatar">
           <el-icon><Delete /></el-icon>
-        </span>
+        </button>
       </div>
       <div v-else>
         <el-upload
@@ -659,4 +660,13 @@ export default {
         width: 88px !important;
     }
 }
+
+.container { width:100%; box-sizing:border-box; background:#fffcf5; }
+.box { height:auto; min-height:0; border:2px solid #30231e; border-radius:18px; box-shadow:4px 4px 0 #f8df72; box-sizing:border-box; }
+.profile-heading { margin-bottom:28px; padding-bottom:20px; border-bottom:1px solid #e8dfe7; text-align:left; }
+.profile-heading h1 { margin:0 0 8px; font-size:30px; color:#30231e; } .profile-heading p { margin:0; color:#665b63; }
+.box :deep(.el-input__wrapper), .box :deep(.el-textarea__inner) { border-radius:9px; min-height:42px; }
+.box :deep(.el-button--primary) { background:#7838e8; border-color:#7838e8; min-height:44px; }
+.editIcon { border:0; cursor:pointer; } .editIcon:focus-visible, .profile-link-item:focus-visible { outline:3px solid #7943db; outline-offset:3px; }
+@media(max-width:600px) { .container { padding:20px 14px 48px; } .box { padding:22px 16px; } .box :deep(.el-form-item) { display:block; margin-bottom:20px; } .box :deep(.el-form-item__label) { width:auto !important; float:none; } }
 </style>

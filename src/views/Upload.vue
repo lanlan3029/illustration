@@ -1,6 +1,7 @@
 <template>
     <div class="upload-page">
         <div class="upload-container">
+            <header class="upload-heading"><h1>{{ $i18n.locale === 'en' ? 'Share your work' : '上传作品' }}</h1><p>{{ $i18n.locale === 'en' ? 'Choose what you would like to share.' : '选择要上传的内容，让更多人看到你的创作。' }}</p></header>
             <router-link v-if="isAdmin" to="/admin/books" class="admin-entry">管理后台 →</router-link>
           
             <div class="upload-cards">
@@ -240,4 +241,18 @@ export default {
     }
 }
 
+
+.upload-page { align-items:flex-start; background:#fffcf5; padding:40px 20px 64px; }
+.upload-heading { text-align:left; margin:0 0 24px; }
+.upload-heading h1 { margin:0 0 8px; font-size:clamp(28px,3vw,38px); color:#291d19; }
+.upload-heading p { margin:0; color:#6c6065; line-height:1.6; }
+.upload-cards { grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); }
+.card { border:2px solid #291d19; border-radius:18px; box-shadow:4px 4px 0 #f8df72; background:#fff; }
+.card-content { min-height:240px; padding:28px; box-sizing:border-box; }
+.icon-wrapper, .upload-card:nth-child(2) .icon-wrapper { background:#efe5ff; color:#7134c9; border:2px solid #291d19; box-shadow:3px 3px 0 #291d19; }
+.card-icon { color:#7134c9; }
+.card-title { color:#291d19; }
+.card-desc { color:#665a61; }
+.upload-card:focus-visible, .admin-entry:focus-visible { outline:3px solid #7943db; outline-offset:4px; }
+@media(max-width:600px) { .upload-page { padding:24px 16px 48px; } .upload-cards { gap:14px; } .card, .card-content { min-height:190px; } }
 </style>

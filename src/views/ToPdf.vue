@@ -24,10 +24,10 @@
         </div>
       </header>
 
-      <div v-if="!totalPages" class="topdf-empty" @click="handleBack">
+      <button v-if="!totalPages" type="button" class="topdf-empty" @click="handleBack">
         <span class="topdf-empty-icon">+</span>
         <span>{{ $t('toPdf.addIllustrations') }}</span>
-      </div>
+      </button>
 
       <template v-else>
       <!-- 书册预览：全屏时 Teleport 到 body -->
@@ -2191,5 +2191,8 @@ export default {
     height: 36px;
   }
 }
+
+.topdf-empty { width:100%; font:inherit; cursor:pointer; }
+.topdf-empty:focus-visible, .topdf-back:focus-visible, .topdf-fs-btn:focus-visible { outline:3px solid #7943db; outline-offset:3px; }
 </style>
 

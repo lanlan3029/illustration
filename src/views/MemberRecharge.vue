@@ -64,11 +64,13 @@
               <span>充值套餐</span>
             </div>
           </template>
-          <div class="recharge-packages">
+          <div class="recharge-packages" role="radiogroup" aria-label="充值套餐">
             <!-- 限时特惠套餐 -->
             <div
               class="package-item limited-package"
               :class="{ 'active': selectedPackage === 'limited' }"
+              role="radio" tabindex="0" :aria-checked="selectedPackage === 'limited'"
+              @keydown.enter.prevent="selectPackage('limited')" @keydown.space.prevent="selectPackage('limited')"
               @click="selectPackage('limited')">
               <div class="limited-badge">限时特惠</div>
               <div class="package-header">
@@ -93,6 +95,8 @@
             <div 
               class="package-item" 
               :class="{ 'active': selectedPackage === 'basic' }"
+              role="radio" tabindex="0" :aria-checked="selectedPackage === 'basic'"
+              @keydown.enter.prevent="selectPackage('basic')" @keydown.space.prevent="selectPackage('basic')"
               @click="selectPackage('basic')">
               <div class="package-header">
                 <h3>基础套餐</h3>
@@ -116,6 +120,8 @@
             <div 
               class="package-item"
               :class="{ 'active': selectedPackage === 'standard' }"
+              role="radio" tabindex="0" :aria-checked="selectedPackage === 'standard'"
+              @keydown.enter.prevent="selectPackage('standard')" @keydown.space.prevent="selectPackage('standard')"
               @click="selectPackage('standard')">
               <div class="package-header">
                 <h3>标准套餐</h3>
@@ -966,5 +972,15 @@ export default {
     border-radius: var(--kid-radius, 16px);
   }
 }
+
+.member-recharge-container { background:#fffcf5; }
+.content-wrapper { min-height:0; align-items:stretch; justify-content:flex-start; }
+.main-content { width:100%; max-width:1050px; align-items:flex-start; }
+.main-content .left-section { flex:1 1 260px; } .main-content .recharge-card { flex:2 1 580px; }
+.points-card { background:#7340c6; border:2px solid #30231e; border-radius:16px; box-shadow:4px 4px 0 #f8df72; }
+.info-card, .recharge-card { border:2px solid #30231e; border-radius:16px; background:#fff; }
+.package-item { border-radius:12px; } .package-item.active { border-color:#7838e8; box-shadow:0 0 0 2px #e3d4ff; }
+.package-item:focus-visible, .points-history-link:focus-visible { outline:3px solid #7943db; outline-offset:3px; }
+@media(max-width:768px) { .member-recharge-container { padding:20px 14px 48px; } .main-content { flex-direction:column; } .main-content .left-section, .main-content .recharge-card { width:100%; flex:auto; } }
 </style>
 

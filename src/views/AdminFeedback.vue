@@ -66,4 +66,9 @@ export default {
 .content { flex:1; min-width:0; padding:36px; max-width:1000px; } header { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-bottom:24px; } h1 { margin:0 0 10px; font-size:28px; } header p { margin:0; color:#737885; font-size:14px; }
 .list { margin-top:16px; }.item { background:#fff; border:1px solid #e9eaf0; border-radius:14px; padding:24px; margin-bottom:16px; }.meta { display:flex; gap:16px; color:#737885; font-size:14px; }.item label { display:block; margin:18px 0 8px; font-weight:600; }.actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:18px; }.actions .el-button { margin:0; }.pagination { display:flex; justify-content:center; align-items:center; gap:14px; }
 @media(max-width:768px) { .admin-page { flex-direction:column; }.sidebar { width:auto; padding:16px; display:flex; flex-wrap:wrap; gap:8px; border-right:0; border-bottom:1px solid #e8e9ef; }.brand { width:100%; margin:0 0 6px; font-size:18px; }.brand span { display:inline; margin-left:10px; }.sidebar a { padding:8px 12px; margin:0; }.content { padding:20px 14px; }.item { padding:18px; } }
+
+.admin-page { background:#fffcf5; color:#30231e; } .sidebar { background:#fffaf1; border-color:#e9dfe7; }
+.sidebar a.active { color:#5e23b5; background:#eee1ff; } .sidebar a:hover { background:#f9ebbd; }
+.content :deep(.el-button--primary) { background:#7838e8; border-color:#7838e8; }
+.sidebar a:focus-visible, .content :deep(button:focus-visible) { outline:3px solid #7943db; outline-offset:3px; }
 </style>

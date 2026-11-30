@@ -82,7 +82,7 @@
                     }"
                     type="button"
                     :aria-pressed="collectBookArr.includes(item._id)"
-                    :aria-label="collectBookArr.includes(item._id) ? $t('books.cancelCollect') || 'uncollect' : $t('books.collect') || 'collect'"
+                    :aria-label="(collectBookArr.includes(item._id) ? ($i18n.locale === 'en' ? 'Remove from favorites' : '取消收藏') : ($i18n.locale === 'en' ? 'Add to favorites' : '收藏')) + ' · ' + item.title"
                     @click.stop="handleCollectClick(item._id)"
                   >
                     <span
@@ -539,4 +539,8 @@ button:focus-visible, input:focus-visible, .book-title a:focus-visible { outline
 @media (max-width: 850px) { .items { grid-template-columns: repeat(3, minmax(0, 1fr)); } .library-header { align-items: flex-start; } .library-search { width: 300px; } h2 span { display: block; margin-left: 0; } }
 @media (max-width: 600px) { .content-left { width: auto; padding: 24px 14px 32px; } .library-header { flex-direction: column; gap: 18px; } h1 { font-size: 28px; } .library-search { width: 100%; box-sizing: border-box; } .books-toolbar { gap: 12px; padding: 14px; align-items: flex-start; } .toolbar-label { padding-top: 7px; } .category-chip { padding: 5px 12px; font-size: 13px; } .category-scroll { gap: 8px; } .results-toolbar { align-items: flex-start; flex-direction: column; } h2 { font-size: 20px; } h2 span { display: inline-block; margin-left: 8px; } .items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .book-card { padding: 7px; } .book-title { font-size: 14px; line-height: 22px; height: 44px; } .category-tag { padding: 0 8px; } }
 @media (prefers-reduced-motion: reduce) { .book-card { transition: none; } }
+
+.library-search :deep(input):focus-visible, .category-chip:focus-visible, .cover-fab:focus-visible, .book-title a:focus-visible { outline:3px solid #7943db; outline-offset:3px; }
+.cover-fab { min-width:44px; min-height:44px; }
+@media(max-width:768px) { .library-header { gap:16px; } .book-title { line-height:1.45; } }
 </style>

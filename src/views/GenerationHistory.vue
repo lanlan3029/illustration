@@ -13,7 +13,7 @@
     <div v-loading="loading" class="gh-grid-wrap">
       <div v-if="list.length" class="gh-grid">
         <article v-for="item in list" :key="item.id" class="gh-card">
-          <button type="button" class="gh-thumb-btn" @click="previewItem(item)">
+          <button type="button" class="gh-thumb-btn" :aria-label="($i18n.locale === 'en' ? 'Preview: ' : '预览：') + (item.title || sourceLabel(item.source))" @click="previewItem(item)">
             <img :src="item.image_url" :alt="item.title" class="gh-thumb" loading="lazy" />
           </button>
           <div class="gh-meta">
@@ -283,4 +283,14 @@ export default {
     grid-template-columns: 1fr;
   }
 }
+
+.gen-history-page { max-width:1120px; padding:36px 20px 64px; }
+.gh-header { align-items:center; padding:22px 24px; border:2px solid #30231e; border-radius:18px; background:#fff9ed; box-shadow:4px 4px 0 #ffe47a; }
+.gh-header h1 { color:#30231e; font-size:30px; } .gh-header p, .gh-time { color:#665b63; line-height:1.6; }
+.gh-grid { gap:20px; } .gh-card { border:2px solid #30231e; border-radius:16px; box-shadow:3px 3px 0 #a8e1ef; }
+.gh-thumb-btn { background:#fff9ed; } .gh-meta { padding:16px; } .gh-prompt { color:#51474f; line-height:1.6; }
+.gh-actions :deep(.el-button) { min-height:40px; } .gh-actions :deep(.el-button--primary) { background:#7838e8; border-color:#7838e8; }
+.gh-thumb-btn:focus-visible, .gh-link:focus-visible { outline:3px solid #7943db; outline-offset:3px; }
+@media(max-width:600px) { .gen-history-page { padding:20px 14px 48px; } .gh-header { flex-wrap:wrap; padding:18px; } .gh-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .gh-meta { padding:12px; } .gh-actions { display:flex; flex-wrap:wrap; gap:8px; } .gh-actions :deep(.el-button) { margin:0; } }
+@media(max-width:360px) { .gh-grid { grid-template-columns:1fr; } }
 </style>
