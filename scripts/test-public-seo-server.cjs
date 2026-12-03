@@ -14,6 +14,9 @@ test('public HTTP rendering, privacy, deep links and real error statuses', async
   await fs.writeFile(path.join(directory, 'sitemap-pages.xml'), '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>')
   await fs.mkdir(path.join(directory, 'js'))
   await fs.writeFile(path.join(directory, 'js/app.js'), 'console.log("ok")')
+  await fs.mkdir(path.join(directory, 'promptbase-review'))
+  await fs.writeFile(path.join(directory, 'promptbase-review/index.html'), '<h1>Review</h1>')
+  await fs.writeFile(path.join(directory, 'promptbase-review/data.json'), '[]')
   const id = 'a'.repeat(24), privateId = 'b'.repeat(24), deletedId = 'c'.repeat(24)
   const work = { _id: id, title: '小熊的故事', description: '雨后的森林', is_public: 1, status: 0, content_snapshot: [{ path: 'upload/cover.jpg', title: '封面' }] }
   const post = { slug: 'bear', title: '故事分镜教程', excerpt: '一步一步完成绘本', coverImageUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3foAAAAASUVORK5CYII=', htmlContent: '<h2>分镜</h2><p>保持角色特征</p><script>alert(1)</script><a href="javascript:alert(1)">bad</a><img src="https://example.com/a.jpg" onerror="bad()">' }
@@ -38,6 +41,12 @@ test('public HTTP rendering, privacy, deep links and real error statuses', async
   t.after(async () => { await new Promise(resolve => server.close(resolve)); await fs.rm(directory, { recursive: true, force: true }) })
   const origin = `http://127.0.0.1:${server.address().port}`
   const get = async (p, options) => { const r = await fetch(origin + p, options); return { r, html: await r.text() } }
+  const review = await get('/promptbase-review')
+  assert.equal(review.r.status, 200)
+  assert.equal(review.r.headers.get('x-robots-tag'), 'noindex, follow')
+  assert.match(review.html, /Review/)
+  assert.equal((await get('/promptbase-review/data.json')).html, '[]')
+  assert.equal((await get('/promptbase-review', { method: 'HEAD' })).html, '')
   for (const p of ['/books', '/illustration', '/blog']) {
     const { r, html } = await get(p, { headers: { Cookie: 'private=secret', Authorization: 'Bearer secret' } })
     assert.equal(r.status, 200)

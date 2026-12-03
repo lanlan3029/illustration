@@ -102,6 +102,18 @@ function createSeoServer({ directory = path.resolve(__dirname, '../dist'), apiOr
       }
       if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, { Allow: 'GET, HEAD' }); res.end(); return }
       const pathname = url.pathname.replace(/\/+$/, '') || '/'
+      if (pathname === '/promptbase-review' || pathname === '/promptbase-review/index.html' || pathname === '/promptbase-review/data.json') {
+        const isData = pathname.endsWith('/data.json')
+        try {
+          const data = await fs.readFile(path.join(directory, 'promptbase-review', isData ? 'data.json' : 'index.html'))
+          res.writeHead(200, { 'Content-Type': isData ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, follow' })
+          res.end(req.method === 'HEAD' ? undefined : data)
+        } catch (error) {
+          if (error.code !== 'ENOENT') throw error
+          send(404, 'Not found')
+        }
+        return
+      }
       // Caddy serves these in production; support the same assets for local smoke tests.
       const mimeTypes = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.txt': 'text/plain', '.xml': 'application/xml' }
       if (/^\/(js|css|img|images|blog-assets|fonts)\//.test(pathname) || /^\/(favicon[^/]*|android-chrome[^/]*|apple-touch-icon[^/]*|site.webmanifest|robots.txt|sitemap(?:-pages)?\.xml)$/.test(pathname)) {
