@@ -277,7 +277,7 @@ function findSpecialMatchInList(list, special) {
  * API 未入库时，用本地 handraw 全库索引补全 279 条（与 upload 脚本 id 1000+编号 一致）。
  * @param {NormalizedStyle[]} list
  */
-export function mergeHandrawLibraryStyles(list, locale = 'zh') {
+export function mergeHandrawLibraryStyles(list, locale = 'zh', { addMissing = true } = {}) {
   const out = Array.isArray(list) ? [...list] : []
   const byId = new Set(out.map((s) => Number(s.id)).filter((n) => n > 0))
   const loc = locale === 'en' ? 'en' : 'zh'
@@ -291,7 +291,7 @@ export function mergeHandrawLibraryStyles(list, locale = 'zh') {
           loc === 'en'
             ? (row.basePromptEn || row.basePrompt)
             : row.basePrompt
-        if (bp && (!existing.basePrompt || /^Handraw/i.test(String(existing.basePrompt)) || /^风格编号/i.test(String(existing.basePrompt)))) {
+        if (bp && !existing.basePrompt && !existing.elementDetails) {
           existing.basePrompt = bp
         }
         existing.prependBaseOnGenerate = true
@@ -300,6 +300,7 @@ export function mergeHandrawLibraryStyles(list, locale = 'zh') {
       }
       continue
     }
+    if (!addMissing) continue
     const artStyle = loc === 'en' ? row.art_style_en : row.art_style_zh
     const basePrompt =
       loc === 'en'
@@ -365,7 +366,6 @@ export function mergeLocalSpecialIllustrationStyles(apiItems, t) {
         || special.key === 'truePhotoAbstractPanel'
         || special.key === 'scenesGatheredZine'
         || special.key === 'sceneDistillationZine'
-        || isHandrawIllustrationStyle(special)
       const base = String(
         preferLocalBase
           ? (special.basePrompt || special.elementDetails || existing.basePrompt || existing.elementDetails || '')
@@ -375,6 +375,7 @@ export function mergeLocalSpecialIllustrationStyles(apiItems, t) {
       existing.elementDetails = ''
       continue
     }
+    if (isHandrawIllustrationStyle(special)) continue
     // 本地兜底追加时避开已占用 id
     let id = Number(special.id) || 0
     if (!id || usedIds.has(id)) {
@@ -421,7 +422,8 @@ export async function loadIllustrationStyles(options = {}) {
       if (normalized.length) {
         const merged = mergeHandrawLibraryStyles(
           t ? mergeLocalSpecialIllustrationStyles(normalized, t) : normalized,
-          locale
+          locale,
+          { addMissing: false }
         )
         cache.items = merged
         cache.locale = locale

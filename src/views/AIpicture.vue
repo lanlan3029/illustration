@@ -21,7 +21,7 @@
                             <input ref="styleSearchInput" v-model="styleSearchQuery" type="search" :aria-label="$t('aiPicture.searchStylesPlaceholder')" :placeholder="$t('aiPicture.searchStylesPlaceholder')" @keydown.esc="toggleStyleSearch" />
                             <button v-if="styleSearchQuery" type="button" class="link-btn" @click="styleSearchQuery = ''">{{ $t('aiPicture.clearStyleSearch') }}</button>
                         </form>
-                        <p v-if="isSearchingStyles" class="style-search-status" role="status">{{ $t('aiPicture.styleSearchCount', { count: visibleStyles.length + visibleOaiItems.length + visibleChristmasItems.length }) }}</p>
+                        <p v-if="isSearchingStyles" class="style-search-status" role="status">{{ $t('aiPicture.styleSearchCount', { count: visibleStyles.length }) }}</p>
 
                         <div
                             class="style-tab-row"
@@ -44,7 +44,7 @@
                         </div>
 
                         <div class="style-list" ref="styleListRef">
-                            <p v-if="!stylesLoading && !displayedStyles.length && !((activeStyleCategory === 'skill' || isSearchingStyles) && displayedOaiItems.length) && !((activeStyleCategory === 'christmas' || isSearchingStyles) && visibleChristmasItems.length)" class="style-empty-state">
+                            <p v-if="!stylesLoading && !displayedStyles.length" class="style-empty-state">
                                 {{ $t(isSearchingStyles ? 'aiPicture.styleSearchEmpty' : 'aiPicture.styleCategoryEmpty') }}
                             </p>
                             <button
@@ -73,49 +73,9 @@
                                 <span class="style-list-item-text">{{ style.artStyle }}</span>
                             </button>
 
-                            <template v-if="activeStyleCategory === 'skill' || isSearchingStyles">
-                                <button
-                                    v-for="item in displayedOaiItems"
-                                    :key="'oai-' + item.id"
-                                    type="button"
-                                    class="style-list-item"
-                                    :class="{ selected: selectedOaiTemplateId === item.id }"
-                                    :title="item.description || item.title"
-                                    @click="selectOaiTemplate(item)"
-                                >
-                                    <div
-                                        v-if="item.image"
-                                        class="style-list-item-thumb"
-                                        @mouseenter="enterStylePreview($event, item.image, item.title)"
-                                        @mouseleave="beginLeaveStylePreview"
-                                    >
-                                        <img
-                                            v-lazy-style-image="item.image"
-                                            :alt="item.title"
-                                            class="style-list-item-img"
-                                            decoding="async"
-                                        />
-                                    </div>
-                                    <div v-else class="style-list-item-thumb">
-                                        <div class="style-list-item-img style-list-item-fallback" aria-hidden="true" />
-                                    </div>
-                                    <span class="style-list-item-text">{{ item.title }}</span>
-                                </button>
-                            </template>
-                            <template v-if="activeStyleCategory === 'christmas' || isSearchingStyles">
-                                <button v-for="item in displayedChristmasItems" :key="item.id" type="button" class="style-list-item" :class="{ selected: selectedOaiTemplateId === item.id }" :title="$i18n.locale === 'en' ? item.title : item.titleZh" @click="selectChristmasTemplate(item)">
-                                    <div class="style-list-item-thumb" @mouseenter="!christmasImageErrors[item.id] && enterStylePreview($event, item.image, $i18n.locale === 'en' ? item.title : item.titleZh)" @mouseleave="beginLeaveStylePreview">
-                                        <img v-if="!christmasImageErrors[item.id]" v-lazy-style-image="item.image" :alt="$i18n.locale === 'en' ? item.title : item.titleZh" class="style-list-item-img" decoding="async" @error="christmasImageErrors[item.id] = true" />
-                                        <div v-else class="style-list-item-img christmas-image-fallback">{{ $i18n.locale === 'en' ? 'Preview unavailable' : '暂无预览图' }}</div>
-                                    </div>
-                                    <span class="style-list-item-text">{{ $i18n.locale === 'en' ? item.title : item.titleZh }}</span>
-                                </button>
-                            </template>
                         </div>
-                        <p v-if="(activeStyleCategory === 'christmas' || selectedChristmasItem) && !(selectedChristmasItem && selectedChristmasItem.custom)" class="christmas-credit">
-                            <template v-if="selectedChristmasItem">{{ $i18n.locale === 'en' ? 'Prompt by' : '提示词作者' }}: <a :href="selectedChristmasItem.authorUrl || christmasSource" target="_blank" rel="noopener noreferrer">{{ selectedChristmasItem.author }}</a> · </template>
-                            <a :href="christmasSource" target="_blank" rel="noopener noreferrer">YouMind OpenLab</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · {{ $i18n.locale === 'en' ? 'Defaults substituted for template fields' : '已将模板字段替换为默认内容' }}
-                            <a v-if="selectedChristmasItem && selectedChristmasItem.sourceUrl" :href="selectedChristmasItem.sourceUrl" target="_blank" rel="noopener noreferrer"> · {{ $i18n.locale === 'en' ? 'Original' : '原文' }}</a>
+                        <p v-if="selectedStyle && selectedStyle.id >= 3002 && selectedStyle.id <= 3127" class="christmas-credit">
+                            {{ $i18n.locale === 'en' ? 'Prompt by' : '提示词作者' }}: <a href="https://x.com/jaredliu_bravo" target="_blank" rel="noopener noreferrer">Jared Liu</a> · <a href="https://github.com/YouMind-OpenLab/awesome-christmas-card-prompts/tree/f1cf8f99808e5d54510519c98acb0305db80d8b7" target="_blank" rel="noopener noreferrer">YouMind OpenLab</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · {{ $i18n.locale === 'en' ? 'Adapted from the original' : '已根据参考图改写' }}
                         </p>
                     </div>
                 </aside>
@@ -562,8 +522,6 @@ import {
 } from '@/utils/xiaohei/api'
 import { generatePaperPoster } from '@/utils/paperPoster/api'
 import { generatePhotoEditorial } from '@/utils/photoEditorial/api'
-import oaiImageData from '@/data/oaiImageTemplates.json'
-import christmasCardPrompts from '@/data/christmasCardPrompts.json'
 import { useIllustrationStyles } from '@/composables/useIllustrationStyles'
 import {
     isObjectDoodlePosterNoTextStyle,
@@ -595,7 +553,8 @@ import {
 
 // These server-side Christmas styles use their preview as a style-only reference.
 const CHRISTMAS_STYLE_IDS = new Set(Array.from({ length: 13 }, (_, i) => 2078 + i))
-const isChristmasReferenceStyle = (style) => Boolean(style && CHRISTMAS_STYLE_IDS.has(Number(style.id)))
+const isMigratedChristmasScene = (style) => Number(style?.id) >= 3002 && Number(style?.id) <= 3127
+const isChristmasReferenceStyle = (style) => Boolean(style && (CHRISTMAS_STYLE_IDS.has(Number(style.id)) || isMigratedChristmasScene(style)))
 
 export default {
     directives: { lazyStyleImage },
@@ -623,13 +582,6 @@ export default {
             activeStyleCategory: 'curated',
             styleSearchOpen: false,
             styleSearchQuery: '',
-            oaiItems: oaiImageData.items,
-            christmasItems: christmasCardPrompts,
-            christmasImageErrors: {},
-            displayOrderChristmas: [],
-            christmasSource: 'https://github.com/YouMind-OpenLab/awesome-christmas-card-prompts/tree/f1cf8f99808e5d54510519c98acb0305db80d8b7',
-            selectedOaiTemplateId: null,
-            displayOrderOai: [],
             advancedSettingsOpen: false,
             subjectScene: '',
             editableArtStyle: '',
@@ -696,36 +648,8 @@ export default {
             if (this.selectedStyleId == null) return null
             return this.styles.find(s => s.id === this.selectedStyleId) || null
         },
-        selectedOaiItem() {
-            if (!this.selectedOaiTemplateId) return null
-            return [...this.oaiItems, ...this.christmasItems].find((x) => x.id === this.selectedOaiTemplateId) || null
-        },
-        selectedChristmasItem() {
-            return this.christmasItems.find((item) => item.id === this.selectedOaiTemplateId) || null
-        },
-        visibleChristmasItems() {
-            return this.christmasItems.filter(item => this.matchesStyleSearch(item.title, item.titleZh, item.prompt, item.promptZh, item.author, '圣诞 Christmas card'))
-        },
-        displayedChristmasItems() {
-            if (this.isSearchingStyles || !this.displayOrderChristmas.length) return this.visibleChristmasItems
-            const byId = new Map(this.visibleChristmasItems.map(item => [item.id, item]))
-            return this.displayOrderChristmas.map(id => byId.get(id)).filter(Boolean)
-        },
-        visibleOaiItems() {
-            return this.oaiItems.filter(item => this.matchesStyleSearch(item.title, item.prompt, item.description))
-        },
         isSearchingStyles() {
             return Boolean(this.styleSearchQuery.trim())
-        },
-        displayedOaiItems() {
-            const vis = this.visibleOaiItems
-            const set = new Set(vis.map((x) => x.id))
-            if (this.isSearchingStyles || !this.displayOrderOai || !this.displayOrderOai.length) {
-                return vis
-            }
-            return this.displayOrderOai
-                .map((id) => this.oaiItems.find((x) => x.id === id))
-                .filter((x) => x && set.has(x.id))
         },
         styleCategoryTabItems() {
             const keys = {
@@ -734,7 +658,7 @@ export default {
                 sketch: 'styleTabSketch', paint: 'styleTabPaint', toon: 'styleTabToon',
                 collage: 'styleTabCollage', chinese: 'styleTabChinese', other: 'styleTabOther', skill: 'styleTabSkill',
             }
-            return [...visibleIllustrationCategoryIds(this.styles).map(id => ({ id, label: this.$t(`aiPicture.${keys[id]}`) })), { id: 'christmas', label: this.$i18n.locale === 'en' ? 'Christmas' : '圣诞贺卡' }]
+            return visibleIllustrationCategoryIds(this.styles).map(id => ({ id, label: this.$t(`aiPicture.${keys[id]}`) }))
         },
         promptPlaceholder() {
             if (this.isXiaoheiStyle(this.selectedStyle)) {
@@ -755,7 +679,6 @@ export default {
             if (this.isSearchingStyles) {
                 return this.styles.filter(style => this.matchesStyleSearch(style.artStyle, style.title, style.prompt, style.basePrompt, style.elementDetails, style.inputTemplate))
             }
-            if (this.activeStyleCategory === 'christmas') return []
             return stylesForIllustrationTab(this.activeStyleCategory, this.styles)
         },
         handrawStyleReferenceActive() {
@@ -860,43 +783,7 @@ export default {
             const style = this.selectedStyle
             // 小黑 / 纸刊：服务端扩写拼 prompt，前端只交用户补充
             if (this.isXiaoheiStyle(style) || this.isPaperPosterStyle(style) || this.isPhotoEditorialStyle(style)) return prompt
-            const isDoodle = this.isObjectDoodleStyle(style)
-            const isZine = this.isPoeticZineStyle(style)
-            // 底词固定在网站：输入框只显示 C，生成时自动前置 A（basePrompt，不对用户展示）
-            if (isZine || isDoodle || style?.prependBaseOnGenerate || isHandrawLibStyle(style) || isChristmasReferenceStyle(style)) {
-                let base = ''
-                if (isDoodle) {
-                    // 喜茶无字：始终用本地强化底词，避免线上旧文案未绑定参考图
-                    base = String(
-                        this.$t('aibooks.styles.objectDoodlePosterNoText.elementDetails')
-                        || style?.basePrompt
-                        || style?.elementDetails
-                        || ''
-                    ).trim()
-                } else if (isHandrawLibStyle(style)) {
-                    base = resolveStyleBasePrompt(style)
-                } else {
-                    base = String(
-                        style?.basePrompt
-                        || style?.elementDetails
-                        || (isZine
-                            ? this.$t('aibooks.styles.poeticMinimalZine.elementDetails')
-                            : '')
-                        || ''
-                    ).trim()
-                }
-                const marker = base.slice(0, 24)
-                if (base && (!marker || !prompt.includes(marker))) {
-                    prompt = `${base}\n\n${prompt}`
-                }
-                if (isZine) {
-                    prompt = this.enrichPoeticZinePrompt(prompt)
-                }
-                if (isDoodle) {
-                    prompt = this.enrichObjectDoodlePrompt(prompt)
-                }
-            }
-            if (this.handrawStyleReferenceActive || (isChristmasReferenceStyle(style) && this.handrawAutoReferenceIndex >= 0)) {
+            if (this.handrawStyleReferenceActive || (isChristmasReferenceStyle(style) && !isMigratedChristmasScene(style) && this.handrawAutoReferenceIndex >= 0)) {
                 const loc = this.$i18n?.locale === 'en' ? 'en' : 'zh'
                 prompt = appendHandrawReferenceIsolation(prompt, loc)
             }
@@ -1126,6 +1013,14 @@ export default {
             this.xiaoheiPlan = null
             this.paperPosterPlan = null
             this.photoEditorialPlan = null
+            // 展示实际底词，便于用户查看和修改；技能类仍使用各自的输入流程。
+            if (!this.isXiaoheiStyle(style) && !this.isPaperPosterStyle(style) && !this.isPhotoEditorialStyle(style)) {
+                const fullPrompt = this.isObjectDoodleStyle(style)
+                    ? this.$t('aibooks.styles.objectDoodlePosterNoText.elementDetails')
+                    : resolveStyleBasePrompt(style)
+                this.subjectScene = String(fullPrompt || style.elementDetails || style.artStyle || '').trim()
+                return
+            }
             // 特殊风格：输入框只填精简模板 C，底词 A（basePrompt / elementDetails）永不写入输入框
             if (this.isObjectDoodleStyle(style)) {
                 this.subjectScene = this.$t('aibooks.styles.objectDoodlePosterNoText.inputTemplate') || '请上传参考图'
@@ -1290,14 +1185,9 @@ export default {
                 this.removeHandrawAutoReference()
             }
         },
-        clearSelectedOai() {
-            this.selectedOaiTemplateId = null
-        },
-
         async selectStyle(styleId) {
             this.christmasReferenceRemoved = false
             this.selectedStyleId = styleId
-            this.selectedOaiTemplateId = null
             const style = this.styles.find(s => s.id === styleId)
             if (style) {
                 this.editableArtStyle = style.artStyle
@@ -1324,17 +1214,6 @@ export default {
                 }
             }
         },
-        selectOaiTemplate(item) {
-            if (!item) return
-            this.removeHandrawAutoReference()
-            this.selectedOaiTemplateId = item.id
-            this.selectedStyleId = null
-            this.subjectScene = (item.prompt || '').trim()
-        },
-        selectChristmasTemplate(item) {
-            this.selectOaiTemplate({ ...item, prompt: this.$i18n.locale === 'en' ? item.prompt : item.promptZh })
-        },
-
         toggleSizeMenu() {
             const next = !this.sizeMenuOpen
             this.sizeMenuOpen = next
@@ -1496,6 +1375,7 @@ export default {
         removeReferenceAt(index) {
             if (index < 0 || index >= this.referenceImageUrls.length) return
             if (index === this.handrawAutoReferenceIndex) {
+                this.styleReferenceRequestId += 1
                 this.handrawAutoReferenceIndex = -1
                 if (isChristmasReferenceStyle(this.selectedStyle)) {
                     this.christmasReferenceRemoved = true
@@ -1602,12 +1482,6 @@ export default {
                 return arr
             }
             this.displayOrder = shuffle(this.visibleStyles.map(s => s.id))
-            if (this.activeStyleCategory !== 'curated') {
-                this.displayOrderOai = shuffle(this.visibleOaiItems.map(x => x.id))
-            }
-            if (this.activeStyleCategory === 'christmas') {
-                this.displayOrderChristmas = shuffle(this.visibleChristmasItems.map(x => x.id))
-            }
             this.$nextTick(() => {
                 const list = this.$refs.styleListRef
                 if (list) list.scrollTo({ top: 0, behavior: 'smooth' })
@@ -1705,12 +1579,14 @@ export default {
                 ElMessage.warning({ message: this.$t('aiPicture.needPrompt') || '请先描述你想要的画面', offset: 200 })
                 return
             }
-            if (isChristmasReferenceStyle(this.selectedStyle) && !this.christmasReferenceRemoved) {
+            if ((isChristmasReferenceStyle(this.selectedStyle)) && !this.christmasReferenceRemoved) {
                 if (this.handrawStyleReferenceLoading) {
                     ElMessage.warning({ message: '风格参考图正在加载，请稍候', offset: 200 })
                     return
                 }
-                if (this.handrawAutoReferenceIndex < 0) await this.syncHandrawStyleReference(this.selectedStyle)
+                if (this.handrawAutoReferenceIndex < 0) {
+                    await this.syncHandrawStyleReference(this.selectedStyle)
+                }
                 if (this.handrawAutoReferenceIndex < 0) {
                     ElMessage.warning({ message: '风格参考图未能加载，请重新选择风格后再试', offset: 200 })
                     return
@@ -1727,7 +1603,8 @@ export default {
             }
             if (
                 (
-                  this.isObjectDoodleStyle(this.selectedStyle)
+                  this.selectedStyle?.requiresReference
+                  || this.isObjectDoodleStyle(this.selectedStyle)
                   || this.isPaperPosterStyle(this.selectedStyle)
                   || this.isPhotoEditorialStyle(this.selectedStyle)
                 )
@@ -2125,7 +2002,6 @@ export default {
                     url: imageUrl,
                     prompt: this.lastGeneratedPromptSnapshot || this.generatedPrompt || '',
                     artStyle: this.selectedStyle?.artStyle
-                        || (this.selectedOaiItem ? this.selectedOaiItem.title : '')
                         || '',
                     timestamp: Date.now()
                 }
@@ -2138,7 +2014,6 @@ export default {
                         url: imageUrl,
                         prompt: this.lastGeneratedPromptSnapshot || this.generatedPrompt || '',
                         artStyle: this.selectedStyle?.artStyle
-                            || (this.selectedOaiItem ? this.selectedOaiItem.title : '')
                             || '',
                         timestamp: Date.now()
                     }))

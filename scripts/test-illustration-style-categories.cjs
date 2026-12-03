@@ -45,7 +45,7 @@ const styles = [featured, ...library]
 assert.deepEqual(filter('curated', styles, { category: 'sketch' }), [featured])
 assert.equal(filter('curated', styles, { category: 'collage' }).length, 0)
 assert.equal(filter('all', styles).length, styles.length)
-assert.deepEqual(visibleIllustrationCategoryIds(library), ['curated', 'sketch', 'paint', 'toon', 'collage', 'chinese', 'other'])
+assert.deepEqual(visibleIllustrationCategoryIds(library), ['curated', 'all', 'sketch', 'paint', 'toon', 'collage', 'chinese', 'other'])
 assert.equal(filter('collage', library).length, 9, 'A visual category includes non-featured styles directly')
 assert.equal(categoryOf({ id: 5000, category: 'unknown' }), 'other')
 assert.equal(categoryOf({ id: 31, category: 'skill' }), 'skill')
