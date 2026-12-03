@@ -40,7 +40,6 @@
 import { fetchBlogPost } from '@/utils/blogApi'
 import { takePublicPageData } from '@/utils/publicPageData'
 import { SEO, setLinkRel, canonicalForPath, applyRouteSeo } from '@/utils/seo'
-import { resolveBlogMedia } from '@/utils/blogMedia.cjs'
 
 export default {
   name: 'BlogPost',
@@ -81,7 +80,7 @@ export default {
       try {
         const post = takePublicPageData('blog') ?? await fetchBlogPost(this.$http, slug)
         if (requestId !== this.requestId) return
-        this.post = post ? resolveBlogMedia(post) : post
+        this.post = post
         if (this.post?.slug && this.post.slug !== slug) {
           this.$router.replace({ name: 'blog-post', params: { slug: this.post.slug } })
         }

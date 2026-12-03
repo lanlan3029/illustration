@@ -5,7 +5,6 @@ const { createHash } = require('node:crypto')
 const sanitize = require('sanitize-html')
 const { catalog, escapeHtml: esc } = require('../src/utils/publicSeoContent.cjs')
 const { renderPublicHtml } = require('./lib/publicSeoBuild.cjs')
-const { resolveBlogMedia } = require('../src/utils/blogMedia.cjs')
 
 const navigation = [
   ['/', '首页'], ['/ai-picture-book', 'AI绘本制作'],
@@ -56,7 +55,7 @@ function createSeoServer({ directory = path.resolve(__dirname, '../dist'), apiOr
     return { ...post, coverImageUrl: await materializeInlineImage(cover) }
   }
   async function normalizePostImages(post) {
-    post = resolveBlogMedia(await normalizePostCover(post))
+    post = await normalizePostCover(post)
     if (typeof post?.htmlContent !== 'string') return post
     const matches = [...post.htmlContent.matchAll(/(<img\b[^>]*?\bsrc\s*=\s*["'])(data:[^"']*)(["'])/gi)]
     let html = post.htmlContent
