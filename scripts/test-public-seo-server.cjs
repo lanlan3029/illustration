@@ -17,6 +17,7 @@ test('public HTTP rendering, privacy, deep links and real error statuses', async
   const id = 'a'.repeat(24), privateId = 'b'.repeat(24), deletedId = 'c'.repeat(24)
   const work = { _id: id, title: '小熊的故事', description: '雨后的森林', is_public: 1, status: 0, content_snapshot: [{ path: 'upload/cover.jpg', title: '封面' }] }
   const post = { slug: 'bear', title: '故事分镜教程', excerpt: '一步一步完成绘本', coverImageUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a3foAAAAASUVORK5CYII=', htmlContent: '<h2>分镜</h2><p>保持角色特征</p><script>alert(1)</script><a href="javascript:alert(1)">bad</a><img src="https://example.com/a.jpg" onerror="bad()">' }
+  post.htmlContent += `<img src="${post.coverImageUrl}" alt="正文图"><img src="data:image/svg+xml;base64,PHN2Zz4=" alt="invalid">`
   let unavailable = false
   const calls = []
   const fetcher = async (url, options) => {
@@ -57,6 +58,9 @@ test('public HTTP rendering, privacy, deep links and real error statuses', async
   assert.ok(!detail.html.includes('data:image/'), 'inline covers must not bloat initial HTML or JSON')
   const coverPath = detail.html.match(/\/blog-assets\/inline-covers\/[a-f0-9]+\.png/)[0]
   assert.equal((await get(coverPath)).r.status, 200, 'materialized cover is a real asset')
+  const payload = JSON.parse(detail.html.match(/id="public-page-data">([\s\S]*?)<\/script>/)[1])
+  assert.ok(payload.data.htmlContent.includes(coverPath), 'inline body image becomes a public asset')
+  assert.ok(!payload.data.htmlContent.includes('data:image/svg'), 'unsafe inline image is rejected')
   for (const p of [`/books/${id}`, `/illustration/${id}`]) assert.equal((await get(p)).r.status, 200)
   for (const p of ['/unknown', '/blog/unknown', '/books/bad-id', `/books/${privateId}`, `/books/${deletedId}`, '/books/999/extra', '/books?page=999', '/books?page=0']) {
     const { r, html } = await get(p)
