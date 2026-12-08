@@ -3,6 +3,7 @@
  * name = 下拉展示名；fontFamily = canvas/CSS 实际族名
  */
 const customFonts = [
+  { name: '悠哉字体（手写）', fontFamily: 'Yozai' },
   { name: '汉体', fontFamily: '汉体' },
   { name: '华康金刚黑', fontFamily: '华康金刚黑' },
   { name: '阿里巴巴普惠体', fontFamily: '阿里巴巴普惠体' },
