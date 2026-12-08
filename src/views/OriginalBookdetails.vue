@@ -389,6 +389,7 @@ export default {
     typeLabel() {
       const typeMap = {
         'ai': this.$t('upload.categoryAi'),
+        'original': this.$t('upload.categoryOriginal'),
         'reading': this.$t('originalBookDetails.typeReading'),
         'habit': this.$t('originalBookDetails.typeHabit'),
         'english': this.$t('originalBookDetails.typeEnglish'),
