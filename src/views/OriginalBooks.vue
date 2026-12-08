@@ -141,6 +141,7 @@ export default {
       return [
         { label: this.$t('books.categoryAll'), value: "" },
         { label: this.$t('upload.categoryAi'), value: "ai" },
+        { label: this.$t('upload.categoryOriginal'), value: "original" },
         { label: this.$t('upload.categoryReading'), value: "reading" },
         { label: this.$t('upload.categoryHabit'), value: "habit" },
         { label: this.$t('upload.categoryEnglish'), value: "english" },
@@ -176,6 +177,7 @@ export default {
     getCategoryLabel(type) {
       const map = {
         ai: this.$t('upload.categoryAi'),
+        original: this.$t('upload.categoryOriginal'),
         reading: this.$t('upload.categoryReading'),
         habit: this.$t('upload.categoryHabit'),
         english: this.$t('upload.categoryEnglish'),

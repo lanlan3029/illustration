@@ -40,6 +40,7 @@
   <el-form-item :label="$t('upload.category')"> 
     <el-select v-model="form.category" :placeholder="$t('upload.selectCategory')">
       <el-option :label="$t('upload.categoryAi')" value="ai"></el-option>
+      <el-option :label="$t('upload.categoryOriginal')" value="original"></el-option>
       <el-option :label="$t('upload.categoryReading')" value="reading"></el-option>
       <el-option :label="$t('upload.categoryHabit')" value="habit"></el-option>
       <el-option :label="$t('upload.categoryEnglish')" value="english"></el-option>
