@@ -6,7 +6,7 @@
                     <!-- 浏览灵感（左侧） -->
                     <div class="inspiration-section">
                         <div class="inspiration-head">
-                            <h2 class="inspiration-title">{{ $t('aiPicture.browseInspiration') || '浏览灵感' }}</h2>
+                            <h2 class="inspiration-title"><span class="mobile-step">1</span>{{ $t('aiPicture.browseInspiration') || '浏览灵感' }}</h2>
                             <div class="inspiration-actions">
                                 <button type="button" class="link-btn" :aria-expanded="styleSearchOpen" aria-controls="style-search" @click="toggleStyleSearch">
                                     {{ $t('aiPicture.searchStyles') }}
@@ -83,7 +83,7 @@
                 <div class="editor-column">
             <!-- 主输入框 -->
             <div class="prompt-card" :class="{ 'is-focused': isFocused }">
-                <label for="illustration-prompt" class="prompt-label">{{ $i18n.locale === 'en' ? 'Describe your image' : '画面描述' }}</label>
+                <label for="illustration-prompt" class="prompt-label"><span class="mobile-step">2</span>{{ $i18n.locale === 'en' ? 'Describe your image' : '画面描述' }}</label>
                 <textarea
                     id="illustration-prompt"
                     ref="promptInput"
@@ -270,6 +270,7 @@
                                 class="iconfont icon--fasong send-btn-icon"
                                 aria-hidden="true"
                             ></i>
+                            <span class="mobile-generate-label">{{ generating ? ($i18n.locale === 'en' ? 'Generating…' : '生成中…') : ($i18n.locale === 'en' ? 'Generate' : '生成插画') }}</span>
                         </button>
                     </div>
                 </div>
@@ -2131,6 +2132,8 @@ export default {
     max-height: calc(100vh - 120px);
 }
 
+.mobile-step, .mobile-generate-label { display: none; }
+
 .inspiration-column {
     flex: 0 0 520px;
     width: 520px;
@@ -3246,7 +3249,9 @@ export default {
     }
 
     .prompt-textarea {
-        font-size: 14px;
+        font-size: 16px;
+        min-height: 110px;
+        height: 110px;
     }
 
     .tool-btn.pill {
@@ -3267,19 +3272,41 @@ export default {
     }
 
     .editor-column {
-        order: 1;
+        order: 2;
         flex: none;
         min-height: 0;
     }
 
     .inspiration-column {
-        order: 2;
+        order: 1;
         flex: 0 0 auto;
         width: 100%;
         max-width: 100%;
         max-height: none;
         overflow: visible;
     }
+
+    .mobile-step {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        margin-right: 8px;
+        border-radius: 50%;
+        background: #eee5fa;
+        color: #6c35b5;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .style-tab-row { flex-wrap: nowrap; }
+    .style-tab { flex: 0 0 auto; }
+    .prompt-toolbar { flex-wrap: wrap; }
+    .toolbar-left { width: 100%; }
+    .toolbar-right { width: 100%; }
+    .send-btn { flex: 1; width: auto; min-height: 44px; border-radius: 12px; gap: 8px; font-weight: 600; }
+    .mobile-generate-label { display: inline; }
 
     .result-section {
         flex: none;
@@ -3304,8 +3331,8 @@ export default {
     }
 
     .style-list-item {
-        flex: 0 0 88px;
-        width: 88px;
+        flex: 0 0 112px;
+        width: 112px;
         scroll-snap-align: start;
     }
 
