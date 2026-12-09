@@ -602,6 +602,11 @@ const routes = [{
         meta: { requiresAuth: true, requiresAdmin: true, seoTitle: '用户分析 · 管理后台' },
     },
     {
+        path: '/admin/doodle-icons', name: 'admin-doodle-icons',
+        component: () => import('../views/AdminDoodleIcons.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true, seoTitle: '图标管理 · 管理后台' },
+    },
+    {
         path: '/admin/feedback', name: 'admin-feedback',
         component: () => import(/* webpackChunkName: "admin-feedback" */ '../views/AdminFeedback.vue'),
         meta: { requiresAuth: true, requiresAdmin: true, seoTitle: '意见建议 · 管理后台' },

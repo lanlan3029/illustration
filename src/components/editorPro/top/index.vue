@@ -105,7 +105,18 @@ const toggleModel = computed({
 .top-inner--mobile .left {
   margin-left: 0;
   min-width: 0;
+  flex: 0 0 auto;
 }
+
+.top-inner--mobile {
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+
+.top-inner--mobile :deep(.ivu-divider-vertical) { margin: 0 2px; }
+.top-inner--mobile :deep(.ivu-btn) { padding-left: 6px; padding-right: 6px; }
 
 .right {
   flex-shrink: 0;

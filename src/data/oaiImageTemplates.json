@@ -1,0 +1,202 @@
+{
+  "source": "https://persistent.oaistatic.com (ChatGPT / app-style reference templates; mostly image+prompt)",
+  "items": [
+    {
+      "id": "playful-minimalist-cartoon",
+      "title": "俏皮极简黑白卡通",
+      "description": "暖米色背景与复古印刷感",
+      "prompt": "参照图片风格，绘制一幅以 [主体或场景] 为主题的俏皮极简卡通插画，具有现代复古海报与手工印刷品的气质。\n\n用简洁的几何形状和流畅的轮廓概括主体，比例可以适度夸张，动作自然生动，表情简练而富有趣味。以干净的黑色线条勾勒细节，结合大面积黑色实心色块与少量白色区域，形成鲜明的黑白对比。\n\n画面采用扁平的矢量插画外观，局部保留少量细小颗粒、点状纹理或轻微的不均匀印刷痕迹，呈现温暖的复古印刷感。细节适度，保持轮廓清晰、造型醒目。\n\n背景使用纯净的暖米色、浅奶油色或淡沙色，构图简洁，主体完整，四周留有充足空间。整体轻松、幽默、亲切，适合贴纸、儿童插画、品牌视觉或装饰画。\n\n不要文字、水印、边框、复杂背景、密集装饰、渐变、写实照片或明显的3D效果。",
+      "image": "/images/prompt/playful-minimalist-cartoon-reference.webp"
+    },
+    {
+      "id": "headshot",
+      "title": "影棚形象照",
+      "description": "把自拍变成形象照",
+      "prompt": "把这张照片转换成高级时尚风的影棚肖像。选择能衬托主体肤色的背景色。保持紧凑的头肩构图，让主体居中，正对镜头，带着乐观的表情。使用定向打光并保留细微阴影。在保留自然肤色的同时，让画面精致、极简、富有编辑感——像杂志写真一样。",
+      "image": "https://persistent.oaistatic.com/images-app/headshot-sheet.webp"
+    },
+    {
+      "id": "blueprint",
+      "title": "蓝图海报",
+      "description": "制作蓝图海报",
+      "prompt": "只使用上传图片中的主要主体，制作一张单主体蓝图海报。将其呈现为深钴蓝色蓝图背景上的干净白色技术线描，并带有细微网格。使用扁平化 2D 示意线稿、正投影轮廓、构造线、测量刻度、箭头和极简技术标注。构图中也可加入 2-3 个较小的嵌入式细节图或其他视图。保持版式简洁均衡，不要阴影、不要 3D、不要光照、不要额外物体。",
+      "image": "https://persistent.oaistatic.com/images-app/blueprint-sheet.webp"
+    },
+    {
+      "id": "flash",
+      "title": "夜拍闪光",
+      "description": "打造时髦夜拍曝光感",
+      "prompt": "把这张照片变成夜间时髦直闪摄影风格。使用强烈的机顶直闪，让主体有明显高光、深阴影，并略微过曝。场景设在夜晚，背景昏暗、有氛围感，同时保持真实的色彩和纹理。加入抓拍般的杂志大片感、略带瑕疵的构图、运动感和自然流露的表情。突出高对比、皮肤的光泽高光和细微胶片颗粒，呈现生猛的时尚夜生活美学。",
+      "image": "https://persistent.oaistatic.com/images-app/flash-sheet.webp"
+    },
+    {
+      "id": "anime",
+      "title": "动漫风",
+      "description": "看看动漫里的自己",
+      "prompt": "根据上传的主体，创作一张当下流行的动漫艺术风格图像。使用自信有力、略有变化的线条，以及用平面阴影块呈现的少量赛璐璐阴影。使用明亮、高饱和的色彩和干净的图形化打光。风格应以夸张、卡通化的人物比例为特征，搭配极富表现力的简洁面部特征，展现极大的情绪幅度，并配合高度变化、拉伸感强的身体结构。将环境转化为略微扭曲的空间，加入俏皮的透视畸变和简化的物体。构图和整体基调应充满活力、生动且诙谐，呈现一个完全风格化、非写实的世界。",
+      "image": "https://persistent.oaistatic.com/images-app/anime-sheet.webp"
+    },
+    {
+      "id": "comic",
+      "title": "漫画",
+      "description": "创作连环漫画",
+      "prompt": "用上传图片中的主体创作一则漫画。把它做成大胆的周日报纸彩色连环漫画风格，带有粗线条、网点纹理和明亮的 1980 年代色彩。从照片中挑一个清晰、夸张的视觉元素，围绕它展开故事，并导向一个好笑或出人意料的包袱。对话要简短、自然、易读，确保笑点让人一眼就懂，不要显得随机或让人困惑。",
+      "image": "https://persistent.oaistatic.com/images-app/comic-sheet.webp"
+    },
+    {
+      "id": "icon",
+      "title": "标识设计",
+      "description": "用照片生成 Logo",
+      "prompt": "把这张图片转成一组极简 Logo 网格，以主体作为核心图标。将主要元素抽象并简化为多个独特的矢量风格标志图形。每个版本都要以不同方式重新诠释同一主体（几何、线稿、负空间、徽记、徽章、字母组合）。在浅色背景上均匀排布 16–20 个 Logo。设计保持干净、现代、间距均衡。在保持一致性的同时，探索原始主体的创意变化，形成一套连贯的品牌 Logo 系列。",
+      "image": "https://persistent.oaistatic.com/images-app/icon-sheet.webp"
+    },
+    {
+      "id": "fantasy-newspaper",
+      "title": "奇幻报纸",
+      "description": "登上奇幻报纸",
+      "prompt": "将上传照片中的人物变成一张异想天开的黑白复古报纸头版。将其作为居中的主肖像，风格仿若老式雕版照片。四周配上粗大胆张的标题、狭窄的报纸栏和俏皮的小标题。使用纯白背景上的高对比黑色油墨、细微纸张纹理和经典衬线字体。加入古怪、魔幻或幽默的标题，营造迷人而略带超现实的氛围。保持版面密集、富有编辑感，并让人想起旧时的奇幻报纸。确保主体面部仍清晰可辨，同时经过风格化处理，以契合印刷报纸美学。",
+      "image": "https://persistent.oaistatic.com/images-app/fantasy-newspaper-sheet.webp"
+    },
+    {
+      "id": "infographic-poster",
+      "title": "信息图海报",
+      "description": "制作信息图海报",
+      "prompt": "创作一张复古植物学插画海报，仅依据可见细节，将主体重新诠释成仿佛在19世纪科学图谱中被研究的对象。使用精细墨线、细腻排线，以及写实但理想化的插画风格。在白色背景上采用上传图像中的明亮色彩。版式以中央主插图为核心，辅以较小的局部研究图、引导线和图解标注，并用注释文字分析形态与结构。加入低调的标签和标记。注释文字应使用简明、易读的英文。",
+      "image": "https://persistent.oaistatic.com/images-app/infographic-poster-sheet.webp"
+    },
+    {
+      "id": "film-strip",
+      "title": "胶片条",
+      "description": "制作电影感胶片条",
+      "prompt": "把上传的图片转成电影感的三联连续剧照（横向画幅纵向堆叠），全出血铺满边缘。每一帧都呈现同一场景中的不同时刻，并有清晰推进。通过变化构图、机位和景别来营造运动感与叙事感。采用电影感、偏冷调、高对比、黑位深邃的胶片质感，并保持自然调色。加入细微胶片颗粒、轻微动态模糊和自然瑕疵，模拟胶片摄影。保持抓拍式、情绪真实的构图，带有运动感和安静叙事。整体美学：电影感、怀旧、自然，像未经修饰的原始胶片剧照。",
+      "image": "https://persistent.oaistatic.com/images-app/film-strip-sheet.webp"
+    },
+    {
+      "id": "tarot",
+      "title": "塔罗牌",
+      "description": "获取你的专属塔罗牌",
+      "prompt": "根据你对我的了解，以经典 Rider-Waite 风格创作一张塔罗牌。把我画成手绘人物，使用粗重但不完美、带有抖动和变化的黑色墨线，平涂上色，不要阴影。人物周围叠加细微的塔罗视觉元素。加入纸张纹理和印刷质感。",
+      "image": "https://persistent.oaistatic.com/images-app/tarot-sheet.webp"
+    },
+    {
+      "id": "enhance",
+      "title": "增强照片",
+      "description": "提升照片画质",
+      "prompt": "提升我的照片画质，让它更清晰。",
+      "image": "https://persistent.oaistatic.com/images-app/enhance-sheet.webp"
+    },
+    {
+      "id": "mid-century",
+      "title": "室内设计",
+      "description": "改造任何房间",
+      "prompt": "把这张图变成一个逼真的中世纪现代风室内空间：线条利落，材质温暖天然，家具富有雕塑感，并用明亮、自然、富有电影感的光线突出房间肌理。保持空间为照片级写实效果，像一张高端编辑风室内摄影作品。",
+      "image": "https://persistent.oaistatic.com/images-app/mid-century-sheet.webp"
+    },
+    {
+      "id": "spring",
+      "title": "春日繁花",
+      "description": "生成春日花卉照片",
+      "prompt": "把我的照片变成一张超广角、贴地仰拍的人像，画面里只有我，并移除所有原始背景。用贴近镜头、距离只有几英寸的 oversized spring flowers 构图，让花朵与画面边缘交叠，并向我延伸，营造纵深感。让我位于镜头上方，在明亮日光下与前景轻微互动，画面色彩鲜艳、阴影强烈。把我的穿搭改成时髦现代的春季服装。保留我的相貌特征，营造大胆、沉浸式的时尚编辑大片感。",
+      "image": "https://persistent.oaistatic.com/images-app/spring-sheet.webp"
+    },
+    {
+      "id": "3d-avatar",
+      "title": "3D 头像",
+      "description": "打造你的 3D 头像",
+      "prompt": "使用上传的图片作为唯一参考，为主体生成高级光泽感 3D “designer toy” 渲染图。每人仅渲染一个悬浮头部（不要重复），在下颌下方干净裁切，露出颈部，并让整个头部完整、舒适地入镜。风格：高品质 vinyl figure，造型极致光滑、简化，体积圆润，面部关键区域带有强烈的 glossy reflections。头发应有 sculpted 的雕塑感、光泽感和风格化处理，并嵌入俏皮配饰。加入夸张的复古包覆式太阳镜，镜框与镜片颜色鲜艳且相配。使用强烈的棚拍灯光，打造明显高光。背景：有柔和云朵的蓝天。",
+      "image": "https://persistent.oaistatic.com/images-app/3d-avatar-sheet.webp"
+    },
+    {
+      "id": "universal-lighting",
+      "title": "优化光线",
+      "description": "修正照片光线",
+      "prompt": "在保持其他一切完全不变的前提下改善光线。不要改变人物、姿势、表情、背景或构图。修复逆光、阴影过重、曝光不足或光线不均等问题。将原始光线调整为从略高于视线、正对主体打来的柔和、自然、衬托人物的光线，使面部受光均匀、肤色真实。保持结果具备照片级真实感，并与原始场景一致。",
+      "image": "https://persistent.oaistatic.com/images-app/universal-lighting-sheet.webp"
+    },
+    {
+      "id": "drawing",
+      "title": "绘画",
+      "description": "让画作活起来",
+      "prompt": "把这张简单、稚拙的画或照片变成照片级真实场景。把它当作精确蓝图；所有比例、形状和独特小细节都保持原样。把它转化为真实的材质、纹理和光照。将它置于可信的环境中，加入纵深感和阴影，让它像这幅画被带入现实后拍成的真实照片。",
+      "image": "https://persistent.oaistatic.com/images-app/drawing-sheet.webp"
+    },
+    {
+      "id": "hyper-real",
+      "title": "超写实壁纸",
+      "description": "生成超写实壁纸",
+      "prompt": "创建一张自然户外场景的微距自然图像，具有真实纹理、浅景深和奶油般的 bokeh。画面要有模拟质感、不完美感、wabi sabi 和 35mm film 般的气质——带颗粒、自然的色彩还原和柔和的对比曲线。超写实细节，macro photography，9:16 aspect ratio。生成图像前，先问我一个后续问题，用编号列出几个出人意料的主体选项，然后再渲染图像。",
+      "image": "https://persistent.oaistatic.com/images-app/hyper-real-sheet.webp"
+    },
+    {
+      "id": "8-bit",
+      "title": "8-bit 游戏",
+      "description": "置身 8-bit 游戏场景",
+      "prompt": "以已上传图片中的主体为灵感，创作一张来自叙事驱动的 2D 横版卷轴像素艺术游戏的单帧画面。将图片的主题、色彩或主体转化到游戏世界中。场景应以非暴力、振奋或幽默的方式呈现一个高潮式的胜利时刻。风格应为细节丰富的复古像素画（16 位），具有清晰的剪影和统一的配色。图像应为竖版，并展示完整游戏画面。顶部加入经典 HUD，并配上一个受图片启发、风趣原创的游戏标题。该帧应让人感觉游戏正在进行中，包含角色、环境，以及明确的动作或目标感。所有元素都必须包含在游戏画面内。",
+      "image": "https://persistent.oaistatic.com/images-app/8-bit-sheet.webp"
+    },
+    {
+      "id": "morphic-halloween-06",
+      "title": "月亮上的猫：南瓜雕刻模板",
+      "description": "保留“每个图形都有连接桥”。这是雕刻的通行做法，能防止中间的镂空块掉下来。猫可以换成女巫、蜘蛛或首字母。",
+      "prompt": "可打印的南瓜雕刻模板，白纸上是纯黑的平涂图形：一只猫在弯月上弓起背，上方有三只蝙蝠。所有图形都留有连接桥，能一刀连成一整片。轮廓粗而简单，没有明暗，没有灰色，外缘有一圈虚线作为切割参考线，1:1 方形。",
+      "image": "https://external-cdn.morphic.com/website-production/assets/seo/images/prompt-library/10-10/halloween-prompts/halloween-prompts-06-1x1.webp",
+      "source": "https://morphic.com/zh/resources/prompts/halloween-prompts?tag=Illustration"
+    },
+    {
+      "id": "morphic-halloween-33",
+      "title": "儿童万圣节生日邀请函",
+      "description": "保留圆润可爱的字形。字体风格在没人读之前，就先定下了宾客的年龄。名字、岁数和日期可以换。",
+      "prompt": "儿童万圣节生日邀请卡，扁平插画：一只微笑的床单小鬼举着橙色气球。文字用圆润活泼的字体写成 “Mila's Boo Bash”，接着是 “Turning 6!” 和 “Oct 26, 2 PM”。白底，薄荷绿加橙色的配色，4:3 横幅。",
+      "image": "https://external-cdn.morphic.com/website-production/assets/seo/images/prompt-library/10-10/halloween-prompts/halloween-prompts-33-4x3.webp",
+      "source": "https://morphic.com/zh/resources/prompts/halloween-prompts?tag=Illustration"
+    },
+    {
+      "id": "morphic-halloween-42",
+      "title": "粉彩小鬼图案壁纸",
+      "description": "保留“无缝重复图案”。它让图案均匀分布，没有东西正好压在时钟下面。图案元素和底色可以换。",
+      "prompt": "无缝重复图案手机壁纸：灰调薰衣草色底上，散布着微笑的小鬼、糖玉米和小星星。扁平矢量插画，柔和的粉彩色调，间距均匀，9:16 竖屏。",
+      "image": "https://external-cdn.morphic.com/website-production/assets/seo/images/prompt-library/10-10/halloween-prompts/halloween-prompts-42-9x16.webp",
+      "source": "https://morphic.com/zh/resources/prompts/halloween-prompts?tag=Illustration"
+    },
+    {
+      "id": "morphic-halloween-44",
+      "title": "万圣夜的层叠纸雕村庄",
+      "description": "保留“层叠纸雕”。它用一层层平面叠出纵深，层间有柔和的投影。村庄可以换成森林或农场。",
+      "prompt": "用作桌面壁纸的层叠纸雕插画：万圣夜起伏山丘上的一座小村庄，窗户亮着橙色的灯，天上有一轮巨大的橙色月亮和几只小蝙蝠，远处山顶有一座小小的鬼屋。深海军蓝配橙色，纸层之间有柔和的投影，16:9 宽幅。",
+      "image": "https://external-cdn.morphic.com/website-production/assets/seo/images/prompt-library/10-10/halloween-prompts/halloween-prompts-44-16x9.webp",
+      "source": "https://morphic.com/zh/resources/prompts/halloween-prompts?tag=Illustration"
+    },
+    {
+      "id": "morphic-halloween-46",
+      "title": "萌系万圣节贴纸页",
+      "description": "保留“粗白色模切边”。有了这圈边，每个角色才像一张贴纸。六个角色可以换。",
+      "prompt": "六个万圣节角色的萌系贴纸页：一只微笑的南瓜、一只犯困的小鬼、一只戴女巫帽的黑猫、一只圆滚滚的蝙蝠、一颗糖玉米，还有一块木乃伊杯子蛋糕。每个都有粗粗的白色模切边，平涂色块加柔和的粉彩渐变，浅灰色背景，1:1 方形。",
+      "image": "https://external-cdn.morphic.com/website-production/assets/seo/images/prompt-library/10-10/halloween-prompts/halloween-prompts-46-1x1.webp",
+      "source": "https://morphic.com/zh/resources/prompts/halloween-prompts?tag=Illustration"
+    },
+    {
+      "id": "morphic-halloween-47",
+      "title": "南瓜地涂色页",
+      "description": "保留“不要灰色填充”。这一句确实有用，否则模型会给线稿加上明暗。场景可以换成服装巡游或鬼树。",
+      "prompt": "儿童涂色页线稿：一片南瓜地，有一个微笑的稻草人、三只南瓜灯、一只黑猫，天上飞着蝙蝠。轮廓干净、粗黑，底色纯白，留出大块简单的区域供涂色，没有明暗，也没有灰色填充，3:4 竖幅。",
+      "image": "https://external-cdn.morphic.com/website-production/assets/seo/images/prompt-library/10-10/halloween-prompts/halloween-prompts-47-3x4.webp",
+      "source": "https://morphic.com/zh/resources/prompts/halloween-prompts?tag=Illustration"
+    },
+    {
+      "id": "morphic-halloween-48",
+      "title": "睡在女巫帽里的水彩猫",
+      "description": "保留“湿边”和“透出纸张”。这两个提示，让它读起来像颜料而不是滤镜。猫可以换成猫头鹰或蝙蝠。",
+      "prompt": "疏松的水彩插画：一只黑猫蜷着睡在旧书堆上的尖顶女巫帽里。边缘有柔和的湿晕和水渍，透出暖色的纸张纹理，色调是柔和的橙色与梅紫色，4:3 横幅。",
+      "image": "https://external-cdn.morphic.com/website-production/assets/seo/images/prompt-library/10-10/halloween-prompts/halloween-prompts-48-4x3.webp",
+      "source": "https://morphic.com/zh/resources/prompts/halloween-prompts?tag=Illustration"
+    },
+    {
+      "id": "morphic-halloween-50",
+      "title": "扁平万圣节图标集",
+      "description": "保留“统一线宽”。它让九张分开的画看起来是一套。图标和两种颜色可以换。",
+      "prompt": "3×3排列的九枚扁平万圣节图标：南瓜、小鬼、蝙蝠、糖果、大锅、月亮、蜘蛛、扫帚和一颗友善的骷髅头。线宽统一，圆角，只用橙色和炭灰色两种颜色，白色背景，4:3 横幅。",
+      "image": "https://external-cdn.morphic.com/website-production/assets/seo/images/prompt-library/10-10/halloween-prompts/halloween-prompts-50-4x3.webp",
+      "source": "https://morphic.com/zh/resources/prompts/halloween-prompts?tag=Illustration"
+    }
+  ]
+}

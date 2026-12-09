@@ -468,6 +468,28 @@
             </div>
                 </div>
             </div>
+            <section class="recent-history" aria-labelledby="recent-history-title">
+                <div class="recent-history__heading">
+                    <div>
+                        <h2 id="recent-history-title">{{ $i18n.locale === 'en' ? 'Recent illustrations' : '最近生成' }}</h2>
+                        <p>{{ $i18n.locale === 'en' ? 'Tap to preview. Photo editorial composites are not saved in history.' : '点击查看大图；原片编页的最终合成图暂不计入历史。' }}</p>
+                    </div>
+                    <router-link to="/member/generation-history">{{ $i18n.locale === 'en' ? 'View all' : '查看全部' }} →</router-link>
+                </div>
+                <p v-if="historyLoading" class="recent-history__status" role="status">{{ $i18n.locale === 'en' ? 'Loading…' : '正在加载生成历史…' }}</p>
+                <div v-else-if="historyError" class="recent-history__status" role="alert">
+                    <span>{{ $i18n.locale === 'en' ? 'Could not load history.' : '生成历史加载失败。' }}</span>
+                    <button type="button" @click="loadRecentHistory">{{ $i18n.locale === 'en' ? 'Retry' : '重试' }}</button>
+                </div>
+                <p v-else-if="!recentHistory.length" class="recent-history__status">{{ !historySignedIn ? ($i18n.locale === 'en' ? 'Sign in to see your generation history.' : '登录后可查看生成历史。') : ($i18n.locale === 'en' ? 'No illustrations yet. Your recent generations will appear here.' : '还没有生成记录，完成创作后会显示在这里。') }}</p>
+                <div v-else class="recent-history__grid">
+                    <button v-for="item in recentHistory" :key="item.source + '-' + item.id" type="button" class="recent-history__item" :aria-label="($i18n.locale === 'en' ? 'View illustration: ' : '查看插画：') + (item.prompt_preview || item.title || formatHistoryTime(item.completed_at || item.created_at))" @click="openHistoryImage(item)">
+                        <img v-if="!historyImageErrors[item.source + '-' + item.id]" :src="item.image_url" :alt="item.title || ($i18n.locale === 'en' ? 'Generated illustration' : '生成的插画')" loading="lazy" @error="historyImageErrors[item.source + '-' + item.id] = true" />
+                        <span v-else class="recent-history__image-error">{{ $i18n.locale === 'en' ? 'Image unavailable' : '图片暂不可用' }}</span>
+                        <span class="recent-history__time">{{ formatHistoryTime(item.completed_at || item.created_at) }}</span>
+                    </button>
+                </div>
+            </section>
         </main>
         <el-image-viewer
             v-if="referencePreview"
@@ -477,6 +499,7 @@
             teleported
             @close="referencePreview = null"
         />
+        <el-image-viewer v-if="historyPreviewUrl" :url-list="[historyPreviewUrl]" hide-on-click-modal teleported @close="historyPreviewUrl = ''" />
         <teleport to="body">
             <div
                 v-if="stylePreview.show"
@@ -506,6 +529,7 @@
 <script>
 import { ref, onMounted } from 'vue'
 import { originalImageExtension } from '@/utils/illustrationDownload'
+import { fetchGenerationHistory } from '@/utils/generationHistoryApi'
 import lazyStyleImage from '@/directives/lazyStyleImage'
 import { illustrationStyleCategory } from '@/data/illustrationStyleClassification'
 import { useI18n } from 'vue-i18n'
@@ -617,6 +641,13 @@ export default {
 
             generating: false,
             generatedImageUrl: null,
+            recentHistory: [],
+            historyLoading: false,
+            historyError: false,
+            historyPreviewUrl: '',
+            historyImageErrors: {},
+            historyRequestId: 0,
+            historySignedIn: false,
             collecting: false,
             downloading: false,
             imageLoading: false,
@@ -796,6 +827,9 @@ export default {
         }
     },
     watch: {
+        '$store.state.isLogin'() {
+            this.loadRecentHistory()
+        },
         styleSearchQuery() {
             this.$nextTick(() => {
                 const list = this.$refs.styleListRef
@@ -838,6 +872,7 @@ export default {
         // 首页风格入口携带 styleId；普通入口保持空输入。
         this.applyRouteStyle()
         this.restoreLatestGeneratedImage()
+        this.loadRecentHistory()
         document.addEventListener('click', this.handleDocClick)
         this._onStyleListScroll = () => {
             this.hideStyleImagePreview()
@@ -857,6 +892,40 @@ export default {
         this.stylePreview.show = false
     },
     methods: {
+        async loadRecentHistory() {
+            const requestId = ++this.historyRequestId
+            this.historySignedIn = Boolean(localStorage.getItem('token'))
+            if (!this.historySignedIn) {
+                this.recentHistory = []
+                this.historyLoading = false
+                this.historyError = false
+                return
+            }
+            this.historyLoading = true
+            this.historyError = false
+            try {
+                const sources = ['ai_picture', 'xiaohei_expand_generate', 'paper_poster_collage', 'paper_poster_redraw']
+                const pages = await Promise.all(sources.map(source => fetchGenerationHistory(this.$http, { page: 1, pageSize: 12, source })))
+                if (requestId !== this.historyRequestId) return
+                this.recentHistory = pages.flatMap(page => Array.isArray(page.list) ? page.list : [])
+                    .filter(item => item && item.image_url)
+                    .sort((a, b) => (Date.parse(b.completed_at || b.created_at) || 0) - (Date.parse(a.completed_at || a.created_at) || 0))
+                    .slice(0, 12)
+                this.historyImageErrors = {}
+            } catch (error) {
+                if (requestId === this.historyRequestId) this.historyError = true
+            } finally {
+                if (requestId === this.historyRequestId) this.historyLoading = false
+            }
+        },
+        formatHistoryTime(value) {
+            const date = new Date(value)
+            if (!value || Number.isNaN(date.getTime())) return ''
+            return date.toLocaleString(this.$i18n.locale === 'en' ? 'en-US' : 'zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        },
+        openHistoryImage(item) {
+            if (item?.image_url && !this.historyImageErrors[item.source + '-' + item.id]) this.historyPreviewUrl = item.image_url
+        },
         matchesStyleSearch(...values) {
             const query = this.styleSearchQuery.trim().toLocaleLowerCase()
             return !query || values.some(value => String(value || '').toLocaleLowerCase().includes(query))
@@ -1657,6 +1726,7 @@ export default {
                     this.imageLoading = true
                     this.imageLoadError = false
                     this.saveGeneratedImageToLocalStorage(result.imageUrl)
+                    this.loadRecentHistory()
                     ElMessage.success({ message: this.$t('aiPicture.generateSuccess') || '插画生成成功！', offset: 200 })
                     return
                 }
@@ -1697,6 +1767,7 @@ export default {
                     this.imageLoading = true
                     this.imageLoadError = false
                     this.saveGeneratedImageToLocalStorage(result.imageUrl)
+                    this.loadRecentHistory()
                     ElMessage.success({ message: this.$t('aiPicture.generateSuccess') || '插画生成成功！', offset: 200 })
                     return
                 }
@@ -1727,6 +1798,7 @@ export default {
                     this.imageLoading = true
                     this.imageLoadError = false
                     this.saveGeneratedImageToLocalStorage(result.imageUrl)
+                    this.loadRecentHistory()
                     ElMessage.success({ message: this.$t('aiPicture.generateSuccess') || '插画生成成功！', offset: 200 })
                     return
                 }
@@ -1776,6 +1848,7 @@ export default {
                     this.imageLoading = true
                     this.imageLoadError = false
                     this.saveGeneratedImageToLocalStorage(imageUrl)
+                    this.loadRecentHistory()
                     ElMessage.success({ message: this.$t('aiPicture.generateSuccess') || '插画生成成功！', offset: 200 })
                 } else {
                     throw new Error('响应中未找到图片URL')
@@ -2131,6 +2204,22 @@ export default {
     min-height: min(70vh, 720px);
     max-height: calc(100vh - 120px);
 }
+
+.recent-history { margin-top: 20px; padding: 18px; border: 1px solid #e8dfee; border-radius: 20px; background: #fffdf9; }
+.recent-history__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.recent-history__heading h2 { margin: 0; font-size: 17px; color: #302631; }
+.recent-history__heading p { margin: 5px 0 0; color: #756e7a; font-size: 13px; }
+.recent-history__heading a { flex: none; color: #7044ad; text-decoration: none; font-size: 13px; }
+.recent-history__status { margin: 16px 0 0; color: #6b6470; font-size: 14px; }
+.recent-history__status button { border: 0; background: transparent; color: #7044ad; padding: 8px; cursor: pointer; }
+.recent-history__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.recent-history__item { min-width: 0; padding: 0; border: 1px solid #e8dfee; border-radius: 12px; overflow: hidden; background: #fff; text-align: left; cursor: pointer; }
+.recent-history__item:focus-visible { outline: 3px solid #7540ca; outline-offset: 2px; }
+.recent-history__item img, .recent-history__image-error { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #f5f1f7; }
+.recent-history__image-error { display: flex; align-items: center; justify-content: center; color: #756e7a; font-size: 12px; }
+.recent-history__time { display: block; padding: 8px; color: #6b6470; font-size: 12px; }
+@media (max-width: 1024px) { .recent-history__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 768px) { .recent-history { margin-top: 16px; padding: 14px; } .recent-history__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .recent-history__time { padding: 7px 5px; font-size: 11px; } }
 
 .mobile-step, .mobile-generate-label { display: none; }
 

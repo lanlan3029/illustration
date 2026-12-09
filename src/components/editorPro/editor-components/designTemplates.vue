@@ -1,7 +1,7 @@
 <template>
   <section class="design-templates" aria-label="设计拼图模板">
     <h4>设计拼图模板 <span>{{ templates.length }}</span></h4>
-    <p>选择模板将使用对应画布尺寸。照片为占位符，选中后可从本地或作品中填入。</p>
+    <p>选择模板后，可替换照片。初次加载较慢，请耐心等待。</p>
     <label class="design-search">搜索模板<input v-model="search" placeholder="名称、主题或编号" aria-label="搜索设计拼图模板" /></label>
     <label class="design-filter">画布比例<select v-model="aspect" aria-label="设计拼图模板比例"><option value="">全部比例</option><option value="1:1">方形 1:1</option><option value="4:3">横版 4:3</option><option value="9:16">竖版 9:16</option></select></label>
     <p role="status">共 {{ filtered.length }} 套 · 已显示 {{ visibleTemplates.length }} 套</p>

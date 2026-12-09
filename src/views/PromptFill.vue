@@ -752,6 +752,14 @@ export default {
     .prompt-fill-container--with-bar {
         height: auto;
     }
+
+    .three-column-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .column {
+        min-width: 0;
+    }
     
     .column-header {
         padding: 12px 16px;
