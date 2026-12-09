@@ -395,17 +395,18 @@ export default {
   }
 
   .sidebar-link {
-    flex: 0 0 auto;
-    padding: 10px 12px;
-    font-size: 13px;
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 8px;
+    font-size: 12px;
     white-space: nowrap;
     min-height: 40px;
   }
 
   .sidebar-link-label {
-    max-width: 5.5em;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    max-width: none;
   }
 
   .sidebar-link-icon .iconfont {

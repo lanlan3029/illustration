@@ -222,14 +222,23 @@ export default {
   height: auto;
 }
 
+.blog-content {
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.85;
+  color: #374151;
+  overflow-wrap: anywhere;
+}
+
+.blog-content :deep(section),
 .blog-content :deep(.blog-el) {
   margin-bottom: 28px;
 }
 
 .blog-content :deep(h2) {
-  margin: 0 0 12px;
-  font-size: 24px;
-  line-height: 1.3;
+  margin: 0 0 14px;
+  font-size: 23px;
+  line-height: 1.4;
   font-weight: 700;
 }
 
@@ -243,7 +252,7 @@ export default {
 .blog-content :deep(p) {
   margin: 0 0 12px;
   font-size: 17px;
-  line-height: 1.78;
+  line-height: 1.85;
   color: #374151;
 }
 
@@ -320,8 +329,17 @@ export default {
   line-height: 1.65;
 }
 
-.blog-content :deep(.blog-el--image img) {
+.blog-content :deep(figure) {
   width: 100%;
+  margin: 0 0 28px;
+}
+
+.blog-content :deep(img) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
   border-radius: 12px;
   border: 1px solid #eceff3;
 }
@@ -329,6 +347,8 @@ export default {
 .blog-content :deep(figcaption) {
   margin-top: 8px;
   font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
   color: #9ca3af;
 }
 

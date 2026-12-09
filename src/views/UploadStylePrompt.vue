@@ -320,6 +320,8 @@ export default {
         category: item.category,
         artStyle: item.artStyle,
         elementDetails: item.elementDetails,
+        artStyleEn: item.art_style_en,
+        elementDetailsEn: item.element_details_en,
         image: item.imageUrl || item.image,
       }
     },
@@ -386,8 +388,8 @@ export default {
       this.form.artStyle = style.artStyle || this.$t(`aibooks.styles.${style.key}.artStyle`)
       this.form.elementDetails = style.elementDetails || this.$t(`aibooks.styles.${style.key}.elementDetails`)
       const enEntry = enMessages.aibooks?.styles?.[style.key]
-      this.form.artStyleEn = enEntry?.artStyle || ''
-      this.form.elementDetailsEn = enEntry?.elementDetails || ''
+      this.form.artStyleEn = style.artStyleEn || enEntry?.artStyle || ''
+      this.form.elementDetailsEn = style.elementDetailsEn || enEntry?.elementDetails || ''
       this.existingImageUrl = typeof style.image === 'string' ? style.image : ''
       this.lastUploadedUrl = this.existingImageUrl
       ElMessage.success(this.$t('uploadStylePrompt.loadedExisting', { name: this.form.artStyle }))

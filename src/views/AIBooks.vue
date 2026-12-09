@@ -36,6 +36,7 @@
                                     :disabled="generating || generatingImages"
                                     class="style-picker-item"
                                     :class="{ selected: form.artStyle === style.key }"
+                                    :aria-pressed="form.artStyle === style.key"
                                     :title="style.artStyle"
                                     @click="handleStyleChange(style.key, true)"
                                 >
@@ -2448,5 +2449,22 @@ export default {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* Shared creative workspace: readable controls and a useful style gallery. */
+@media (min-width: 1025px) {
+    .prompt-container { width: clamp(340px, 40%, 480px); box-sizing: border-box; }
+    .generated-book { flex: 1 1 0; width: auto; min-width: 0; box-sizing: border-box; }
+}
+.book-form :deep(.el-form-item) { display: block; margin-bottom: 20px; }
+.book-form :deep(.el-form-item__label) { display: block; float: none; text-align: left; font-weight: 600; color: #302631; line-height: 1.5; padding: 0 0 8px; }
+.book-form :deep(.el-form-item__content) { display: block; line-height: 1.5; }
+.book-form :deep(.el-form-item__content p) { margin: 8px 0 0; color: #625a66; font-size: 13px; }
+.prompt-container, .generated-book { border: 1px solid #e8dfee; box-shadow: 0 3px 16px rgba(57, 35, 67, .05); }
+.section-title { color: #302631; border-color: #eee6ef; }
+.style-picker-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); max-height: min(360px, 42vh); gap: 10px; }
+.style-picker-label { font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.style-picker-item.selected { border-color: #7c3aed; box-shadow: 0 0 0 2px #d8c5ff; background: #f8f3ff; }
+.style-picker-item:focus-visible, .prompt-expand-toggle:focus-visible { outline: 3px solid #7540ca; outline-offset: 2px; }
+@media (max-width: 1024px) { .prompt-container { width: 100%; } }
 </style>
 

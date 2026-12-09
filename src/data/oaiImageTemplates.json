@@ -2,6 +2,13 @@
   "source": "https://persistent.oaistatic.com (ChatGPT / app-style reference templates; mostly image+prompt)",
   "items": [
     {
+      "id": "playful-minimalist-cartoon",
+      "title": "俏皮极简黑白卡通",
+      "description": "暖米色背景与复古印刷感",
+      "prompt": "参照图片风格，绘制一幅以 [主体或场景] 为主题的俏皮极简卡通插画，具有现代复古海报与手工印刷品的气质。\n\n用简洁的几何形状和流畅的轮廓概括主体，比例可以适度夸张，动作自然生动，表情简练而富有趣味。以干净的黑色线条勾勒细节，结合大面积黑色实心色块与少量白色区域，形成鲜明的黑白对比。\n\n画面采用扁平的矢量插画外观，局部保留少量细小颗粒、点状纹理或轻微的不均匀印刷痕迹，呈现温暖的复古印刷感。细节适度，保持轮廓清晰、造型醒目。\n\n背景使用纯净的暖米色、浅奶油色或淡沙色，构图简洁，主体完整，四周留有充足空间。整体轻松、幽默、亲切，适合贴纸、儿童插画、品牌视觉或装饰画。\n\n不要文字、水印、边框、复杂背景、密集装饰、渐变、写实照片或明显的3D效果。",
+      "image": "/images/prompt/playful-minimalist-cartoon-reference.webp"
+    },
+    {
       "id": "headshot",
       "title": "影棚形象照",
       "description": "把自拍变成形象照",

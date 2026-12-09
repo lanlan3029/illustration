@@ -412,4 +412,12 @@ export default {
     height: min(44vh, 360px);
   }
 }
+
+@media (max-width: 768px) {
+  .now-card__poster-stack { --stack-h: min(34vh, 300px); }
+  .now-card__poster-btn .now-card__slot { height: min(34vh, 300px); }
+  .now-card__poster-btn .now-card__slot.is-square { height: min(34vh, 300px); }
+  .now-card__poster-stage { padding: 8px 8px 12px; }
+  .now-card__foot { padding-top: 12px; }
+}
 </style>

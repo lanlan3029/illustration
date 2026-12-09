@@ -4,14 +4,14 @@
   <div style="display: inline-block">
     <!-- 后退 -->
     <Tooltip :content="$t('history.revocation') + `(${canUndo})`">
-      <Button @click="undo" type="text" size="small" :disabled="!canUndo">
+      <Button :aria-label="$t('history.revocation')" @click="undo" type="text" size="small" :disabled="!canUndo">
         <Icon type="ios-undo" size="20" />
       </Button>
     </Tooltip>
 
     <!-- 重做 -->
     <Tooltip :content="$t('history.redo') + `(${canRedo})`">
-      <Button @click="redo" type="text" size="small" :disabled="!canRedo">
+      <Button :aria-label="$t('history.redo')" @click="redo" type="text" size="small" :disabled="!canRedo">
         <Icon type="ios-redo" size="20" />
       </Button>
     </Tooltip>

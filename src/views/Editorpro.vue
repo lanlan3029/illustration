@@ -650,6 +650,13 @@ provide('canvasEditor', canvasEditor);
   background-size: var(--ruler-h) var(--ruler-space), var(--ruler-tall-h) var(--ruler-tall-space);
   background-position: right;
 }
+
+/* Align editor controls with the creative workspace while keeping the canvas neutral. */
+.home :deep(.ivu-layout-header) { background: #fffdf9; border-bottom: 1px solid #e8dfee; }
+.home :deep(.ivu-btn-primary) { background: #7935e8; border-color: #7935e8; }
+.home :deep(.ivu-btn-primary:hover) { background: #6826d4; border-color: #6826d4; }
+.home :deep(.ivu-btn:focus-visible), .home :deep(button:focus-visible), .home :deep(a:focus-visible) { outline: 3px solid #7540ca; outline-offset: 2px; }
+.home :deep(.ivu-switch-checked) { background: #7935e8; border-color: #7935e8; }
 </style>
 
 

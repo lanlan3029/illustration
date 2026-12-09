@@ -33,23 +33,37 @@ function publicWork(item, kind) {
 }
 function createSeoServer({ directory = path.resolve(__dirname, '../dist'), apiOrigin = 'https://api.kidstory.cc', fetcher = fetch } = {}) {
   let appTemplate, patterns
-  async function normalizePostCover(post) {
-    const cover = post?.coverImageUrl
-    if (typeof cover !== 'string' || !cover.startsWith('data:')) return post
-    const match = cover.length <= 3 * 1024 * 1024 && cover.match(/^data:image\/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=\r\n]+)$/)
-    if (!match) return { ...post, coverImageUrl: '' }
+  async function materializeInlineImage(image) {
+    const match = image.length <= 3 * 1024 * 1024 && image.match(/^data:image\/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=\r\n]+)$/)
+    if (!match) return ''
     const bytes = Buffer.from(match[2], 'base64')
     const valid = match[1] === 'png' ? bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
       : /^jpe?g$/.test(match[1]) ? bytes[0] === 255 && bytes[1] === 216
         : match[1] === 'gif' ? bytes.subarray(0, 4).toString() === 'GIF8'
           : bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WEBP'
-    if (!valid) return { ...post, coverImageUrl: '' }
+    if (!valid) return ''
     const filename = createHash('sha256').update(bytes).digest('hex') + '.' + (match[1] === 'jpeg' ? 'jpg' : match[1])
     const folder = path.join(directory, 'blog-assets/inline-covers')
     await fs.mkdir(folder, { recursive: true })
     try { await fs.writeFile(path.join(folder, filename), bytes, { flag: 'wx' }) }
     catch (error) { if (error.code !== 'EEXIST') throw error }
-    return { ...post, coverImageUrl: `${catalog.siteUrl}/blog-assets/inline-covers/${filename}` }
+    return `${catalog.siteUrl}/blog-assets/inline-covers/${filename}`
+  }
+  async function normalizePostCover(post) {
+    const cover = post?.coverImageUrl
+    if (typeof cover !== 'string' || !cover.startsWith('data:')) return post
+    return { ...post, coverImageUrl: await materializeInlineImage(cover) }
+  }
+  async function normalizePostImages(post) {
+    post = await normalizePostCover(post)
+    if (typeof post?.htmlContent !== 'string') return post
+    const matches = [...post.htmlContent.matchAll(/(<img\b[^>]*?\bsrc\s*=\s*["'])(data:[^"']*)(["'])/gi)]
+    let html = post.htmlContent
+    for (const match of matches) {
+      const url = await materializeInlineImage(match[2])
+      html = html.replace(match[0], () => match[1] + url + match[3])
+    }
+    return { ...post, htmlContent: html }
   }
   async function request(endpoint) {
     const response = await fetcher(new URL(endpoint, apiOrigin), { signal: AbortSignal.timeout(15000), redirect: 'error' })
@@ -68,7 +82,7 @@ function createSeoServer({ directory = path.resolve(__dirname, '../dist'), apiOr
     const html = renderPublicHtml(appTemplate, { path: pathname, title: `${title}｜KidStory`, description })
       .replace(/<noscript>[\s\S]*?<\/noscript>/i, '')
       .replace(/<div id="app">\s*<\/div>/, () => `<div id="app"><main class="seo-static-shell">${links()}<article class="public-seo-document"><h1>${esc(title)}</h1>${content}${links()}</article></main></div>`)
-      .replace('</head>', '<style>.seo-static-shell{height:100vh;overflow:auto;background:white;padding:24px;box-sizing:border-box;text-align:left}.seo-static-shell article{max-width:1000px;margin:auto;line-height:1.8}.seo-static-shell nav{display:flex;flex-wrap:wrap;gap:12px}.seo-static-shell img{max-width:100%}</style></head>')
+      .replace('</head>', '<style>.seo-static-shell{height:100vh;overflow:auto;background:white;padding:24px;box-sizing:border-box;text-align:left}.seo-static-shell article{max-width:780px;margin:auto;line-height:1.8}.seo-static-shell nav{display:flex;flex-wrap:wrap;gap:12px}.seo-static-shell img{display:block;width:100%;max-width:100%;height:auto}.seo-static-shell figure{margin:28px 0}.seo-static-shell figcaption{margin-top:8px;text-align:center;font-size:13px;line-height:1.6;color:#6b7280}</style></head>')
     if (payload) return html.replace('</head>', () => `<script type="application/json" id="public-page-data">${JSON.stringify(payload).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}</script></head>`)
     return status === 200 ? html : html.replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow">')
   }
@@ -115,7 +129,7 @@ function createSeoServer({ directory = path.resolve(__dirname, '../dist'), apiOr
         const canonicalPath = !id && page > 1 ? `${pathname}?page=${page}` : pathname
         const api = kind === 'blog' ? `/api/blog/${id ? encodeURIComponent(id) : `?limit=100&page=${page}`}` : kind === 'books' ? `/book/${id ? encodeURIComponent(id) : `?sort_param=heat&sort_num=desc&page=${page}`}` : `/ill/${id ? encodeURIComponent(id) : `public?page=${page}`}`
         let data = await request(api)
-        if (kind === 'blog' && id && data) data = await normalizePostCover(data)
+        if (kind === 'blog' && id && data) data = await normalizePostImages(data)
         if (id) {
           if (!data || (kind !== 'blog' && !publicWork(data, kind))) { send(404, await shell('页面不存在或未公开', '', pathname, links(), 404)); return }
           if (kind === 'blog' && data.slug && data.slug !== id) { res.writeHead(301, { Location: `/blog/${encodeURIComponent(data.slug)}` }); res.end(); return }

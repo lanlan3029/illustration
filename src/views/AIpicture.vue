@@ -6,7 +6,7 @@
                     <!-- 浏览灵感（左侧） -->
                     <div class="inspiration-section">
                         <div class="inspiration-head">
-                            <h2 class="inspiration-title">{{ $t('aiPicture.browseInspiration') || '浏览灵感' }}</h2>
+                            <h2 class="inspiration-title"><span class="mobile-step">1</span>{{ $t('aiPicture.browseInspiration') || '浏览灵感' }}</h2>
                             <div class="inspiration-actions">
                                 <button type="button" class="link-btn" :aria-expanded="styleSearchOpen" aria-controls="style-search" @click="toggleStyleSearch">
                                     {{ $t('aiPicture.searchStyles') }}
@@ -21,7 +21,7 @@
                             <input ref="styleSearchInput" v-model="styleSearchQuery" type="search" :aria-label="$t('aiPicture.searchStylesPlaceholder')" :placeholder="$t('aiPicture.searchStylesPlaceholder')" @keydown.esc="toggleStyleSearch" />
                             <button v-if="styleSearchQuery" type="button" class="link-btn" @click="styleSearchQuery = ''">{{ $t('aiPicture.clearStyleSearch') }}</button>
                         </form>
-                        <p v-if="isSearchingStyles" class="style-search-status" role="status">{{ $t('aiPicture.styleSearchCount', { count: visibleStyles.length + visibleOaiItems.length + visibleChristmasItems.length }) }}</p>
+                        <p v-if="isSearchingStyles" class="style-search-status" role="status">{{ $t('aiPicture.styleSearchCount', { count: visibleStyles.length }) }}</p>
 
                         <div
                             class="style-tab-row"
@@ -44,7 +44,7 @@
                         </div>
 
                         <div class="style-list" ref="styleListRef">
-                            <p v-if="!stylesLoading && !displayedStyles.length && !((activeStyleCategory === 'skill' || isSearchingStyles) && displayedOaiItems.length) && !((activeStyleCategory === 'christmas' || isSearchingStyles) && visibleChristmasItems.length)" class="style-empty-state">
+                            <p v-if="!stylesLoading && !displayedStyles.length" class="style-empty-state">
                                 {{ $t(isSearchingStyles ? 'aiPicture.styleSearchEmpty' : 'aiPicture.styleCategoryEmpty') }}
                             </p>
                             <button
@@ -53,6 +53,7 @@
                                 type="button"
                                 class="style-list-item"
                                 :class="{ selected: selectedStyleId === style.id }"
+                                :aria-pressed="selectedStyleId === style.id"
                                 :data-style-id="style.id"
                                 @click="selectStyle(style.id)"
                             >
@@ -72,49 +73,9 @@
                                 <span class="style-list-item-text">{{ style.artStyle }}</span>
                             </button>
 
-                            <template v-if="activeStyleCategory === 'skill' || isSearchingStyles">
-                                <button
-                                    v-for="item in displayedOaiItems"
-                                    :key="'oai-' + item.id"
-                                    type="button"
-                                    class="style-list-item"
-                                    :class="{ selected: selectedOaiTemplateId === item.id }"
-                                    :title="item.description || item.title"
-                                    @click="selectOaiTemplate(item)"
-                                >
-                                    <div
-                                        v-if="item.image"
-                                        class="style-list-item-thumb"
-                                        @mouseenter="enterStylePreview($event, item.image, item.title)"
-                                        @mouseleave="beginLeaveStylePreview"
-                                    >
-                                        <img
-                                            v-lazy-style-image="item.image"
-                                            :alt="item.title"
-                                            class="style-list-item-img"
-                                            decoding="async"
-                                        />
-                                    </div>
-                                    <div v-else class="style-list-item-thumb">
-                                        <div class="style-list-item-img style-list-item-fallback" aria-hidden="true" />
-                                    </div>
-                                    <span class="style-list-item-text">{{ item.title }}</span>
-                                </button>
-                            </template>
-                            <template v-if="activeStyleCategory === 'christmas' || isSearchingStyles">
-                                <button v-for="item in displayedChristmasItems" :key="item.id" type="button" class="style-list-item" :class="{ selected: selectedOaiTemplateId === item.id }" :title="$i18n.locale === 'en' ? item.title : item.titleZh" @click="selectChristmasTemplate(item)">
-                                    <div class="style-list-item-thumb" @mouseenter="!christmasImageErrors[item.id] && enterStylePreview($event, item.image, $i18n.locale === 'en' ? item.title : item.titleZh)" @mouseleave="beginLeaveStylePreview">
-                                        <img v-if="!christmasImageErrors[item.id]" v-lazy-style-image="item.image" :alt="$i18n.locale === 'en' ? item.title : item.titleZh" class="style-list-item-img" decoding="async" @error="christmasImageErrors[item.id] = true" />
-                                        <div v-else class="style-list-item-img christmas-image-fallback">{{ $i18n.locale === 'en' ? 'Preview unavailable' : '暂无预览图' }}</div>
-                                    </div>
-                                    <span class="style-list-item-text">{{ $i18n.locale === 'en' ? item.title : item.titleZh }}</span>
-                                </button>
-                            </template>
                         </div>
-                        <p v-if="activeStyleCategory === 'christmas' || selectedChristmasItem" class="christmas-credit">
-                            <template v-if="selectedChristmasItem">{{ $i18n.locale === 'en' ? 'Prompt by' : '提示词作者' }}: <a :href="selectedChristmasItem.authorUrl || christmasSource" target="_blank" rel="noopener noreferrer">{{ selectedChristmasItem.author }}</a> · </template>
-                            <a :href="christmasSource" target="_blank" rel="noopener noreferrer">YouMind OpenLab</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · {{ $i18n.locale === 'en' ? 'Defaults substituted for template fields' : '已将模板字段替换为默认内容' }}
-                            <a v-if="selectedChristmasItem && selectedChristmasItem.sourceUrl" :href="selectedChristmasItem.sourceUrl" target="_blank" rel="noopener noreferrer"> · {{ $i18n.locale === 'en' ? 'Original' : '原文' }}</a>
+                        <p v-if="selectedStyle && selectedStyle.id >= 3002 && selectedStyle.id <= 3127" class="christmas-credit">
+                            {{ $i18n.locale === 'en' ? 'Prompt by' : '提示词作者' }}: <a href="https://x.com/jaredliu_bravo" target="_blank" rel="noopener noreferrer">Jared Liu</a> · <a href="https://github.com/YouMind-OpenLab/awesome-christmas-card-prompts/tree/f1cf8f99808e5d54510519c98acb0305db80d8b7" target="_blank" rel="noopener noreferrer">YouMind OpenLab</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · {{ $i18n.locale === 'en' ? 'Adapted from the original' : '已根据参考图改写' }}
                         </p>
                     </div>
                 </aside>
@@ -122,7 +83,9 @@
                 <div class="editor-column">
             <!-- 主输入框 -->
             <div class="prompt-card" :class="{ 'is-focused': isFocused }">
+                <label for="illustration-prompt" class="prompt-label"><span class="mobile-step">2</span>{{ $i18n.locale === 'en' ? 'Describe your image' : '画面描述' }}</label>
                 <textarea
+                    id="illustration-prompt"
                     ref="promptInput"
                     v-model="subjectScene"
                     class="prompt-textarea"
@@ -181,6 +144,7 @@
                             type="button"
                             class="tool-btn icon-only"
                             :title="$t('aiPicture.addReference') || '添加参考图'"
+                            :aria-label="$t('aiPicture.addReference') || '添加参考图'"
                             @click="triggerReferenceUpload"
                         >
                             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -306,6 +270,7 @@
                                 class="iconfont icon--fasong send-btn-icon"
                                 aria-hidden="true"
                             ></i>
+                            <span class="mobile-generate-label">{{ generating ? ($i18n.locale === 'en' ? 'Generating…' : '生成中…') : ($i18n.locale === 'en' ? 'Generate' : '生成插画') }}</span>
                         </button>
                     </div>
                 </div>
@@ -503,6 +468,28 @@
             </div>
                 </div>
             </div>
+            <section class="recent-history" aria-labelledby="recent-history-title">
+                <div class="recent-history__heading">
+                    <div>
+                        <h2 id="recent-history-title">{{ $i18n.locale === 'en' ? 'Recent illustrations' : '最近生成' }}</h2>
+                        <p>{{ $i18n.locale === 'en' ? 'Tap to preview. Photo editorial composites are not saved in history.' : '点击查看大图；原片编页的最终合成图暂不计入历史。' }}</p>
+                    </div>
+                    <router-link to="/member/generation-history">{{ $i18n.locale === 'en' ? 'View all' : '查看全部' }} →</router-link>
+                </div>
+                <p v-if="historyLoading" class="recent-history__status" role="status">{{ $i18n.locale === 'en' ? 'Loading…' : '正在加载生成历史…' }}</p>
+                <div v-else-if="historyError" class="recent-history__status" role="alert">
+                    <span>{{ $i18n.locale === 'en' ? 'Could not load history.' : '生成历史加载失败。' }}</span>
+                    <button type="button" @click="loadRecentHistory">{{ $i18n.locale === 'en' ? 'Retry' : '重试' }}</button>
+                </div>
+                <p v-else-if="!recentHistory.length" class="recent-history__status">{{ !historySignedIn ? ($i18n.locale === 'en' ? 'Sign in to see your generation history.' : '登录后可查看生成历史。') : ($i18n.locale === 'en' ? 'No illustrations yet. Your recent generations will appear here.' : '还没有生成记录，完成创作后会显示在这里。') }}</p>
+                <div v-else class="recent-history__grid">
+                    <button v-for="item in recentHistory" :key="item.source + '-' + item.id" type="button" class="recent-history__item" :aria-label="($i18n.locale === 'en' ? 'View illustration: ' : '查看插画：') + (item.prompt_preview || item.title || formatHistoryTime(item.completed_at || item.created_at))" @click="openHistoryImage(item)">
+                        <img v-if="!historyImageErrors[item.source + '-' + item.id]" :src="item.image_url" :alt="item.title || ($i18n.locale === 'en' ? 'Generated illustration' : '生成的插画')" loading="lazy" @error="historyImageErrors[item.source + '-' + item.id] = true" />
+                        <span v-else class="recent-history__image-error">{{ $i18n.locale === 'en' ? 'Image unavailable' : '图片暂不可用' }}</span>
+                        <span class="recent-history__time">{{ formatHistoryTime(item.completed_at || item.created_at) }}</span>
+                    </button>
+                </div>
+            </section>
         </main>
         <el-image-viewer
             v-if="referencePreview"
@@ -512,6 +499,7 @@
             teleported
             @close="referencePreview = null"
         />
+        <el-image-viewer v-if="historyPreviewUrl" :url-list="[historyPreviewUrl]" hide-on-click-modal teleported @close="historyPreviewUrl = ''" />
         <teleport to="body">
             <div
                 v-if="stylePreview.show"
@@ -541,6 +529,7 @@
 <script>
 import { ref, onMounted } from 'vue'
 import { originalImageExtension } from '@/utils/illustrationDownload'
+import { fetchGenerationHistory } from '@/utils/generationHistoryApi'
 import lazyStyleImage from '@/directives/lazyStyleImage'
 import { illustrationStyleCategory } from '@/data/illustrationStyleClassification'
 import { useI18n } from 'vue-i18n'
@@ -558,8 +547,6 @@ import {
 } from '@/utils/xiaohei/api'
 import { generatePaperPoster } from '@/utils/paperPoster/api'
 import { generatePhotoEditorial } from '@/utils/photoEditorial/api'
-import oaiImageData from '@/data/oaiImageTemplates.json'
-import christmasCardPrompts from '@/data/christmasCardPrompts.json'
 import { useIllustrationStyles } from '@/composables/useIllustrationStyles'
 import {
     isObjectDoodlePosterNoTextStyle,
@@ -589,6 +576,11 @@ import {
     visibleIllustrationCategoryIds,
 } from '@/utils/illustrationStyleTabs'
 
+// These server-side Christmas styles use their preview as a style-only reference.
+const CHRISTMAS_STYLE_IDS = new Set(Array.from({ length: 13 }, (_, i) => 2078 + i))
+const isMigratedChristmasScene = (style) => Number(style?.id) >= 3002 && Number(style?.id) <= 3127
+const isChristmasReferenceStyle = (style) => Boolean(style && (CHRISTMAS_STYLE_IDS.has(Number(style.id)) || isMigratedChristmasScene(style)))
+
 export default {
     directives: { lazyStyleImage },
     name: 'AIPicture',
@@ -615,13 +607,6 @@ export default {
             activeStyleCategory: 'curated',
             styleSearchOpen: false,
             styleSearchQuery: '',
-            oaiItems: oaiImageData.items,
-            christmasItems: christmasCardPrompts,
-            christmasImageErrors: {},
-            displayOrderChristmas: [],
-            christmasSource: 'https://github.com/YouMind-OpenLab/awesome-christmas-card-prompts/tree/f1cf8f99808e5d54510519c98acb0305db80d8b7',
-            selectedOaiTemplateId: null,
-            displayOrderOai: [],
             advancedSettingsOpen: false,
             subjectScene: '',
             editableArtStyle: '',
@@ -651,9 +636,18 @@ export default {
             handrawStyleReferenceAuto: readHandrawStyleReferenceAutoPreference(),
             handrawAutoReferenceIndex: -1,
             handrawStyleReferenceLoading: false,
+            styleReferenceRequestId: 0,
+            christmasReferenceRemoved: false,
 
             generating: false,
             generatedImageUrl: null,
+            recentHistory: [],
+            historyLoading: false,
+            historyError: false,
+            historyPreviewUrl: '',
+            historyImageErrors: {},
+            historyRequestId: 0,
+            historySignedIn: false,
             collecting: false,
             downloading: false,
             imageLoading: false,
@@ -686,36 +680,8 @@ export default {
             if (this.selectedStyleId == null) return null
             return this.styles.find(s => s.id === this.selectedStyleId) || null
         },
-        selectedOaiItem() {
-            if (!this.selectedOaiTemplateId) return null
-            return [...this.oaiItems, ...this.christmasItems].find((x) => x.id === this.selectedOaiTemplateId) || null
-        },
-        selectedChristmasItem() {
-            return this.christmasItems.find((item) => item.id === this.selectedOaiTemplateId) || null
-        },
-        visibleChristmasItems() {
-            return this.christmasItems.filter(item => this.matchesStyleSearch(item.title, item.titleZh, item.prompt, item.promptZh, item.author, '圣诞 Christmas card'))
-        },
-        displayedChristmasItems() {
-            if (this.isSearchingStyles || !this.displayOrderChristmas.length) return this.visibleChristmasItems
-            const byId = new Map(this.visibleChristmasItems.map(item => [item.id, item]))
-            return this.displayOrderChristmas.map(id => byId.get(id)).filter(Boolean)
-        },
-        visibleOaiItems() {
-            return this.oaiItems.filter(item => this.matchesStyleSearch(item.title, item.prompt, item.description))
-        },
         isSearchingStyles() {
             return Boolean(this.styleSearchQuery.trim())
-        },
-        displayedOaiItems() {
-            const vis = this.visibleOaiItems
-            const set = new Set(vis.map((x) => x.id))
-            if (this.isSearchingStyles || !this.displayOrderOai || !this.displayOrderOai.length) {
-                return vis
-            }
-            return this.displayOrderOai
-                .map((id) => this.oaiItems.find((x) => x.id === id))
-                .filter((x) => x && set.has(x.id))
         },
         styleCategoryTabItems() {
             const keys = {
@@ -724,7 +690,7 @@ export default {
                 sketch: 'styleTabSketch', paint: 'styleTabPaint', toon: 'styleTabToon',
                 collage: 'styleTabCollage', chinese: 'styleTabChinese', other: 'styleTabOther', skill: 'styleTabSkill',
             }
-            return [...visibleIllustrationCategoryIds(this.styles).map(id => ({ id, label: this.$t(`aiPicture.${keys[id]}`) })), { id: 'christmas', label: this.$i18n.locale === 'en' ? 'Christmas' : '圣诞贺卡' }]
+            return visibleIllustrationCategoryIds(this.styles).map(id => ({ id, label: this.$t(`aiPicture.${keys[id]}`) }))
         },
         promptPlaceholder() {
             if (this.isXiaoheiStyle(this.selectedStyle)) {
@@ -745,7 +711,6 @@ export default {
             if (this.isSearchingStyles) {
                 return this.styles.filter(style => this.matchesStyleSearch(style.artStyle, style.title, style.prompt, style.basePrompt, style.elementDetails, style.inputTemplate))
             }
-            if (this.activeStyleCategory === 'christmas') return []
             return stylesForIllustrationTab(this.activeStyleCategory, this.styles)
         },
         handrawStyleReferenceActive() {
@@ -850,43 +815,7 @@ export default {
             const style = this.selectedStyle
             // 小黑 / 纸刊：服务端扩写拼 prompt，前端只交用户补充
             if (this.isXiaoheiStyle(style) || this.isPaperPosterStyle(style) || this.isPhotoEditorialStyle(style)) return prompt
-            const isDoodle = this.isObjectDoodleStyle(style)
-            const isZine = this.isPoeticZineStyle(style)
-            // 底词固定在网站：输入框只显示 C，生成时自动前置 A（basePrompt，不对用户展示）
-            if (isZine || isDoodle || style?.prependBaseOnGenerate || isHandrawLibStyle(style)) {
-                let base = ''
-                if (isDoodle) {
-                    // 喜茶无字：始终用本地强化底词，避免线上旧文案未绑定参考图
-                    base = String(
-                        this.$t('aibooks.styles.objectDoodlePosterNoText.elementDetails')
-                        || style?.basePrompt
-                        || style?.elementDetails
-                        || ''
-                    ).trim()
-                } else if (isHandrawLibStyle(style)) {
-                    base = resolveStyleBasePrompt(style)
-                } else {
-                    base = String(
-                        style?.basePrompt
-                        || style?.elementDetails
-                        || (isZine
-                            ? this.$t('aibooks.styles.poeticMinimalZine.elementDetails')
-                            : '')
-                        || ''
-                    ).trim()
-                }
-                const marker = base.slice(0, 24)
-                if (base && (!marker || !prompt.includes(marker))) {
-                    prompt = `${base}\n\n${prompt}`
-                }
-                if (isZine) {
-                    prompt = this.enrichPoeticZinePrompt(prompt)
-                }
-                if (isDoodle) {
-                    prompt = this.enrichObjectDoodlePrompt(prompt)
-                }
-            }
-            if (this.handrawStyleReferenceActive) {
+            if (this.handrawStyleReferenceActive || (isChristmasReferenceStyle(style) && !isMigratedChristmasScene(style) && this.handrawAutoReferenceIndex >= 0)) {
                 const loc = this.$i18n?.locale === 'en' ? 'en' : 'zh'
                 prompt = appendHandrawReferenceIsolation(prompt, loc)
             }
@@ -898,6 +827,9 @@ export default {
         }
     },
     watch: {
+        '$store.state.isLogin'() {
+            this.loadRecentHistory()
+        },
         styleSearchQuery() {
             this.$nextTick(() => {
                 const list = this.$refs.styleListRef
@@ -940,6 +872,7 @@ export default {
         // 首页风格入口携带 styleId；普通入口保持空输入。
         this.applyRouteStyle()
         this.restoreLatestGeneratedImage()
+        this.loadRecentHistory()
         document.addEventListener('click', this.handleDocClick)
         this._onStyleListScroll = () => {
             this.hideStyleImagePreview()
@@ -959,6 +892,40 @@ export default {
         this.stylePreview.show = false
     },
     methods: {
+        async loadRecentHistory() {
+            const requestId = ++this.historyRequestId
+            this.historySignedIn = Boolean(localStorage.getItem('token'))
+            if (!this.historySignedIn) {
+                this.recentHistory = []
+                this.historyLoading = false
+                this.historyError = false
+                return
+            }
+            this.historyLoading = true
+            this.historyError = false
+            try {
+                const sources = ['ai_picture', 'xiaohei_expand_generate', 'paper_poster_collage', 'paper_poster_redraw']
+                const pages = await Promise.all(sources.map(source => fetchGenerationHistory(this.$http, { page: 1, pageSize: 12, source })))
+                if (requestId !== this.historyRequestId) return
+                this.recentHistory = pages.flatMap(page => Array.isArray(page.list) ? page.list : [])
+                    .filter(item => item && item.image_url)
+                    .sort((a, b) => (Date.parse(b.completed_at || b.created_at) || 0) - (Date.parse(a.completed_at || a.created_at) || 0))
+                    .slice(0, 12)
+                this.historyImageErrors = {}
+            } catch (error) {
+                if (requestId === this.historyRequestId) this.historyError = true
+            } finally {
+                if (requestId === this.historyRequestId) this.historyLoading = false
+            }
+        },
+        formatHistoryTime(value) {
+            const date = new Date(value)
+            if (!value || Number.isNaN(date.getTime())) return ''
+            return date.toLocaleString(this.$i18n.locale === 'en' ? 'en-US' : 'zh-CN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        },
+        openHistoryImage(item) {
+            if (item?.image_url && !this.historyImageErrors[item.source + '-' + item.id]) this.historyPreviewUrl = item.image_url
+        },
         matchesStyleSearch(...values) {
             const query = this.styleSearchQuery.trim().toLocaleLowerCase()
             return !query || values.some(value => String(value || '').toLocaleLowerCase().includes(query))
@@ -1116,6 +1083,14 @@ export default {
             this.xiaoheiPlan = null
             this.paperPosterPlan = null
             this.photoEditorialPlan = null
+            // 展示实际底词，便于用户查看和修改；技能类仍使用各自的输入流程。
+            if (!this.isXiaoheiStyle(style) && !this.isPaperPosterStyle(style) && !this.isPhotoEditorialStyle(style)) {
+                const fullPrompt = this.isObjectDoodleStyle(style)
+                    ? this.$t('aibooks.styles.objectDoodlePosterNoText.elementDetails')
+                    : resolveStyleBasePrompt(style)
+                this.subjectScene = String(fullPrompt || style.elementDetails || style.artStyle || '').trim()
+                return
+            }
             // 特殊风格：输入框只填精简模板 C，底词 A（basePrompt / elementDetails）永不写入输入框
             if (this.isObjectDoodleStyle(style)) {
                 this.subjectScene = this.$t('aibooks.styles.objectDoodlePosterNoText.inputTemplate') || '请上传参考图'
@@ -1223,6 +1198,8 @@ export default {
             this.selectedStyleId = null
         },
         removeHandrawAutoReference() {
+            this.styleReferenceRequestId += 1
+            this.handrawStyleReferenceLoading = false
             const idx = this.handrawAutoReferenceIndex
             if (idx >= 0 && idx < this.referenceImageUrls.length) {
                 this.referenceImageUrls.splice(idx, 1)
@@ -1239,9 +1216,15 @@ export default {
         },
         async syncHandrawStyleReference(style) {
             this.removeHandrawAutoReference()
-            if (!style || !isHandrawLibStyle(style) || !this.handrawStyleReferenceAuto) {
+            const christmas = isChristmasReferenceStyle(style)
+            if (!style || (!christmas && (!isHandrawLibStyle(style) || !this.handrawStyleReferenceAuto)) || (christmas && this.christmasReferenceRemoved)) {
                 return
             }
+            if (this.referenceImageUrls.length >= 10) {
+                if (christmas) ElMessage.warning({ message: '参考图已满，请移除一张后重新选择风格', offset: 200 })
+                return
+            }
+            const requestId = this.styleReferenceRequestId
             const previewUrl = this.styleListImage(style) || style.image || style.imageUrl
             if (!previewUrl) return
             this.handrawStyleReferenceLoading = true
@@ -1252,12 +1235,16 @@ export default {
                 })
                 let dataUrl = await this.blobToDataUrl(blob)
                 dataUrl = await this.compressDataUrlIfNeeded(dataUrl, 420 * 1024)
+                if (requestId !== this.styleReferenceRequestId || this.selectedStyleId !== style.id) return
                 this.referenceImageUrls.unshift(dataUrl)
                 this.handrawAutoReferenceIndex = 0
             } catch (err) {
-                console.warn('[AIpicture] handraw style reference load failed', err)
+                console.warn('[AIpicture] style reference load failed', err)
+                if (christmas && requestId === this.styleReferenceRequestId) {
+                    ElMessage.error({ message: '风格参考图加载失败，请重新选择该风格', offset: 200 })
+                }
             } finally {
-                this.handrawStyleReferenceLoading = false
+                if (requestId === this.styleReferenceRequestId) this.handrawStyleReferenceLoading = false
             }
         },
         onHandrawStyleReferenceAutoChange() {
@@ -1268,13 +1255,9 @@ export default {
                 this.removeHandrawAutoReference()
             }
         },
-        clearSelectedOai() {
-            this.selectedOaiTemplateId = null
-        },
-
         async selectStyle(styleId) {
+            this.christmasReferenceRemoved = false
             this.selectedStyleId = styleId
-            this.selectedOaiTemplateId = null
             const style = this.styles.find(s => s.id === styleId)
             if (style) {
                 this.editableArtStyle = style.artStyle
@@ -1301,17 +1284,6 @@ export default {
                 }
             }
         },
-        selectOaiTemplate(item) {
-            if (!item) return
-            this.removeHandrawAutoReference()
-            this.selectedOaiTemplateId = item.id
-            this.selectedStyleId = null
-            this.subjectScene = (item.prompt || '').trim()
-        },
-        selectChristmasTemplate(item) {
-            this.selectOaiTemplate({ ...item, prompt: this.$i18n.locale === 'en' ? item.prompt : item.promptZh })
-        },
-
         toggleSizeMenu() {
             const next = !this.sizeMenuOpen
             this.sizeMenuOpen = next
@@ -1473,9 +1445,14 @@ export default {
         removeReferenceAt(index) {
             if (index < 0 || index >= this.referenceImageUrls.length) return
             if (index === this.handrawAutoReferenceIndex) {
+                this.styleReferenceRequestId += 1
                 this.handrawAutoReferenceIndex = -1
-                this.handrawStyleReferenceAuto = false
-                writeHandrawStyleReferenceAutoPreference(false)
+                if (isChristmasReferenceStyle(this.selectedStyle)) {
+                    this.christmasReferenceRemoved = true
+                } else {
+                    this.handrawStyleReferenceAuto = false
+                    writeHandrawStyleReferenceAutoPreference(false)
+                }
             } else if (index < this.handrawAutoReferenceIndex) {
                 this.handrawAutoReferenceIndex -= 1
             }
@@ -1575,12 +1552,6 @@ export default {
                 return arr
             }
             this.displayOrder = shuffle(this.visibleStyles.map(s => s.id))
-            if (this.activeStyleCategory !== 'curated') {
-                this.displayOrderOai = shuffle(this.visibleOaiItems.map(x => x.id))
-            }
-            if (this.activeStyleCategory === 'christmas') {
-                this.displayOrderChristmas = shuffle(this.visibleChristmasItems.map(x => x.id))
-            }
             this.$nextTick(() => {
                 const list = this.$refs.styleListRef
                 if (list) list.scrollTo({ top: 0, behavior: 'smooth' })
@@ -1678,6 +1649,19 @@ export default {
                 ElMessage.warning({ message: this.$t('aiPicture.needPrompt') || '请先描述你想要的画面', offset: 200 })
                 return
             }
+            if ((isChristmasReferenceStyle(this.selectedStyle)) && !this.christmasReferenceRemoved) {
+                if (this.handrawStyleReferenceLoading) {
+                    ElMessage.warning({ message: '风格参考图正在加载，请稍候', offset: 200 })
+                    return
+                }
+                if (this.handrawAutoReferenceIndex < 0) {
+                    await this.syncHandrawStyleReference(this.selectedStyle)
+                }
+                if (this.handrawAutoReferenceIndex < 0) {
+                    ElMessage.warning({ message: '风格参考图未能加载，请重新选择风格后再试', offset: 200 })
+                    return
+                }
+            }
             let refs = (this.referenceImageUrls || []).filter(Boolean)
             if (
                 isHandrawLibStyle(this.selectedStyle)
@@ -1689,7 +1673,8 @@ export default {
             }
             if (
                 (
-                  this.isObjectDoodleStyle(this.selectedStyle)
+                  this.selectedStyle?.requiresReference
+                  || this.isObjectDoodleStyle(this.selectedStyle)
                   || this.isPaperPosterStyle(this.selectedStyle)
                   || this.isPhotoEditorialStyle(this.selectedStyle)
                 )
@@ -1741,6 +1726,7 @@ export default {
                     this.imageLoading = true
                     this.imageLoadError = false
                     this.saveGeneratedImageToLocalStorage(result.imageUrl)
+                    this.loadRecentHistory()
                     ElMessage.success({ message: this.$t('aiPicture.generateSuccess') || '插画生成成功！', offset: 200 })
                     return
                 }
@@ -1781,6 +1767,7 @@ export default {
                     this.imageLoading = true
                     this.imageLoadError = false
                     this.saveGeneratedImageToLocalStorage(result.imageUrl)
+                    this.loadRecentHistory()
                     ElMessage.success({ message: this.$t('aiPicture.generateSuccess') || '插画生成成功！', offset: 200 })
                     return
                 }
@@ -1811,6 +1798,7 @@ export default {
                     this.imageLoading = true
                     this.imageLoadError = false
                     this.saveGeneratedImageToLocalStorage(result.imageUrl)
+                    this.loadRecentHistory()
                     ElMessage.success({ message: this.$t('aiPicture.generateSuccess') || '插画生成成功！', offset: 200 })
                     return
                 }
@@ -1860,6 +1848,7 @@ export default {
                     this.imageLoading = true
                     this.imageLoadError = false
                     this.saveGeneratedImageToLocalStorage(imageUrl)
+                    this.loadRecentHistory()
                     ElMessage.success({ message: this.$t('aiPicture.generateSuccess') || '插画生成成功！', offset: 200 })
                 } else {
                     throw new Error('响应中未找到图片URL')
@@ -2087,7 +2076,6 @@ export default {
                     url: imageUrl,
                     prompt: this.lastGeneratedPromptSnapshot || this.generatedPrompt || '',
                     artStyle: this.selectedStyle?.artStyle
-                        || (this.selectedOaiItem ? this.selectedOaiItem.title : '')
                         || '',
                     timestamp: Date.now()
                 }
@@ -2100,7 +2088,6 @@ export default {
                         url: imageUrl,
                         prompt: this.lastGeneratedPromptSnapshot || this.generatedPrompt || '',
                         artStyle: this.selectedStyle?.artStyle
-                            || (this.selectedOaiItem ? this.selectedOaiItem.title : '')
                             || '',
                         timestamp: Date.now()
                     }))
@@ -2217,6 +2204,24 @@ export default {
     min-height: min(70vh, 720px);
     max-height: calc(100vh - 120px);
 }
+
+.recent-history { margin-top: 20px; padding: 18px; border: 1px solid #e8dfee; border-radius: 20px; background: #fffdf9; }
+.recent-history__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.recent-history__heading h2 { margin: 0; font-size: 17px; color: #302631; }
+.recent-history__heading p { margin: 5px 0 0; color: #756e7a; font-size: 13px; }
+.recent-history__heading a { flex: none; color: #7044ad; text-decoration: none; font-size: 13px; }
+.recent-history__status { margin: 16px 0 0; color: #6b6470; font-size: 14px; }
+.recent-history__status button { border: 0; background: transparent; color: #7044ad; padding: 8px; cursor: pointer; }
+.recent-history__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.recent-history__item { min-width: 0; padding: 0; border: 1px solid #e8dfee; border-radius: 12px; overflow: hidden; background: #fff; text-align: left; cursor: pointer; }
+.recent-history__item:focus-visible { outline: 3px solid #7540ca; outline-offset: 2px; }
+.recent-history__item img, .recent-history__image-error { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #f5f1f7; }
+.recent-history__image-error { display: flex; align-items: center; justify-content: center; color: #756e7a; font-size: 12px; }
+.recent-history__time { display: block; padding: 8px; color: #6b6470; font-size: 12px; }
+@media (max-width: 1024px) { .recent-history__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 768px) { .recent-history { margin-top: 16px; padding: 14px; } .recent-history__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .recent-history__time { padding: 7px 5px; font-size: 11px; } }
+
+.mobile-step, .mobile-generate-label { display: none; }
 
 .inspiration-column {
     flex: 0 0 520px;
@@ -3333,7 +3338,9 @@ export default {
     }
 
     .prompt-textarea {
-        font-size: 14px;
+        font-size: 16px;
+        min-height: 110px;
+        height: 110px;
     }
 
     .tool-btn.pill {
@@ -3354,19 +3361,41 @@ export default {
     }
 
     .editor-column {
-        order: 1;
+        order: 2;
         flex: none;
         min-height: 0;
     }
 
     .inspiration-column {
-        order: 2;
+        order: 1;
         flex: 0 0 auto;
         width: 100%;
         max-width: 100%;
         max-height: none;
         overflow: visible;
     }
+
+    .mobile-step {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        margin-right: 8px;
+        border-radius: 50%;
+        background: #eee5fa;
+        color: #6c35b5;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .style-tab-row { flex-wrap: nowrap; }
+    .style-tab { flex: 0 0 auto; }
+    .prompt-toolbar { flex-wrap: wrap; }
+    .toolbar-left { width: 100%; }
+    .toolbar-right { width: 100%; }
+    .send-btn { flex: 1; width: auto; min-height: 44px; border-radius: 12px; gap: 8px; font-weight: 600; }
+    .mobile-generate-label { display: inline; }
 
     .result-section {
         flex: none;
@@ -3391,8 +3420,8 @@ export default {
     }
 
     .style-list-item {
-        flex: 0 0 88px;
-        width: 88px;
+        flex: 0 0 112px;
+        width: 112px;
         scroll-snap-align: start;
     }
 
@@ -3422,4 +3451,10 @@ export default {
     }
 
 }
+
+.prompt-label { display: block; margin: 0 4px 8px; color: #302631; font-size: 14px; font-weight: 600; }
+.prompt-card, .inspiration-column { border-color: #e8dfee; background: #fffdf9; box-shadow: 0 3px 16px rgba(57, 35, 67, .05); }
+.prompt-card.is-focused { border-color: #8b5ad0; box-shadow: 0 0 0 3px rgba(124, 58, 237, .14); }
+.prompt-textarea::placeholder { color: #77707d; }
+.style-list-item:focus-visible, .style-tab:focus-visible, .link-btn:focus-visible, .tool-btn:focus-visible { outline: 3px solid #7540ca; outline-offset: 2px; }
 </style>
