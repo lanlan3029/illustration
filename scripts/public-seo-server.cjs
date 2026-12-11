@@ -33,6 +33,8 @@ function publicWork(item, kind) {
 }
 function createSeoServer({ directory = path.resolve(__dirname, '../dist'), apiOrigin = 'https://api.kidstory.cc', fetcher = fetch } = {}) {
   let appTemplate, patterns
+  // Internal API connections may use loopback; image URLs must remain public.
+  const publicImageOrigin = 'https://api.kidstory.cc'
   async function materializeInlineImage(image) {
     const match = image.length <= 3 * 1024 * 1024 && image.match(/^data:image\/(png|jpe?g|webp|gif);base64,([A-Za-z0-9+/=\r\n]+)$/)
     if (!match) return ''
@@ -146,8 +148,8 @@ function createSeoServer({ directory = path.resolve(__dirname, '../dist'), apiOr
           if (!data || (kind !== 'blog' && !publicWork(data, kind))) { send(404, await shell('页面不存在或未公开', '', pathname, links(), 404)); return }
           if (kind === 'blog' && data.slug && data.slug !== id) { res.writeHead(301, { Location: `/blog/${encodeURIComponent(data.slug)}` }); res.end(); return }
           const content = kind === 'blog'
-            ? `<p>${esc(data.excerpt || '')}</p>${image(data.coverImageUrl, data.coverImageAlt || data.title, apiOrigin)}${cleanHtml(data.htmlContent)}`
-            : `<p>${esc(data.description || '')}</p>${kind === 'books' ? (data.content_snapshot || []).map(item => image(item.path, item.title || data.title, apiOrigin)).join('') : image(data.content, data.title, apiOrigin)}`
+            ? `<p>${esc(data.excerpt || '')}</p>${image(data.coverImageUrl, data.coverImageAlt || data.title, publicImageOrigin)}${cleanHtml(data.htmlContent)}`
+            : `<p>${esc(data.description || '')}</p>${kind === 'books' ? (data.content_snapshot || []).map(item => image(item.path, item.title || data.title, publicImageOrigin)).join('') : image(data.content, data.title, publicImageOrigin)}`
           send(200, await shell(data.seoTitle || data.title, data.metaDescription || data.excerpt || data.description || '', pathname, content, 200, { kind, path: pathname, data: publicData(data, kind) })); return
         }
         // Unexpected/denied API results must not become a successful empty directory.
@@ -156,7 +158,7 @@ function createSeoServer({ directory = path.resolve(__dirname, '../dist'), apiOr
         if (!items.length && page > 1) { send(404, await shell('页面不存在', '', pathname, links(), 404)); return }
         const visible = kind === 'blog' ? await Promise.all(items.map(normalizePostCover)) : items.filter(item => publicWork(item, kind))
         const title = { books: '原创绘本作品与故事阅读', blog: 'AI绘本创作教程与插画指南', illustration: '公开插画作品与画风参考' }[kind]
-        const content = visible.map(item => `<section><h2><a href="/${kind}/${encodeURIComponent(kind === 'blog' ? item.slug : item._id)}">${esc(item.title)}</a></h2><p>${esc(item.excerpt || item.description || '')}</p>${image(item.coverImageUrl || item.content_snapshot?.[0]?.path || (kind === 'illustration' ? item.content : ''), item.title, apiOrigin)}</section>`).join('')
+        const content = visible.map(item => `<section><h2><a href="/${kind}/${encodeURIComponent(kind === 'blog' ? item.slug : item._id)}">${esc(item.title)}</a></h2><p>${esc(item.excerpt || item.description || '')}</p>${image(item.coverImageUrl || item.content_snapshot?.[0]?.path || (kind === 'illustration' ? item.content : ''), item.title, publicImageOrigin)}</section>`).join('')
         // Book page size is configurable in the API (currently 18), never assume 20.
         let hasNext = items.length >= (kind === 'blog' ? 100 : 20)
         if (kind === 'books' && items.length) {

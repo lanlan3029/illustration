@@ -36,7 +36,7 @@ test('public HTTP rendering, privacy, deep links and real error statuses', async
     else return Response.json({ code: -1, message: '不存在' }, { status: 404 })
     return Response.json({ code: 0, data })
   }
-  const server = createSeoServer({ directory, fetcher })
+  const server = createSeoServer({ directory, fetcher, apiOrigin: 'http://127.0.0.1:3000' })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(async () => { await new Promise(resolve => server.close(resolve)); await fs.rm(directory, { recursive: true, force: true }) })
   const origin = `http://127.0.0.1:${server.address().port}`
@@ -71,6 +71,9 @@ test('public HTTP rendering, privacy, deep links and real error statuses', async
   assert.ok(payload.data.htmlContent.includes(coverPath), 'inline body image becomes a public asset')
   assert.ok(!payload.data.htmlContent.includes('data:image/svg'), 'unsafe inline image is rejected')
   for (const p of [`/books/${id}`, `/illustration/${id}`]) assert.equal((await get(p)).r.status, 200)
+  const book = await get(`/books/${id}`)
+  assert.ok(book.html.includes('https://api.kidstory.cc/upload/cover.jpg'), 'relative images must use the public API origin')
+  assert.ok(!book.html.includes('http://127.0.0.1:3000/upload/cover.jpg'), 'internal API origin must not leak into image URLs')
   for (const p of ['/unknown', '/blog/unknown', '/books/bad-id', `/books/${privateId}`, `/books/${deletedId}`, '/books/999/extra', '/books?page=999', '/books?page=0']) {
     const { r, html } = await get(p)
     assert.equal(r.status, 404, p)
