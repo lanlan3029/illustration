@@ -1643,6 +1643,10 @@
     "download": "Download"
   },
   "characterStudio": {
+    "zoomStyle": "Zoom in",
+    "browseStyles": "Change style",
+    "findStyle": "Search by style name",
+    "noStyles": "No matching styles. Try another keyword.",
     "mode_text": "Text",
     "mode_image": "Image",
     "mode_upload": "Upload",

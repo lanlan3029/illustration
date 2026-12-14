@@ -51,44 +51,52 @@
         </template>
       </section>
 
-      <div v-if="!direct" class="cs-row-2">
-        <section class="cs-section cs-section--half">
-          <label class="cs-label">{{ $t('characterStudio.aspectRatio') }}</label>
-          <el-select v-model="aspectRatio" style="width: 100%">
-            <el-option
-              v-for="opt in aspectOptions"
-              :key="opt.value"
-              :label="$t(opt.labelKey)"
-              :value="opt.value"
-            />
-          </el-select>
+      <template v-if="!direct">
+        <section class="cs-section">
+          <div class="cs-label">{{ $t('characterStudio.aspectRatio') }}</div>
+          <div class="cs-ratios" role="group" :aria-label="$t('characterStudio.aspectRatio')">
+            <button v-for="opt in aspectOptions" :key="opt.value" type="button"
+              :aria-pressed="aspectRatio === opt.value" @click="aspectRatio = opt.value">
+              <span aria-hidden="true" :style="{ aspectRatio: opt.value.replace('x', '/') }"></span>
+              {{ $t(opt.labelKey) }}
+            </button>
+          </div>
         </section>
-        <section v-if="!preserveStyle" class="cs-section cs-section--half">
-          <label class="cs-label">{{ $t('characterStudio.style') }}</label>
-          <el-popover placement="bottom" :width="280" trigger="click">
-            <template #reference>
-              <button type="button" class="cs-style-trigger">
-                <img v-if="selectedStyleImage" :src="selectedStyleImage" alt="" class="cs-style-thumb" />
-                <span>{{ selectedStyleLabel }}</span>
-                <span class="cs-caret">▾</span>
-              </button>
-            </template>
-            <div class="cs-style-popover">
-              <button
-                v-for="s in styles"
-                :key="s.key"
-                type="button"
-                class="cs-style-opt"
-                :class="{ active: artStyleKey === s.key }"
-                @click="artStyleKey = s.key"
-              >
-                <img v-lazy-image="s.image" decoding="async" :alt="s.artStyle" />
-                <span>{{ s.artStyle }}</span>
-              </button>
-            </div>
-          </el-popover>
+        <section v-if="!preserveStyle" class="cs-section">
+          <div class="cs-label">{{ $t('characterStudio.style') }}</div>
+          <div class="cs-style-current">
+            <button v-if="selectedStyleImage" type="button" class="cs-sample"
+              :aria-label="$t('characterStudio.zoomStyle')" @click="previewUrl(selectedStyleImage)">
+              <img :src="selectedStyleImage" :alt="selectedStyleLabel" />
+              <el-icon><ZoomIn /></el-icon>
+            </button>
+            <button class="cs-browse" type="button" @click="openStyles">
+              <strong>{{ selectedStyleLabel }}</strong>
+              <span>{{ $t('characterStudio.browseStyles') }} ›</span>
+            </button>
+          </div>
         </section>
-      </div>
+      </template>
+
+      <el-dialog v-model="styleOpen" append-to-body destroy-on-close width="min(920px, 95vw)"
+        top="6vh" :title="$t('characterStudio.pickStyle')" :close-on-press-escape="!previewVisible">
+        <el-input v-model="styleQuery" clearable :placeholder="$t('characterStudio.findStyle')"
+          :prefix-icon="Search" @input="resetStyles" />
+        <div ref="styleGrid" class="cs-style-grid" @scroll="moreStyles">
+          <div v-for="s in matchingStyles.slice(0, styleLimit)" :key="s.key" class="cs-tile">
+            <button type="button" class="cs-choose" :aria-pressed="artStyleKey === s.key"
+              @click="artStyleKey = s.key; styleOpen = false">
+              <img v-if="s.image" :src="s.image" loading="lazy" decoding="async" alt="" />
+              <span>{{ artStyleKey === s.key ? '✓ ' : '' }}{{ s.artStyle }}</span>
+            </button>
+            <button v-if="s.image" class="cs-zoom" type="button"
+              :aria-label="$t('characterStudio.zoomStyle') + ' ' + s.artStyle" @click="previewUrl(s.image)">
+              <el-icon><ZoomIn /></el-icon>
+            </button>
+          </div>
+          <p v-if="!matchingStyles.length">{{ $t('characterStudio.noStyles') }}</p>
+        </div>
+      </el-dialog>
 
       <div v-if="direct" class="cs-panel-footer">
         <el-button type="primary" class="cs-generate-btn" :loading="viewCollecting.front"
@@ -278,7 +286,7 @@
 <script>
 import { useIllustrationStyles } from '@/composables/useIllustrationStyles';
 import { ElMessage } from 'element-plus';
-import { Loading } from '@element-plus/icons-vue';
+import { Loading, Search, ZoomIn } from '@element-plus/icons-vue';
 import { ElImageViewer } from 'element-plus';
 import 'element-plus/es/components/image-viewer/style/css';
 import { generateCharacterImage, saveCharacterView } from '@/utils/characterStudioApi';
@@ -302,18 +310,21 @@ function emptyViewState(prompt = '') {
 
 export default {
   name: 'CharacterStudioWorkbench',
-  components: { Loading, ElImageViewer },
+  components: { Loading, ZoomIn, ElImageViewer },
   props: {
     characterId: { type: String, default: 'new' },
   },
   setup() {
     const { styles } = useIllustrationStyles();
-    return { styles, aspectOptions: ASPECT_RATIO_OPTIONS };
+    return { styles, Search, aspectOptions: ASPECT_RATIO_OPTIONS };
   },
   data() {
     return {
       characterName: '',
       description: '',
+      styleOpen: false,
+      styleQuery: '',
+      styleLimit: 32,
       artStyleKey: 'healingWatercolor',
       aspectRatio: '1024x1024',
       referenceBase64: '',
@@ -351,6 +362,13 @@ export default {
     storageKey() {
       const id = this.characterId || this.$route.params.characterId || 'new';
       return `character_studio_${id}`;
+    },
+    matchingStyles() {
+      const query = this.styleQuery.trim().toLowerCase();
+      const items = this.styles.filter(s => [s.artStyle, s.key].join(' ').toLowerCase().includes(query));
+      const index = items.findIndex(s => s.key === this.artStyleKey);
+      if (index > 0) items.unshift(...items.splice(index, 1));
+      return items;
     },
     selectedStyleLabel() {
       const s = this.styles.find((x) => x.key === this.artStyleKey);
@@ -698,6 +716,20 @@ export default {
         this.finishViewCollecting(viewKey, seq);
       }
     },
+    openStyles() {
+      this.styleQuery = '';
+      this.resetStyles();
+      this.styleOpen = true;
+    },
+    resetStyles() {
+      this.styleLimit = 32;
+      if (this.$refs.styleGrid) this.$refs.styleGrid.scrollTop = 0;
+    },
+    moreStyles({ target }) {
+      if (target.scrollHeight - target.scrollTop - target.clientHeight < 320) {
+        this.styleLimit = Math.min(this.matchingStyles.length, this.styleLimit + 32);
+      }
+    },
     previewUrl(url) {
       this.previewTarget = url;
       this.previewVisible = true;
@@ -854,11 +886,6 @@ export default {
   margin-bottom: 16px;
 }
 
-.cs-section--half {
-  flex: 1;
-  min-width: 0;
-}
-
 .cs-label {
   display: block;
   font-size: 13px;
@@ -874,69 +901,86 @@ export default {
   line-height: 1.45;
 }
 
-.cs-row-2 {
-  display: flex;
-  gap: 12px;
-}
-
-.cs-style-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid #dcdfe6;
-  border-radius: 8px;
-  background: #fff;
-  cursor: pointer;
-  font-size: 13px;
-  text-align: left;
-}
-
-.cs-style-thumb {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  object-fit: cover;
-}
-
-.cs-caret {
-  margin-left: auto;
-  color: #999;
-}
-
-.cs-style-popover {
-  max-height: 320px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
+.cs-ratios, .cs-style-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
-
-.cs-style-opt {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: #fff;
-  cursor: pointer;
-  font-size: 12px;
-  text-align: left;
+.cs-ratios button, .cs-choose, .cs-style-current {
+  background: white;
+  border: 1px solid #d9cabc;
+  border-radius: 12px;
+  color: #382c27;
 }
-
-.cs-style-opt img {
+.cs-ratios button, .cs-choose, .cs-style-current button, .cs-zoom { cursor: pointer; }
+.cs-ratios button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 6px 2px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cs-ratios button span {
+  height: 18px;
+  box-sizing: border-box;
+  border: 1.8px solid currentColor;
+  border-radius: 3px;
+}
+.cs-ratios button:hover, .cs-choose:hover, .cs-style-current:hover { border-color: #965df1; }
+.cs-ratios [aria-pressed="true"], .cs-choose[aria-pressed="true"] {
+  background: #f4eeff;
+  color: #6926cc;
+  border-color: #7938ed;
+  box-shadow: inset 0 0 0 1px #7938ed;
+}
+.cs-style-current { display: flex; padding: 7px; gap: 12px; }
+.cs-sample, .cs-browse { border: none; background: transparent; padding: 0; }
+.cs-sample { position: relative; flex: 0 0 84px; }
+.cs-sample img, .cs-choose img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 8px;
+  background: white;
+}
+.cs-browse { text-align: left; flex: 1; font-size: 15px; overflow-wrap: anywhere; }
+.cs-browse span { display: block; margin-top: 7px; font-size: 13px; color: #6926cc; }
+.cs-style-grid {
+  margin-top: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  max-height: 62dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 6px 4px 2px;
+}
+.cs-style-grid p { grid-column: 1 / -1; text-align: center; }
+.cs-tile { position: relative; }
+.cs-choose { width: 100%; height: 100%; padding: 6px; font-weight: 600; }
+.cs-choose span { display: block; padding: 9px 2px 4px; overflow-wrap: anywhere; }
+.cs-zoom, .cs-sample .el-icon {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: grid;
+  place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 6px;
-  object-fit: cover;
+  border: 1px solid #e6dfea;
+  border-radius: 50%;
+  background: #fffffff2;
+  color: #602ab4;
+  font-size: 19px;
+  box-shadow: 0 2px 6px #382c2715;
 }
-
-.cs-style-opt.active,
-.cs-style-opt:hover {
-  border-color: #8167a9;
-  background: #f3f0f8;
+.cs-sample .el-icon { inset: auto 0 0 auto; width: 26px; height: 26px; font-size: 15px; }
+@media (max-width: 670px) {
+  .cs-style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
 
 .cs-generate-btn {

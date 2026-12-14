@@ -1658,6 +1658,10 @@
     "download": "下载图片"
   },
   "characterStudio": {
+    "zoomStyle": "放大查看",
+    "browseStyles": "更换风格",
+    "findStyle": "搜索风格名称",
+    "noStyles": "没有匹配的风格，试试其他关键词",
     "mode_text": "文字生成",
     "mode_image": "图片生成",
     "mode_upload": "直接上传",
