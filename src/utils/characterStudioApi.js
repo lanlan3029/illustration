@@ -73,6 +73,7 @@ export async function saveCharacterView(http, {
   characterId = '',
   viewType = 'front',
   imageUrl = '',
+  isPublic = true,
   characterName = '',
   description = '',
 } = {}) {
@@ -89,7 +90,7 @@ export async function saveCharacterView(http, {
     character_name: characterName,
     image_url: payloadImage,
     view_type: viewType,
-    is_public: 1,
+    ...(!characterId ? { is_public: isPublic ? 1 : 0 } : {}),
   };
   if (description) payload.description = description;
   if (characterId) payload.character_id = characterId;

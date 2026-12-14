@@ -14,42 +14,44 @@
           />
           <router-link
             :to="{ name: 'prompt-fill', query: { return: $route.fullPath } }"
-            class="cs-guide-link"
+            v-if="createMode === 'text'" class="cs-guide-link"
           >{{ $t('characterStudio.promptGuide') }}</router-link>
         </div>
       </div>
 
-      <section class="cs-section">
-        <label class="cs-label">{{ $t('characterStudio.describeCharacter') }}</label>
-        <el-input
-          v-model="description"
-          type="textarea"
-          :rows="5"
-          :placeholder="$t('characterStudio.describePlaceholder')"
-        />
-        <p class="cs-field-hint">{{ $t('characterStudio.describeHint') }}</p>
-        <div class="cs-prompt-toolbar">
-          <div class="cs-prompt-toolbar-left">
-            <el-upload
-              :auto-upload="false"
-              :show-file-list="false"
-              accept="image/*"
-              :on-change="onRefUpload"
-            >
-              <el-button size="small">{{ $t('characterStudio.uploadReference') }}</el-button>
-            </el-upload>
-            <el-button v-if="referencePreview" size="small" link type="danger" @click="clearReference">
-              {{ $t('characterStudio.clearReference') }}
-            </el-button>
-          </div>
-          <el-button size="small" @click="inspireMe">{{ $t('characterStudio.inspireMe') }}</el-button>
-        </div>
-        <div v-if="referencePreview" class="cs-ref-preview">
-          <img :src="referencePreview" alt="ref" />
-        </div>
+      <div class="cs-modes">
+        <button v-for="mode in ['text', 'image', 'upload']" :key="mode" type="button"
+          :disabled="busy" :aria-pressed="createMode === mode" @click="switchMode(mode)">
+          {{ $t('characterStudio.mode_' + mode) }}
+        </button>
+      </div>
+
+      <section v-if="createMode !== 'text'" class="cs-section">
+        <el-upload :key="createMode" drag :auto-upload="false" :show-file-list="false"
+          :disabled="busy" :accept="direct ? 'image/png' : 'image/png,image/jpeg,image/webp'"
+          :on-change="onRefUpload">
+          <img v-if="inputPreview" :src="inputPreview" class="cs-source" alt="" />
+          <strong>{{ $t(direct ? 'characterStudio.pngFile' : 'characterStudio.refFile') }}</strong>
+          <div class="cs-field-hint">{{ $t(direct ? 'characterStudio.pngHint' : 'characterStudio.refHint') }}</div>
+        </el-upload>
+        <el-button v-if="inputPreview" link :disabled="busy" @click="clearReference">
+          {{ $t('characterStudio.clearReference') }}
+        </el-button>
+        <p v-if="direct && opaque" class="cs-field-hint">{{ $t('characterStudio.opaque') }}</p>
+        <el-checkbox v-if="!direct" v-model="keepStyle">{{ $t('characterStudio.keepStyle') }}</el-checkbox>
       </section>
 
-      <div class="cs-row-2">
+      <section class="cs-section">
+        <label class="cs-label">{{ $t(createMode === 'image' ? 'characterStudio.target' : 'characterStudio.describeCharacter') }}</label>
+        <el-input v-model="description" type="textarea" :rows="createMode === 'text' ? 5 : 3"
+          :placeholder="$t('characterStudio.' + (direct ? 'optional' : createMode === 'image' ? 'targetHint' : 'describePlaceholder'))" />
+        <template v-if="createMode === 'text'">
+          <p class="cs-field-hint">{{ $t('characterStudio.describeHint') }}</p>
+          <el-button size="small" @click="inspireMe">{{ $t('characterStudio.inspireMe') }}</el-button>
+        </template>
+      </section>
+
+      <div v-if="!direct" class="cs-row-2">
         <section class="cs-section cs-section--half">
           <label class="cs-label">{{ $t('characterStudio.aspectRatio') }}</label>
           <el-select v-model="aspectRatio" style="width: 100%">
@@ -61,7 +63,7 @@
             />
           </el-select>
         </section>
-        <section class="cs-section cs-section--half">
+        <section v-if="!preserveStyle" class="cs-section cs-section--half">
           <label class="cs-label">{{ $t('characterStudio.style') }}</label>
           <el-popover placement="bottom" :width="280" trigger="click">
             <template #reference>
@@ -88,12 +90,16 @@
         </section>
       </div>
 
-      <div class="cs-panel-footer">
+      <div v-if="direct" class="cs-panel-footer">
+        <el-button type="primary" class="cs-generate-btn" :loading="viewCollecting.front"
+          :disabled="busy || !inputPreview" @click="collectView('front')">{{ $t('characterStudio.savePng') }}</el-button>
+      </div>
+      <div v-else class="cs-panel-footer">
         <el-button
           type="primary"
           class="cs-generate-btn"
           :loading="viewGenerating.front"
-          :disabled="isAnyViewGenerating && !viewGenerating.front"
+          :disabled="busy || needsReference"
           @click="generateView('front')"
         >
           {{ viewGenerating.front ? $t('characterStudio.generating') : $t('characterStudio.generateFront') }}
@@ -148,13 +154,13 @@
             />
             <div v-else class="cs-view-empty">
               <span class="cs-view-empty-icon">👤</span>
-              <p>{{ $t('characterStudio.noGenerations') }}</p>
+              <p>{{ $t(createMode === 'text' ? 'characterStudio.noGenerations' : direct ? 'characterStudio.pngFile' : 'characterStudio.refFile') }}</p>
             </div>
           </div>
 
           <div v-if="views.front.preview && !isViewGenerating('front')" class="cs-view-actions">
             <el-button
-              v-if="!views.front.collected"
+              v-if="!views.front.collected && !direct"
               type="primary"
               size="default"
               :loading="viewCollecting.front"
@@ -162,16 +168,16 @@
             >
               {{ $t('characterStudio.collectCharacter') }}
             </el-button>
-            <template v-else>
+            <template v-else-if="views.front.collected">
               <el-button size="small" @click="downloadImage(views.front.preview)">{{ $t('characterStudio.download') }}</el-button>
               <el-button size="small" @click="openEditorPro(views.front.preview)">{{ $t('characterStudio.editInEditor') }}</el-button>
               <el-button size="small" type="primary" plain @click="goGroupImages(views.front.preview)">{{ $t('characterStudio.createGroup') }}</el-button>
             </template>
             <el-button
-              v-if="!views.front.collected"
+              v-if="!views.front.collected && !direct"
               size="small"
               link
-              :disabled="isAnyViewGenerating"
+              :disabled="busy || needsReference"
               @click="generateView('front')"
             >
               {{ $t('characterStudio.regenerate') }}
@@ -223,7 +229,11 @@
               </div>
 
               <div class="cs-view-actions">
-                <el-button
+                <el-upload accept="image/png" :disabled="busy" :auto-upload="false" :show-file-list="false"
+                  :on-change="file => onRefUpload(file, viewKey)">
+                  <el-button size="small" :disabled="busy">{{ $t('characterStudio.uploadView') }}</el-button>
+                </el-upload>
+                <el-button :disabled="busy"
                   size="small"
                   :loading="isViewGenerating(viewKey)"
                   @click="generateView(viewKey)"
@@ -307,7 +317,12 @@ export default {
       artStyleKey: 'healingWatercolor',
       aspectRatio: '1024x1024',
       referenceBase64: '',
-      referencePreview: '',
+      createMode: 'text',
+      keepStyle: true,
+      reading: false,
+      opaque: false,
+      drafts: {},
+      savedFront: null,
       savedCharacterId: '',
       views: {
         front: emptyViewState(''),
@@ -324,6 +339,15 @@ export default {
     };
   },
   computed: {
+    direct() { return this.createMode === 'upload'; },
+    preserveStyle() { return this.direct || (this.createMode === 'image' && this.keepStyle); },
+    needsReference() { return this.createMode === 'image' && !this.referenceBase64; },
+    inputPreview() {
+      return this.direct ? (this.views.front.collected ? '' : this.views.front.preview) : this.referenceBase64;
+    },
+    busy() {
+      return this.reading || this.isAnyViewGenerating || this.viewKeys.some(k => this.viewCollecting[k]);
+    },
     storageKey() {
       const id = this.characterId || this.$route.params.characterId || 'new';
       return `character_studio_${id}`;
@@ -355,8 +379,11 @@ export default {
     }
   },
   watch: {
-    '$route.params.characterId'(id) {
-      if (id && id !== 'new') {
+    '$route.params.characterId'(id, previous) {
+      if (id === 'new' && previous && previous !== 'new') {
+        Object.assign(this, this.$options.data());
+        this.applyPendingPrompt();
+      } else if (id && id !== 'new') {
         this.loadCharacter(id);
         this.$nextTick(() => this.saveSession());
       }
@@ -418,6 +445,7 @@ export default {
         const raw = sessionStorage.getItem(this.storageKey);
         if (!raw) return;
         const data = JSON.parse(raw);
+        if (['image', 'upload'].includes(data.createMode)) this.createMode = data.createMode;
         if (data.characterName) this.characterName = data.characterName;
         if (data.description) this.description = data.description;
         if (data.artStyleKey) this.artStyleKey = data.artStyleKey;
@@ -435,19 +463,22 @@ export default {
       }
     },
     saveSession() {
-      sessionStorage.setItem(
-        this.storageKey,
-        JSON.stringify({
+      try {
+        sessionStorage.setItem(this.storageKey, JSON.stringify({
           characterName: this.characterName,
           description: this.description,
           artStyleKey: this.artStyleKey,
           aspectRatio: this.aspectRatio,
           savedCharacterId: this.savedCharacterId,
-          views: this.views,
-        })
-      );
+          createMode: this.createMode,
+          views: Object.fromEntries(Object.entries(this.views).filter(([, item]) => !item.preview.startsWith('data:'))),
+        }));
+      } catch {
+        // Storage limits must not turn a successful save into a failure.
+      }
     },
     async loadCharacter(id) {
+      this.reading = true;
       try {
         const token = localStorage.getItem('token') || '';
         const apiUrl = this.apiBaseUrl ? `${this.apiBaseUrl}/character/${id}` : `/character/${id}`;
@@ -455,14 +486,15 @@ export default {
           headers: { Authorization: `Bearer ${token}` },
         });
         const char = res?.data?.data || res?.data?.message || res?.data;
-        if (!char) return;
+        if (!char || this.characterId !== id) return;
         this.savedCharacterId = String(char.id || char._id || '');
         this.characterName = char.character_name || char.name || '';
         if (!this.description && char.description) this.description = char.description;
 
         const frontUrl = getImageUrl(char.image_url || char.character_image_url);
         if (frontUrl) {
-          this.views.front = { ...this.views.front, preview: frontUrl, collected: true };
+          this.savedFront = { ...this.views.front, preview: frontUrl, collected: true };
+          this.views.front = this.savedFront;
         }
         const sideUrl = getImageUrl(char.view_side_url);
         if (sideUrl) {
@@ -475,22 +507,66 @@ export default {
         this.saveSession();
       } catch (e) {
         console.warn('load character failed', e);
+      } finally {
+        this.reading = false;
       }
     },
-    async onRefUpload(uploadFile) {
-      const file = uploadFile?.raw;
-      if (!file?.type?.startsWith('image/')) return;
-      const dataUrl = await this.fileToBase64(file);
-      this.referenceBase64 = dataUrl;
-      this.referencePreview = dataUrl;
+    switchMode(mode) {
+      if (this.busy || mode === this.createMode) return;
+      this.drafts[this.createMode] = {
+        description: this.description, aspectRatio: this.aspectRatio,
+        front: this.views.front.collected ? null : this.views.front,
+        opaque: this.opaque,
+      };
+      const draft = this.drafts[mode];
+      this.createMode = mode;
+      this.description = draft?.description || '';
+      this.aspectRatio = draft?.aspectRatio || (mode === 'text' ? '1024x1024' : '960x1280');
+      this.opaque = Boolean(draft?.opaque);
+      this.views.front = draft?.front || this.savedFront || emptyViewState();
+    },
+    async onRefUpload(uploadFile, key) {
+      if (this.busy) return;
+      const view = ['side', 'back'].includes(key) ? key : 'front';
+      const reference = view === 'front' && !this.direct;
+      const file = uploadFile.raw;
+      this.reading = true;
+      try {
+        if (!file || file.size > 10 * 1024 * 1024) throw new Error();
+        const url = await this.fileToBase64(file);
+        const png = url.startsWith('data:image/png;base64,iVBORw0KGgo');
+        if (!png && !(reference && /^data:image\/(jpeg|webp);base64,/.test(url))) throw new Error();
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        if (reference) {
+          this.referenceBase64 = url;
+          this.views.front = this.savedFront || emptyViewState();
+        } else {
+          if (view === 'front') {
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, 128, 128);
+            const pixels = ctx.getImageData(0, 0, 128, 128).data;
+            this.opaque = !pixels.some((value, i) => i % 4 === 3 && value < 255);
+          }
+          this.views[view] = { ...this.views[view], preview: url, collected: false };
+        }
+      } catch {
+        ElMessage.error(this.$t('characterStudio.invalidFile'));
+      } finally {
+        this.reading = false;
+      }
     },
     inspireMe() {
       this.description = INSPIRE_PROMPTS[Math.floor(Math.random() * INSPIRE_PROMPTS.length)];
       ElMessage.success(this.$t('characterStudio.inspireApplied'));
     },
     clearReference() {
-      this.referenceBase64 = '';
-      this.referencePreview = '';
+      if (!this.direct) this.referenceBase64 = '';
+      this.opaque = false;
+      this.views.front = this.savedFront || emptyViewState();
     },
     fileToBase64(file) {
       return new Promise((resolve, reject) => {
@@ -501,12 +577,21 @@ export default {
       });
     },
     buildPromptForView(viewKey) {
-      const styleInfo = resolveStyleInfo(this.styles, this.artStyleKey);
+      const styleInfo = this.preserveStyle || viewKey !== 'front' ? '' : resolveStyleInfo(this.styles, this.artStyleKey);
       if (viewKey === 'front') {
+        if (this.createMode === 'image') {
+          return [
+            '从附图中仅提取并重绘一个角色：' + (this.description.trim() || '画面中的主角'),
+            '保留原角色五官、比例、体型、服饰、配色和标志性细节，合理补全遮挡部分。',
+            '正面直立，直视前方，表情自然，双臂放松下垂，双手空置。非人形动物保持自然站姿。',
+            '全身居中，头顶到脚底完整留白，纯白背景，移除其他角色、道具、文字、场景和投影。',
+            styleInfo ? 'STYLE: ' + styleInfo : '严格保留附图原有画风、笔触、纹理、材质和线条。',
+          ].join('\n');
+        }
         return buildCharacterStudioPrompt({
           description: (this.description || '').trim(),
           styleInfo,
-          withReferenceImage: Boolean(this.referenceBase64),
+          withReferenceImage: false,
           referenceFrontSheet: true,
         });
       }
@@ -517,9 +602,10 @@ export default {
       });
     },
     async generateView(viewKey) {
+      if (this.busy || (viewKey === 'front' && (this.direct || this.needsReference))) return;
       if (viewKey === 'front') {
         const desc = (this.description || '').trim();
-        if (!desc && !this.referenceBase64) {
+        if (!desc && this.createMode === 'text') {
           ElMessage.warning(this.$t('characterStudio.needDescriptionOrRef'));
           return;
         }
@@ -535,7 +621,7 @@ export default {
           apiBaseUrl: this.apiBaseUrl,
           prompt: this.buildPromptForView(viewKey),
           size: this.aspectRatio,
-          referenceImage: viewKey === 'front' ? this.referenceBase64 : '',
+          referenceImage: viewKey === 'front' && this.createMode === 'image' ? this.referenceBase64 : '',
           characterIds: viewKey !== 'front' ? [this.savedCharacterId] : [],
         });
 
@@ -548,8 +634,7 @@ export default {
           });
         }
 
-        this.views[viewKey].preview = imageUrl;
-        this.views[viewKey].collected = false;
+        this.views[viewKey] = { ...this.views[viewKey], preview: imageUrl, collected: false };
         this.saveSession();
         ElMessage.success(this.$t('characterStudio.generateSuccess'));
       } catch (e) {
@@ -560,6 +645,7 @@ export default {
       }
     },
     async collectView(viewKey) {
+      if (this.busy) return;
       const preview = this.views[viewKey]?.preview;
       if (!preview) {
         ElMessage.warning(this.$t('characterStudio.noImageToCollect'));
@@ -575,6 +661,7 @@ export default {
           characterId: this.savedCharacterId,
           viewType: viewKey,
           imageUrl: preview,
+          isPublic: this.createMode === 'text',
           characterName: name,
           description: (this.description || '').trim(),
         });
@@ -588,6 +675,11 @@ export default {
 
         this.savedCharacterId = saved.id;
         this.views[viewKey].collected = true;
+        if (viewKey === 'front') {
+          this.savedFront = this.views.front;
+          this.drafts = {};
+          if (this.characterId === 'new') sessionStorage.removeItem(this.storageKey);
+        }
 
         if (this.characterId === 'new' && viewKey === 'front') {
           await this.$router.replace({
@@ -660,10 +752,31 @@ export default {
 <style scoped>
 .cs-workbench {
   display: flex;
-  min-height: calc(100vh - 50px);
+  min-height: 0;
+  height: calc(100dvh - var(--ks-header-height, 76px) - 40px);
   background: #f5f6f8;
 }
 
+.cs-modes {
+  display: flex;
+  padding: 4px;
+  background: #f1eafa;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.cs-modes button {
+  flex: 1;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 2px;
+  background: transparent;
+  color: #604974;
+  cursor: pointer;
+  font-weight: 600;
+}
+.cs-modes button[aria-pressed="true"] { background: #7938ed; color: white; }
+.cs-source { display: block; width: 100%; height: 132px; object-fit: contain; margin-bottom: 8px; }
+.cs-section :deep(.el-upload-dragger) { padding: 18px 10px; border-color: #b89be8; }
 .cs-panel {
   width: 380px;
   flex-shrink: 0;
@@ -759,21 +872,6 @@ export default {
   font-size: 12px;
   color: #909399;
   line-height: 1.45;
-}
-
-.cs-ref-preview {
-  margin-top: 8px;
-  width: 72px;
-  height: 72px;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid #eee;
-}
-
-.cs-ref-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .cs-row-2 {
@@ -1125,6 +1223,7 @@ export default {
 
 @media (max-width: 900px) {
   .cs-workbench {
+    height: auto;
     flex-direction: column;
   }
 
