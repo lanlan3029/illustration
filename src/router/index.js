@@ -508,13 +508,20 @@ const routes = [{
     },
     {
         path: '/newyear',
-        alias: ['/national-day', '/newyear/gallery'],
         name: 'national-day',
         component: () =>
             import ( /* webpackChunkName: "national-day" */ '../views/NationalDay.vue'),
         meta: {
             seoTitle: '2027 春节年味收集',
         },
+    },
+    {
+        path: '/national-day',
+        redirect: '/newyear',
+    },
+    {
+        path: '/newyear/gallery',
+        redirect: '/newyear',
     },
     {
         path: '/guoqing',
