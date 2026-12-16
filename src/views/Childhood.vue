@@ -4,13 +4,21 @@
       <div ref="crowdAreaRef" class="moment-split__left">
         <ChildhoodAvatarCrowd
           ref="crowdRef"
+          :key="String(isLogin)"
+          :login-required="!isLogin"
           variant="hero"
           :gallery-title="$t('childhoodMoments.wallHeading')"
           :highlight-id="highlightPictureId"
           @count-change="onCrowdUpdate"
           @select-memory="selectMemory"
           @load-error="memoriesFailed = true; memoriesLoaded = true"
-        />
+        >
+          <template #login>
+            <div class="wall-login">
+              <button type="button" @click="$store.commit('showMask')">{{ $t('childhoodMoments.loginWall') }}</button>
+            </div>
+          </template>
+        </ChildhoodAvatarCrowd>
       </div>
 
       <aside class="moment-split__right">
@@ -35,7 +43,7 @@
               <button type="button" @click="startWriting">{{ $t('childhoodMoments.writeMine') }}</button>
             </div>
           </section>
-          <p v-else-if="$route.query.mine" class="memory-status" role="status">{{ $t(memoriesLoaded ? 'childhoodMoments.memoryUnavailable' : 'childhoodMoments.memoryLoading') }}
+          <p v-else-if="isLogin && $route.query.mine" class="memory-status" role="status">{{ $t(memoriesLoaded ? 'childhoodMoments.memoryUnavailable' : 'childhoodMoments.memoryLoading') }}
             <button v-if="memoriesFailed" type="button" @click="retryMemories">{{ $t('childhoodMoments.retryPostcard') }}</button>
           </p>
           <div class="memory-prompts" :aria-label="$t('childhoodMoments.promptLabel')">
@@ -218,6 +226,14 @@ export default {
     clearInterval(this.clockTimer)
   },
   watch: {
+    isLogin() {
+      this.memoriesLoaded = false
+      this.memoriesFailed = false
+      this.memories = []
+      this.selectedMemory = null
+      this.sceneCount = 0
+      this.sceneAvatars = []
+    },
     '$route.query.mine'() { this.selectedMemory = null },
     activeMemory() { if (this.wxShareReady) this.applyWeChatShare() },
   },
@@ -504,6 +520,17 @@ export default {
   grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr);
   min-height: var(--moment-stage-height);
 }
+.wall-login { flex: 1; display: grid; place-items: center; }
+.wall-login button {
+  border: 0;
+  border-radius: 24px;
+  padding: 13px 24px;
+  background: var(--moment-accent, #587784);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+.wall-login button:hover { background: var(--moment-accent-deep, #425e69); }
 .moment-split__left {
   display: flex;
   min-width: 0;

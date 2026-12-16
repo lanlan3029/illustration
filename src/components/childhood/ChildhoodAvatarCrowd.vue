@@ -21,7 +21,8 @@
       <span class="scene-gallery__count">{{ $t('childhoodMoments.crowdCount', { count: people.length }) }}</span>
     </div>
 
-    <div
+    <slot v-if="loginRequired" name="login" />
+    <div v-else
       ref="wrapRef"
       class="scene-gallery__wrap"
       :class="{ 'scene-gallery__wrap--focus': isExpanded }"
@@ -166,6 +167,7 @@ export default {
   props: {
     emptyText: { type: String, default: '' },
     loadErrorText: { type: String, default: '' },
+    loginRequired: { type: Boolean, default: false },
     galleryTitle: { type: String, default: '' },
     variant: {
       type: String,
@@ -235,6 +237,7 @@ export default {
     },
   },
   mounted() {
+    if (this.loginRequired) return
     this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.boot()
     if (this.variant === 'hero' && !this.galleryTitle) {

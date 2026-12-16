@@ -3187,6 +3187,7 @@
     "crowdCount": "共 {count} 人",
     "crowdHoverHint": "悬停查看故事 · 共 {count} 人",
     "crowdEmpty": "写下你的童年趣事并点击生成，会多一个小伙伴",
+    "loginWall": "登录查看童年收集墙",
     "crowdLoadFailed": "小伙伴加载失败，请刷新页面重试",
     "crowdPerson": "童年小伙伴",
     "crowdNoNote": "（未填写内容）",

@@ -3172,6 +3172,7 @@
     "crowdCount": "{count} in all",
     "crowdHoverHint": "Hover to read stories · {count} in all",
     "crowdEmpty": "Write a childhood moment and tap Create — a new friend joins the crowd",
+    "loginWall": "Sign in to see the childhood wall",
     "crowdLoadFailed": "Could not load friends. Please refresh and try again.",
     "crowdPerson": "Childhood friend",
     "crowdNoNote": "(No note)",
