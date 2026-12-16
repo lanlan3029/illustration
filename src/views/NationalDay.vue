@@ -2,33 +2,17 @@
   <div class="moment-page">
     <section class="moment-split">
       <div class="moment-split__left">
-        <ChildhoodAvatarCrowd
-          ref="crowdRef"
-          variant="hero"
-          :picture-type="pictureType"
-          :use-local-crowd="false"
-          :scene-aspect="1"
-          :highlight-id="highlightPictureId"
-          @count-change="onCrowdUpdate"
-          @select-memory="selectMemory"
-        />
+        <div class="traditions">
+          <img src="@/assets/newyear-2027.webp" alt="" />
+          <button v-for="item in writingPrompts" :key="item.label" type="button"
+            :aria-label="item.label" :title="item.label" :disabled="generating"
+            @click="usePrompt(item.text)" />
+        </div>
       </div>
 
       <aside class="moment-split__right">
         <div class="moment-panel__inner">
-          <section v-if="activeMemory" class="nd-postcard" :aria-label="$t('nationalDayMoments.postcardTitle')">
-            <img
-              v-if="posterDataUrl"
-              class="nd-postcard__sheet"
-              :src="posterDataUrl"
-              :alt="$t('nationalDayMoments.postcardAlt')"
-            />
-            <p v-else class="nd-postcard__pending" role="status">{{ $t('nationalDayMoments.postcardLoading') }}</p>
-            <div class="nd-postcard__actions">
-              <button type="button" :disabled="!posterDataUrl" @click="savePostcard">{{ $t('nationalDayMoments.savePostcard') }}</button>
-              <button type="button" @click="startWriting">{{ $t('nationalDayMoments.writeMine') }}</button>
-            </div>
-          </section>
+          <button v-if="activeMemory" class="open-card" @click="postcardOpen = true">{{ $t('nationalDayMoments.makePostcard') }}</button>
           <p v-else-if="$route.query.mine" class="nd-postcard__pending" role="status">
             {{ $t(memoriesReady ? 'nationalDayMoments.memoryUnavailable' : 'nationalDayMoments.memoryLoading') }}
           </p>
@@ -41,7 +25,7 @@
 
           <div class="memory-prompts" :aria-label="$t('nationalDayMoments.promptLabel')">
             <button
-              v-for="prompt in writingPrompts"
+              v-for="prompt in [writingPrompts[0], writingPrompts[2], writingPrompts[5]].filter(Boolean)"
               :key="prompt.label"
               type="button"
               :disabled="generating"
@@ -56,7 +40,7 @@
               id="national-day-scene"
               v-model="subjectScene"
               class="moment-form__input"
-              rows="5"
+              rows="4"
               :aria-label="$t('nationalDayMoments.formGuide')"
               :placeholder="currentPlaceholder"
               :disabled="generating"
@@ -82,7 +66,7 @@
             </div>
           </div>
 
-          <footer v-if="sceneCount > 0" class="moment-panel__stats">
+          <a href="#newyear-wall" @click.prevent="scrollToWall" v-if="sceneCount > 0" class="moment-panel__stats">
             <div v-if="sceneAvatars.length" class="moment-panel__stats-avatars" aria-hidden="true">
               <img
                 v-for="(url, index) in sceneAvatars"
@@ -100,16 +84,35 @@
                 $t('nationalDayMoments.communityTime', { count: sceneCount, time: communityTimeLabel })
               }}</span>
             </div>
-          </footer>
+          </a>
           </div>
         </div>
       </aside>
+    </section>
+    <section v-if="wallFailed && !isLogin" class="wall-login">
+      <h2>{{ $t('nationalDayMoments.galleryLabel') }}</h2>
+      <button class="open-card" @click="ensureLogin">{{ $t('nationalDayMoments.loginWall') }}</button>
+    </section>
+    <section v-show="!wallFailed || isLogin" id="newyear-wall" class="wall" :class="{ compact: !sceneCount }">
+        <ChildhoodAvatarCrowd
+          ref="crowdRef"
+          :empty-text="$t('nationalDayMoments.wallEmpty')"
+          :load-error-text="$t('nationalDayMoments.wallError')"
+          :gallery-title="$t('nationalDayMoments.galleryLabel')"
+          variant="hero"
+          :picture-type="pictureType"
+          :use-local-crowd="false"
+          :scene-aspect="1"
+          :highlight-id="highlightPictureId"
+          @count-change="onCrowdUpdate"
+          @select-memory="selectMemory"
+        />
     </section>
     <NationalDayPostcard
       v-model="postcardOpen"
       :memory="activeMemory"
       :crowd-srcs="postcardCrowdUrls"
-      :ready-poster="posterDataUrl"
+
     />
   </div>
 </template>
@@ -119,8 +122,6 @@ import { ElMessage } from 'element-plus'
 import { mapState } from 'vuex'
 import ChildhoodAvatarCrowd from '@/components/childhood/ChildhoodAvatarCrowd.vue'
 import NationalDayPostcard from '@/components/national-day/NationalDayPostcard.vue'
-import { formatPostcardDate } from '@/utils/childhoodSharePoster'
-import { downloadPostcard, drawNationalDaySharePoster } from '@/utils/nationalDaySharePoster'
 import {
   extractPictureId,
   extractPictureRecord,
@@ -156,8 +157,6 @@ export default {
       selectedMemory: null,
       memories: [],
       postcardOpen: false,
-      posterDataUrl: '',
-      posterToken: 0,
       lastMemory: null,
       memoriesReady: false,
       savedPictureId: '',
@@ -167,6 +166,7 @@ export default {
       generating: false,
       placeholderIndex: 0,
       placeholderTimer: null,
+      wallFailed: false,
       sceneCount: 0,
       sceneAvatars: [],
       communityClock: Date.now(),
@@ -200,15 +200,7 @@ export default {
           isSeed: false,
         }
       }
-      return this.latestRecord
-    },
-    latestRecord() {
-      let latest = null
-      for (const memory of this.memories) {
-        if (!memory?.imageUrl) continue
-        if (!latest || (memory.createdAt || 0) >= (latest.createdAt || 0)) latest = memory
-      }
-      return latest
+      return null
     },
     scenePlaceholderList() {
       const list = this.$tm('nationalDayMoments.scenePlaceholders')
@@ -228,9 +220,6 @@ export default {
         .slice(0, 4)
         .map((memory) => memory.imageUrl)
     },
-    memoryDate() {
-      return this.activeMemory?.createdAt ? formatPostcardDate(this.activeMemory.createdAt) : ''
-    },
     highlightPictureId() {
       return this.$route.query.mine || localStorage.getItem(MY_PICTURE_ID_KEY) || ''
     },
@@ -242,11 +231,13 @@ export default {
     },
   },
   watch: {
+    isLogin(value) {
+      if (value) this.$nextTick(() => this.$refs.crowdRef?.refreshScenes())
+    },
     '$route.query.mine'() {
       this.selectedMemory = null
     },
-    activeMemory(memory) {
-      this.renderInlinePoster(memory)
+    activeMemory() {
       if (this.wxShareReady) this.applyWeChatShare()
     },
   },
@@ -273,10 +264,15 @@ export default {
     clearInterval(this.clockTimer)
   },
   methods: {
+    scrollToWall() {
+      this.$el.querySelector('#newyear-wall')?.scrollIntoView({ behavior: 'smooth' })
+    },
     selectMemory(memory) {
       this.selectedMemory = memory
+      this.postcardOpen = true
     },
     onCrowdUpdate(payload) {
+      this.wallFailed = Boolean(payload?.failed)
       this.sceneCount = payload?.count || 0
       this.sceneAvatars = payload?.avatars || []
       this.memories = payload?.memories || []
@@ -284,7 +280,7 @@ export default {
       const sharedId = String(this.$route.query.mine || '')
       if (!sharedId || this.selectedMemory) return
       const shared = this.memories.find((memory) => String(memory.id) === sharedId)
-      if (shared) this.selectedMemory = shared
+      if (shared) this.selectMemory(shared)
     },
     startWriting() {
       this.$nextTick(() => {
@@ -294,7 +290,7 @@ export default {
       })
     },
     usePrompt(text) {
-      if (!this.subjectScene.trim()) this.subjectScene = text
+      if (!this.subjectScene.trim() || this.writingPrompts.some(p => p.text === this.subjectScene)) this.subjectScene = text
       this.startWriting()
     },
     onSceneKeydown(e) {
@@ -420,21 +416,17 @@ export default {
         this.subjectScene = ''
         this.savedImageUrl = storedUrl
         this.savedStory = sceneText
-        if (pictureId) this.savedPictureId = pictureId
+        this.savedPictureId = pictureId
         try {
           localStorage.setItem(STORAGE_KEY, storedUrl)
           localStorage.setItem(SHARE_STORY_KEY, sceneText)
-          if (pictureId) localStorage.setItem(MY_PICTURE_ID_KEY, pictureId)
+          localStorage.setItem(MY_PICTURE_ID_KEY, pictureId)
         } catch {
           // ignore quota
         }
-        ElMessage.success(this.$t('nationalDayMoments.generateSuccess'))
-        await this.renderInlinePoster(this.selectedMemory)
-        this.$nextTick(() => {
-          const pane = this.$el.querySelector('.moment-split__right')
-          if (pane) pane.scrollTop = 0
-          this.$el.querySelector('.nd-postcard')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        })
+        if (pictureId) ElMessage.success(this.$t('nationalDayMoments.generateSuccess'))
+        else ElMessage.warning(this.$t('nationalDayMoments.saveFailed'))
+        this.postcardOpen = true
         this.applyWeChatShare()
       } catch (err) {
         console.error('[NationalDay] shareMoment failed', err)
@@ -446,43 +438,6 @@ export default {
       } finally {
         this.generating = false
       }
-    },
-    async renderInlinePoster(memory) {
-      const token = (this.posterToken += 1)
-      if (!memory?.imageUrl) {
-        this.posterDataUrl = ''
-        return
-      }
-      try {
-        const heroSrc = await this.imageUrlToDataUrl(memory.imageUrl)
-        if (token !== this.posterToken) return
-        const crowdSrcs = []
-        for (const url of this.postcardCrowdUrls) {
-          try {
-            crowdSrcs.push(await this.imageUrlToDataUrl(url))
-          } catch {
-            // 墙上一张图拉失败时，明信片仍用主图。
-          }
-        }
-        if (token !== this.posterToken) return
-        const dataUrl = await drawNationalDaySharePoster({
-          heroSrc,
-          story: memory.note,
-          date: memory.createdAt || Date.now(),
-          shareUrl: buildShareLink(memory.id),
-          crowdSrcs,
-        })
-        if (token !== this.posterToken) return
-        this.posterDataUrl = dataUrl
-      } catch (err) {
-        console.warn('[NationalDay] inline postcard failed', err)
-      }
-    },
-    savePostcard() {
-      if (!this.posterDataUrl) return
-      const filename = `national-day-postcard-${this.activeMemory?.id || Date.now()}.png`
-      const saved = downloadPostcard(this.posterDataUrl, filename)
-      if (saved) ElMessage.success(this.$t('nationalDayMoments.postcardDownloaded'))
     },
     buildSharePayload() {
       const memory = this.activeMemory
@@ -567,22 +522,11 @@ export default {
   padding: clamp(24px, 3vw, 48px) clamp(16px, 2vw, 36px);
   box-sizing: border-box;
 }
-.moment-split__left :deep(.scene-gallery--hero) { flex: 1; min-height: 0; }
 .moment-split__right {
-  --moment-accent: #c23b32;
-  --moment-accent-deep: #9b2c26;
-  --moment-ink: #4a2c28;
-  --moment-muted: #8a675f;
-  --moment-line: #f0d2c4;
   display: flex;
-  align-items: flex-start;
   overflow: auto;
   min-width: 0;
   min-height: var(--moment-stage-height);
-  background:
-    radial-gradient(120% 80% at 100% 0%, rgba(232, 184, 74, 0.28), transparent 46%),
-    linear-gradient(180deg, #fff6ef 0%, #fde8dc 100%);
-  border-left: 1px solid #f0c8b4;
 }
 .moment-panel__inner {
   width: 100%;
@@ -593,14 +537,7 @@ export default {
   animation: moment-arrive 700ms cubic-bezier(.22, 1, .36, 1) both;
 }
 .moment-panel__head { margin-bottom: 36px; }
-.moment-panel__head::before {
-  content: '';
-  display: block;
-  width: 56px;
-  height: 4px;
-  margin-bottom: 26px;
-  background: linear-gradient(90deg, #c23b32, #e8b84a);
-}
+
 .moment-panel__title {
   margin: 0 0 18px;
   font-family: 'Songti SC', 'Noto Serif SC', 'STSong', 'SimSun', serif;
@@ -688,12 +625,7 @@ export default {
 .moment-panel__stats-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .moment-panel__stats-live { font-size: 12px; font-weight: 600; color: var(--moment-accent-deep); }
 .moment-panel__stats-time { font-size: 11px; line-height: 1.6; color: var(--moment-muted); }
-.nd-postcard { margin: 0 0 28px; }
-.nd-postcard__sheet { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 16px 36px rgba(155, 44, 38, 0.16); background: #f8e6d8; }
 .nd-postcard__pending { margin: 0; padding: 48px 16px; border-radius: 16px; background: #fff8f2; color: #9b2c26; text-align: center; }
-.nd-postcard__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-.nd-postcard__actions button { border: 1px solid #efc2b0; border-radius: 8px; background: transparent; color: #9b2c26; padding: 10px 14px; font: inherit; font-size: 13px; cursor: pointer; }
-.nd-postcard__actions button:first-child { background: #c23b32; color: white; border-color: #c23b32; }
 .memory-prompts { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
 .memory-prompts button { border: 1px solid #efd0a2; border-radius: 20px; color: #8a4030; background: #fff8ec; padding: 8px 12px; font: inherit; font-size: 12px; cursor: pointer; }
 .memory-prompts button:hover { background: #ffe8c2; border-color: #e8b84a; }
@@ -701,102 +633,69 @@ export default {
 @keyframes moment-arrive { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes moment-paint { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-8px); } }
 @keyframes moment-spin { to { transform: rotate(360deg); } }
-@media (max-width: 1024px) {
-  .moment-split { grid-template-columns: 1fr; }
-  .moment-split__right { grid-row: 1; min-height: auto; border-left: 0; border-bottom: 1px solid var(--moment-line); }
-  .moment-panel__inner { max-width: 600px; padding: 40px 28px 32px; }
-  .moment-panel__title { font-size: 34px; }
-  .moment-form__input { min-height: 160px; }
-  .moment-split__left { height: min(68dvh, 620px); min-height: 340px; padding: 24px 16px; }
-}
 
-@media (max-width: 768px) {
-  .moment-page {
-    background: #f6efe8;
-  }
-  .moment-split {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .moment-split__right,
-  .moment-panel__inner {
-    display: contents;
-  }
-  .nd-postcard {
-    order: 1;
-    margin: 0;
-    padding: 16px 16px 8px;
-  }
-  .moment-split__left {
-    order: 2;
-    height: 42dvh;
-    min-height: 240px;
-    margin: 0;
-    padding: 8px 10px 12px;
-  }
-  .moment-panel__body {
-    order: 3;
-    padding: 22px 20px 8px;
-    background:
-      radial-gradient(120% 80% at 100% 0%, rgba(232, 184, 74, 0.28), transparent 46%),
-      linear-gradient(180deg, #fff6ef 0%, #fde8dc 100%);
-    border-radius: 28px 28px 0 0;
-  }
-  .moment-panel__inner {
-    max-width: none;
-    padding: 0;
-  }
-  .moment-panel__head {
-    margin-bottom: 16px;
-  }
-  .moment-panel__head::before {
-    width: 36px;
-    height: 3px;
-    margin-bottom: 14px;
-  }
-  .moment-panel__title {
-    font-size: 30px;
-    margin-bottom: 8px;
-  }
-  .moment-panel__guide {
-    font-size: 15px;
-    line-height: 1.7;
-  }
-  .memory-prompts {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin: 0 -20px 14px;
-    padding: 0 20px 6px;
-    scrollbar-width: none;
-  }
-  .memory-prompts::-webkit-scrollbar { display: none; }
-  .memory-prompts button {
-    flex-shrink: 0;
-    padding: 8px 14px;
-  }
-  .moment-form__input {
-    min-height: 128px;
-    padding: 16px;
-    border-radius: 16px;
-    font-size: 16px;
-  }
-  .moment-form__actions { margin-top: 14px; }
-  .moment-btn {
-    min-height: 52px;
-    border-radius: 14px;
-  }
-  .moment-form__shortcut { display: none; }
-  .nd-postcard { margin-bottom: 18px; }
-  .nd-postcard blockquote { font-size: 16px; }
-  .nd-postcard__actions button {
-    min-height: 36px;
-    border-radius: 999px;
-    padding: 8px 14px;
-  }
-  .moment-panel__stats {
-    margin-top: 18px;
-    padding-top: 14px;
-  }
+.moment-page { --moment-cream:#fff; --moment-panel-bg:#ffeae6; --moment-ink:#602f22; --moment-accent:#e84438; --moment-accent-deep:#b62c24; --moment-muted:#885649; --moment-line:#f3cabe; }
+.moment-split { grid-template-columns: 56% 44%; }
+.moment-split__left { justify-content:center; align-items:center; padding:14px; height:auto; }
+
+.moment-split__left {background:#fff3d6;}
+.traditions {position:relative; width:min(100%,max(480px,calc(100dvh - 155px))); aspect-ratio:1;}
+.traditions img {width:100%;display:block;mask-image:radial-gradient(ellipse 73% 73%,black 90%,transparent);}
+.traditions button {
+  position:absolute; border:none; background:transparent; padding:0;
+  cursor:pointer; border-radius:24%; transition:transform .22s;
+}
+.traditions button:nth-of-type(1) {inset:2% 64% 67% 2%;}
+.traditions button:nth-of-type(2) {inset:1% 3% 69% 52%;}
+.traditions button:nth-of-type(3) {inset:39% 71% 37% 0;}
+.traditions button:nth-of-type(4) {inset:35% 0 46% 71%;}
+.traditions button:nth-of-type(5) {inset:70% 63% 2% 6%;}
+.traditions button:nth-of-type(6) {inset:60% 3% 2% 55%;clip-path:polygon(36% 0,100% 0,100% 100%,0 100%,0 30%);}
+.traditions button:nth-of-type(7) {inset:34% 31% 32% 30%;}
+.traditions button::after {
+  content:attr(aria-label);background:#fff9ea;color:#a82c21;font-size:15px;
+  padding:6px 14px;border-radius:20px;box-shadow:0 3px 12px #83321222;
+  opacity:0;display:inline-block;transition:opacity .2s,transform .2s;
+}
+.traditions button:is(:hover,:focus-visible)::after {opacity:1;transform:scale(1.07);}
+.moment-split__right {background:#d94435; border:none; align-items:center; --moment-muted:#fff3d6; --moment-line:#ffdf9755;}
+
+.moment-panel__inner { padding:38px 7%; text-align:center; }
+
+.moment-panel__head { margin-bottom:20px; }
+.moment-panel__title { font:900 clamp(30px,3.6vw,51px)/1.24 'Childhood Yozai','STKaiti','KaiTi',serif; letter-spacing:0; color:#ffe6a0; }
+.moment-panel__title::after {content:''; display:block; height:40px; margin:0 auto; background:url('~@/assets/spring-plum.webp') center/contain no-repeat; filter:brightness(1.65) saturate(.72);}
+.moment-panel__guide { font-size:clamp(17px,1.6vw,23px); font-weight:700; color:#fff8eb; }
+.memory-prompts {justify-content:center;gap:10px;}
+.memory-prompts button::before {content:'';width:24px;height:24px;background:center/contain no-repeat;mix-blend-mode:multiply;}
+.memory-prompts button:nth-child(1)::before {background-image:url('~@/assets/spring-lantern.webp');}
+.memory-prompts button:nth-child(2)::before {background-image:url('~@/assets/spring-dumpling.webp');}
+.memory-prompts button:nth-child(3)::before {background-image:url('~@/assets/spring-fireworks.webp');}
+.memory-prompts button { display:flex;align-items:center;gap:5px;background:#fff9f6; font-size:15px; border:0; padding:8px 13px; }
+.moment-form__input { border-radius:18px; min-height:145px; padding:16px; }
+.moment-btn { border-radius:32px; font-size:19px; width:84%; }
+.moment-btn--primary, .moment-btn:disabled { background:#ffdb72; color:#862615; }
+.moment-btn--primary:hover:not(:disabled) {background:#ffea9a;}
+.moment-form__input {background:#fffcf3;}
+.moment-panel__stats .moment-panel__stats-live {color:#ffebac;}
+.moment-panel__stats .moment-panel__stats-time {color:#fff8eb;}
+.moment-form__privacy { color:#fff8eb; font-size:13px; }
+.moment-panel__stats { justify-content:center; margin-top:20px; text-decoration:none; padding-top:15px; }
+.moment-panel__stats-live {font-size:15px;}
+.open-card {margin:0 auto 16px; background:white; border:0; border-radius:24px; padding:10px 18px; color:#bd332a; cursor:pointer;}
+.wall-login {padding:26px;text-align:center;}
+.wall-login .open-card {background:#ffeae6;margin:12px;}
+.wall.compact {height:260px;min-height:0;}
+.wall {height:80dvh; min-height:440px; scroll-margin-top:60px; padding:24px; background:white;}
+@media(max-width:850px) {
+ .traditions {width:100%;}
+ .moment-split { display:flex; flex-direction:column; }
+ .moment-split__right { min-height:auto; order:-1; }
+ .moment-panel__inner {padding:28px 20px;}
+ .moment-panel__title {font-size:clamp(26px,8vw,40px);margin-bottom:6px;}
+ .moment-panel__title::after {height:28px;}
+ .moment-form__shortcut {display:none;}
+ .memory-prompts button {padding:8px; font-size:14px;}
+ .wall {padding:12px;}
 }
 </style>

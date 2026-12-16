@@ -72,7 +72,7 @@ function coverRounded(ctx, image, x, y, size, radius) {
   ctx.restore()
 }
 
-/** 国庆分享明信片：圆角插画拼贴 + 感受 + 二维码 */
+/** 新春分享明信片：圆角插画拼贴 + 故事 + 二维码 */
 export async function drawNationalDaySharePoster({ heroSrc, crowdSrcs = [], story = '', date = '', shareUrl, width = 1080 } = {}) {
   if (!heroSrc || !shareUrl) throw new Error('缺少插画或分享链接')
   const [hero, crowd] = await Promise.all([
@@ -126,20 +126,20 @@ export async function drawNationalDaySharePoster({ heroSrc, crowdSrcs = [], stor
   ctx.font = `15px ${SANS}`
   ctx.textAlign = 'right'
   ctx.fillStyle = '#c23b32'
-  ctx.fillText('NATIONAL DAY', 941, 674)
+  ctx.fillText('SPRING FESTIVAL 2027', 941, 674)
   ctx.textAlign = 'left'
 
   paper(100, 734, 880, 556)
   ctx.fillStyle = '#c23b32'
   ctx.font = `italic 28px Georgia, ${SERIF}`
-  ctx.fillText('One holiday, one honest feeling.', 150, 793)
+  ctx.fillText('A little piece of home.', 150, 793)
   ctx.font = `18px ${SANS}`
   ctx.textAlign = 'right'
-  ctx.fillText('国庆邮局 / KidStory', 929, 790)
+  ctx.fillText('新春邮局 / KidStory', 929, 790)
   ctx.textAlign = 'left'
   ctx.fillStyle = INK
   ctx.font = `30px ${SERIF}`
-  const { lines, truncated } = wrapPostcardText(ctx, story || '这个国庆，有一句想留下来的话。', 770, 5)
+  const { lines, truncated } = wrapPostcardText(ctx, story || '记忆里的年味。', 770, 5)
   lines.forEach((line, i) => ctx.fillText(line, 150, 858 + i * 44))
   ctx.strokeStyle = '#f0d2c4'
   ctx.lineWidth = 1
@@ -148,26 +148,26 @@ export async function drawNationalDaySharePoster({ heroSrc, crowdSrcs = [], stor
   }
   ctx.fillStyle = '#8a675f'
   ctx.font = `18px ${SANS}`
-  ctx.fillText(truncated ? '扫描二维码，读完整感受，也写下你的国庆。' : '这个国庆，你是想吐槽还是想铭记？', 150, 1121)
+  ctx.fillText(truncated ? '扫描二维码，读完整故事，也写下你的年味。' : '你觉得过年最有趣的事情是什么？', 150, 1121)
   ctx.fillStyle = INK
   ctx.font = `23px Georgia, ${SERIF}`
-  ctx.fillText(formatPostcardDate(date) || '国庆 · 值得记住的一天', 150, 1211)
+  ctx.fillText(formatPostcardDate(date) || '新春 · 值得记住的一天', 150, 1211)
   ctx.font = `15px ${SANS}`
   ctx.fillStyle = '#8a675f'
-  ctx.fillText('国庆感受收集 · 写下感受，生成一张插画', 150, 1245)
+  ctx.fillText('2027 春节 · 写下年味，生成一张插画', 150, 1245)
   ctx.drawImage(qrImage, 777, 1080, 168, 168)
   ctx.font = `16px ${SANS}`
   ctx.textAlign = 'center'
   ctx.fillStyle = INK
-  ctx.fillText('扫码写下你的国庆', 861, 1270)
+  ctx.fillText('扫码写下你的年味', 861, 1270)
   ctx.fillStyle = '#9b2c26'
   ctx.font = `18px Georgia, ${SERIF}`
-  ctx.fillText('K I D S T O R Y   /   国 庆 来 信', 540, 1372)
+  ctx.fillText('K I D S T O R Y   /   新 春 来 信', 540, 1372)
   return canvas.toDataURL('image/png')
 }
 
 /** 用本地 blob 下载，避免超长 data URL 被浏览器当成页面打开。 */
-export function downloadPostcard(dataUrl, filename = 'national-day-postcard.png') {
+export function downloadPostcard(dataUrl, filename = 'newyear-postcard.png') {
   if (!dataUrl || !dataUrl.startsWith('data:')) return false
   const blob = dataUrlToBlob(dataUrl)
   const url = URL.createObjectURL(blob)

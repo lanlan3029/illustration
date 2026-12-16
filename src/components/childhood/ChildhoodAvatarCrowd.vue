@@ -36,13 +36,13 @@
           :style="{ height: `${stageHeight}px` }"
           @click="closeAllTips"
         >
-        <p v-if="bootError" class="scene-gallery__error">{{ bootError }}</p>
+        <p v-if="bootError" class="scene-gallery__error">{{ loadErrorText || bootError }}</p>
         <p
           v-else
           class="scene-gallery__empty"
           :class="{ 'scene-gallery__empty--hidden': people.length > 0 }"
         >
-          {{ $t('childhoodMoments.crowdEmpty') }}
+          {{ emptyText || $t('childhoodMoments.crowdEmpty') }}
         </p>
 
         <img
@@ -164,6 +164,8 @@ export default {
   },
   emits: ['layout', 'count-change', 'select-memory', 'load-error'],
   props: {
+    emptyText: { type: String, default: '' },
+    loadErrorText: { type: String, default: '' },
     galleryTitle: { type: String, default: '' },
     variant: {
       type: String,

@@ -10,7 +10,7 @@
         </div>
       </div>
       <div class="postcard-controls">
-        <p class="postcard-kicker">NATIONAL DAY POST OFFICE</p>
+        <p class="postcard-kicker">2027 NEW YEAR POST OFFICE</p>
         <h2>{{ $t('nationalDayMoments.postcardHeading') }}</h2>
         <p class="postcard-intro">{{ $t('nationalDayMoments.postcardIntro') }}</p>
         <button class="postcard-primary" type="button" :disabled="!poster || busy" @click="save">{{ $t('nationalDayMoments.savePostcard') }}</button>
@@ -107,7 +107,7 @@ export default {
     },
     save() {
       if (!this.poster) return
-      const saved = downloadPostcard(this.poster, `national-day-postcard-${this.memory?.id || Date.now()}.png`)
+      const saved = downloadPostcard(this.poster, `newyear-postcard-${this.memory?.id || Date.now()}.png`)
       if (saved) this.status = this.$t('nationalDayMoments.postcardDownloaded')
     },
     async copy() {

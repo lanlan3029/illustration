@@ -566,7 +566,7 @@
     "aboutUs": "关于我们",
     "promptFill": "提示词填空器",
     "moodDiary": "心情日记",
-    "nationalDay": "国庆感受",
+    "nationalDay": "2027 春节",
     "websites": "网站推荐",
     "blog": "博客",
     "my": "我的"
@@ -3248,58 +3248,82 @@
     "anonymous": "网友"
   },
   "nationalDayMoments": {
-    "pageTitle": "国庆感受收集",
-    "formGuide": "这个国庆，你是想吐槽还是想铭记？",
-    "galleryLabel": "大家的国庆",
+    "loginWall": "登录查看年味收集墙",
+    "wallEmpty": "来画下第一件过年趣事吧！",
+    "wallError": "年味收集墙暂时无法加载，请稍后刷新。",
+    "pageTitle": "2027，年味在哪里？",
+    "formGuide": "你觉得过年最有趣的事情是什么？",
+    "galleryLabel": "大家的年味",
     "galleryCount": "已收集 {count} 段",
-    "memoryLetter": "一段国庆感受",
-    "memoryImage": "这段感受的插画",
+    "memoryLetter": "一段年味故事",
+    "memoryImage": "春节活动插画",
     "makePostcard": "制作分享明信片",
-    "postcardTitle": "寄出一张国庆明信片",
-    "postcardAlt": "国庆明信片：上方是圆角插画，下方是感受、日期与参与二维码",
-    "postcardLoading": "正在装好这份国庆感受…",
+    "postcardTitle": "新春明信片",
+    "postcardAlt": "年味插画、故事与二维码",
+    "postcardLoading": "正在制作新春明信片…",
     "memoryLoading": "正在打开这张明信片…",
-    "memoryUnavailable": "这张明信片暂时找不到，可以先写下你的国庆。",
+    "memoryUnavailable": "没找到这张明信片，来写写你的年味吧。",
     "retryPostcard": "重新试试",
-    "postcardHeading": "让你的国庆，\n唤起另一段假期。",
-    "postcardIntro": "把明信片发给朋友。有人想吐槽，有人想铭记，都可以写下来。",
-    "savePostcard": "保存国庆明信片",
+    "postcardHeading": "寄一张明信片，\n捎一份年味。",
+    "postcardIntro": "发给当年陪你一起过年的人。",
+    "savePostcard": "保存新春明信片",
     "savePostcardHint": "适合发朋友圈、小红书；手机也可长按图片保存。",
     "invitationLabel": "和卡片一起发出的邀请 · 可以修改",
     "copyInvitation": "复制文案和链接",
-    "postcardLinkHint": "朋友打开链接或扫描二维码，先读到这段感受，再写自己的国庆。",
-    "postcardError": "明信片暂时没做好，可能是图片加载失败。感受还在，可以重试。",
+    "postcardLinkHint": "扫码读这段故事，也能画出自己的年味。",
+    "postcardError": "明信片加载失败，请重试。",
     "postcardDownloaded": "已开始下载；手机若未弹出下载，可长按卡片保存。",
     "invitationCopied": "邀请文案和链接已复制。",
-    "copyManually": "暂时无法自动复制，请长按或选中文案手动复制。",
+    "copyManually": "暂时无法自动复制，请手动复制页面链接",
     "writeMine": "我也写一段",
-    "promptLabel": "从一种心情开始",
+    "promptLabel": "选一件过年趣事",
     "writingPrompts": [
-      { "label": "怕开工", "text": "虽然还没放假，但我已经在怕假期结束之后的开工：" },
-      { "label": "假期社交", "text": "这个国庆，我不想被喊去的局是" },
-      { "label": "对比加班", "text": "只要不上班，我就觉得这个假期已经够好了，因为" },
-      { "label": "躺在家里", "text": "我心目中最舒服的国庆，其实是" }
+      {
+        "label": "贴春联",
+        "text": "每年贴春联，"
+      },
+      {
+        "label": "舞狮",
+        "text": "锣鼓一响，"
+      },
+      {
+        "label": "包饺子",
+        "text": "我们家包饺子时，"
+      },
+      {
+        "label": "逛灯会",
+        "text": "提着兔子灯，"
+      },
+      {
+        "label": "拜年",
+        "text": "去拜年时，"
+      },
+      {
+        "label": "看烟花",
+        "text": "除夕夜，第一朵烟花亮起来时，"
+      },
+      {
+        "label": "送福",
+        "text": "今年过年，我最想把福气送给"
+      }
     ],
-    "share": "生成国庆插画",
-    "sharing": "正在画下这段感受…",
+    "share": "画出我的年味",
+    "sharing": "正在画你的春节故事…",
     "formShortcut": "⌘/Ctrl + Enter 生成插画",
-    "publicStoryHint": "生成后，这段感受和插画会公开展示在国庆收集里。",
-    "scenePlaceholder": "写下你这个国庆最真实的一句感受。",
+    "publicStoryHint": "生成后，故事和插画将公开展示在年味收集墙上。",
+    "scenePlaceholder": "比如，奶奶教我包饺子，我把面团捏成了小兔子。",
     "scenePlaceholders": [
-      "写下你这个国庆最真实的一句感受。",
-      "还没放假，已经开始怕开工了。",
-      "最理想的假期，可能就是待在家里。",
-      "和还在加班的人一比，堵车也没那么难受。"
+      "比如，奶奶教我包饺子，我把面团捏成了小兔子。"
     ],
-    "communityLive": "正在收集",
-    "communityTime": "已收集 {count} 段感受 · {time}",
+    "communityLive": "大家的年味",
+    "communityTime": "已收集 {count} 幅插画 · {time}",
     "pleaseLogin": "请先登录后再生成插画",
-    "sceneRequired": "请先写下这段感受",
+    "sceneRequired": "写一件过年趣事吧",
     "quotaExceeded": "免费次数已用完，登录解锁更多免费次数吧！",
     "generateFailed": "出错啦，请稍后再试",
-    "generateSuccess": "这段感受已经画好，并放进收集里了",
-    "invitationText": "这个国庆，你最真实的感受是什么？写下来，画成一张插画。",
+    "generateSuccess": "你的插画已加入年味收集墙",
+    "invitationText": "你觉得过年最有趣的事情是什么？",
     "linkCopied": "分享文案和链接已复制",
-    "copyManually": "暂时无法自动复制，请手动复制页面链接"
+    "saveFailed": "插画已生成，但未能加入收集墙，请先保存图片。"
   }
 }

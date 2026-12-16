@@ -503,29 +503,22 @@ const routes = [{
         },
     },
     {
-        path: '/newyear',
-        redirect: '/childhood',
-    },
-    {
-        path: '/newyear/gallery',
-        redirect: '/childhood',
-    },
-    {
         path: '/childhood/gallery',
         redirect: '/childhood',
     },
     {
-        path: '/national-day',
+        path: '/newyear',
+        alias: ['/national-day', '/newyear/gallery'],
         name: 'national-day',
         component: () =>
             import ( /* webpackChunkName: "national-day" */ '../views/NationalDay.vue'),
         meta: {
-            seoTitle: '国庆感受收集',
+            seoTitle: '2027 春节年味收集',
         },
     },
     {
         path: '/guoqing',
-        redirect: '/national-day',
+        redirect: '/newyear',
     },
     {
         path: '/mood-diary',

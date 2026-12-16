@@ -551,7 +551,7 @@
     "aboutUs": "About",
     "promptFill": "PromptTool",
     "moodDiary": "Mood Diary",
-    "nationalDay": "National Day feelings",
+    "nationalDay": "New Year 2027",
     "websites": "Websites",
     "blog": "Blog",
     "my": "Mine"
@@ -3233,58 +3233,82 @@
     "anonymous": "Guest"
   },
   "nationalDayMoments": {
-    "pageTitle": "National Day feelings",
-    "formGuide": "This National Day, do you want to complain, or to remember?",
-    "galleryLabel": "Everyone's holiday",
+    "loginWall": "Sign in to see the gallery",
+    "wallEmpty": "Be the first to share a tradition!",
+    "wallError": "Cannot load the gallery. Please refresh later.",
+    "pageTitle": "New Year 2027",
+    "formGuide": "What’s your favorite part of Chinese New Year?",
+    "galleryLabel": "New Year stories",
     "galleryCount": "{count} collected",
-    "memoryLetter": "A National Day feeling",
-    "memoryImage": "Illustration for this feeling",
+    "memoryLetter": "New Year story",
+    "memoryImage": "Festival illustration",
     "makePostcard": "Make a shareable postcard",
-    "postcardTitle": "Send a National Day postcard",
-    "postcardAlt": "A National Day postcard with a rounded illustration, the feeling, date and QR code",
-    "postcardLoading": "Putting this feeling onto a postcard…",
+    "postcardTitle": "New Year postcard",
+    "postcardAlt": "New Year illustration and story",
+    "postcardLoading": "Making a postcard…",
     "memoryLoading": "Opening this postcard…",
-    "memoryUnavailable": "This postcard can’t be found right now. You can still write your own.",
+    "memoryUnavailable": "Postcard unavailable.",
     "retryPostcard": "Try again",
-    "postcardHeading": "One holiday feeling\nbrings back another.",
-    "postcardIntro": "Send the postcard to a friend. Complaints and memories both belong here.",
-    "savePostcard": "Save the postcard",
+    "postcardHeading": "Send a little New Year joy",
+    "postcardIntro": "Share this with someone you celebrate with.",
+    "savePostcard": "Save postcard",
     "savePostcardHint": "Share the image anywhere. On mobile, touch and hold to save.",
     "invitationLabel": "Your invitation · editable",
     "copyInvitation": "Copy invitation and link",
-    "postcardLinkHint": "The link and QR code open this feeling, then invite friends to write their own.",
+    "postcardLinkHint": "Scan to read and join in.",
     "postcardError": "We could not load the postcard images. Your words are safe; please try again.",
     "postcardDownloaded": "Download started. On mobile, you can also touch and hold the image.",
     "invitationCopied": "Invitation and link copied.",
-    "copyManually": "Please select the invitation text and copy it manually.",
+    "copyManually": "Could not copy automatically. Copy the page link instead.",
     "writeMine": "Write mine",
-    "promptLabel": "Start from a mood",
+    "promptLabel": "Pick a tradition",
     "writingPrompts": [
-      { "label": "Dreading work", "text": "The holiday has not even started, and I am already afraid of going back:" },
-      { "label": "Social plans", "text": "This National Day, the invitation I do not want is" },
-      { "label": "Compared with overtime", "text": "As long as I am not at work, this holiday already feels good because" },
-      { "label": "Staying home", "text": "The most comfortable National Day I can imagine is" }
+      {
+        "label": "Couplets",
+        "text": "Hanging red couplets, "
+      },
+      {
+        "label": "Lion dance",
+        "text": "When the drums start, "
+      },
+      {
+        "label": "Dumplings",
+        "text": "When we make dumplings, "
+      },
+      {
+        "label": "Lanterns",
+        "text": "Carrying a rabbit lantern, "
+      },
+      {
+        "label": "Visits",
+        "text": "On New Year visits, "
+      },
+      {
+        "label": "Fireworks",
+        "text": "When the first fireworks light up, "
+      },
+      {
+        "label": "Good luck",
+        "text": "This year I wish good luck to "
+      }
     ],
-    "share": "Generate a National Day illustration",
-    "sharing": "Drawing this feeling…",
+    "share": "Draw my New Year",
+    "sharing": "Painting…",
     "formShortcut": "⌘/Ctrl + Enter to generate",
-    "publicStoryHint": "After generating, your words and illustration appear publicly in this collection.",
-    "scenePlaceholder": "Write the most honest sentence about this National Day.",
+    "publicStoryHint": "Your story and illustration will appear on the public wall.",
+    "scenePlaceholder": "Grandma taught me to make dumplings. I made a bunny instead.",
     "scenePlaceholders": [
-      "Write the most honest sentence about this National Day.",
-      "The holiday has not started, and I am already dreading work.",
-      "The best plan might just be staying home.",
-      "Traffic feels easier when I remember someone is still working overtime."
+      "Grandma taught me to make dumplings. I made a bunny instead."
     ],
-    "communityLive": "Collecting now",
-    "communityTime": "{count} feelings collected · {time}",
+    "communityLive": "New Year wall",
+    "communityTime": "{count} illustrations · {time}",
     "pleaseLogin": "Please sign in before generating an illustration",
-    "sceneRequired": "Write the feeling first",
+    "sceneRequired": "Write a New Year story",
     "quotaExceeded": "Free tries are used up. Sign in for more.",
     "generateFailed": "Something went wrong. Please try again.",
-    "generateSuccess": "Your feeling is illustrated and added to the collection",
-    "invitationText": "What does this National Day feel like for you? Write it, and turn it into an illustration.",
+    "generateSuccess": "Added to the wall",
+    "invitationText": "What’s your favorite part of Chinese New Year?",
     "linkCopied": "Invitation and link copied",
-    "copyManually": "Could not copy automatically. Copy the page link instead."
+    "saveFailed": "Not saved to the wall. Please download your image."
   }
 }

@@ -247,7 +247,7 @@ export default {
 
         const activityItems = [
             { to: '/childhood', label: 'nav.childhood' },
-            { to: '/national-day', label: 'nav.nationalDay' },
+            { to: '/newyear', label: 'nav.nationalDay' },
         ]
 
         // 「创作」下拉项配置（同样集中管理）
@@ -284,7 +284,7 @@ export default {
 
         const isActivitiesNavActive = computed(() => {
             const p = route.path
-            return p.startsWith('/childhood') || p.startsWith('/national-day') || p.startsWith('/guoqing')
+            return p.startsWith('/childhood') || p.startsWith('/newyear') || p.startsWith('/national-day') || p.startsWith('/guoqing')
         })
 
         const isMoodDiaryRoute = computed(() => route.path.startsWith('/mood-diary'))
