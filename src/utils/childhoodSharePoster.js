@@ -99,6 +99,8 @@ async function captureWall(wall, width) {
     x: (bounds.width - w) / 2,
     y: Math.max(top, Math.min(scroll?.scrollTop || 0, bottom - h)),
     useCORS: true, backgroundColor: '#f8f5ef', logging: false, imageTimeout: 6000,
+    // The wall title sits outside the crop and uses a large webfont.
+    ignoreElements: element => element.classList.contains('gallery-title'),
     onclone(doc) {
       const style = doc.createElement('style')
       style.textContent = `
@@ -121,7 +123,6 @@ export async function drawChildhoodSharePoster({ wall, heroSrc, story = '', date
   const [hero, background] = await Promise.all([
     readCutout(heroSrc),
     captureWall(wall, width).catch(() => null),
-    document.fonts?.ready,
   ])
   const illustration = canvasOf(820, 470)
   const scene = illustration.getContext('2d')
