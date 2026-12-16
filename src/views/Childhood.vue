@@ -17,7 +17,6 @@
         <div class="moment-panel__inner">
           <header class="moment-panel__head">
             <h1 class="moment-panel__title">{{ $t('childhoodMoments.pageTitle') }}</h1>
-            <p class="moment-panel__guide">{{ $t('childhoodMoments.formGuide') }}</p>
           </header>
 
           <section v-if="activeMemory" class="memory-letter" :aria-label="$t('childhoodMoments.memoryLetter')">
@@ -70,7 +69,6 @@
                 <svg v-if="!generating" class="moment-btn__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
               </button>
             </div>
-            <p class="moment-form__shortcut">{{ $t('childhoodMoments.formShortcut') }}</p>
             <p class="moment-form__privacy">{{ $t('childhoodMoments.publicStoryHint') }}</p>
             <div v-if="generating" class="moment-form__overlay" role="status">
               <span class="moment-form__paint-dots" aria-hidden="true"><i /><i /><i /></span>
@@ -99,7 +97,7 @@
         </div>
       </aside>
     </section>
-    <ChildhoodPostcard v-model="postcardOpen" :memory="activeMemory" :crowd-srcs="postcardCrowdUrls" />
+    <ChildhoodPostcard v-model="postcardOpen" :memory="activeMemory" />
   </div>
 </template>
 
@@ -178,9 +176,6 @@ export default {
         } : null)
     },
     memoryDate() { return formatPostcardDate(this.activeMemory?.createdAt) },
-    postcardCrowdUrls() {
-      return this.memories.filter(memory => memory.id !== this.activeMemory?.id).slice(0, 4).map(memory => memory.imageUrl)
-    },
     scenePlaceholderList() {
       const list = this.$tm('childhoodMoments.scenePlaceholders')
       if (Array.isArray(list) && list.length) return list
@@ -533,14 +528,6 @@ export default {
   animation: moment-arrive 700ms cubic-bezier(.22, 1, .36, 1) both;
 }
 .moment-panel__head { margin-bottom: 18px; }
-.moment-panel__head::before {
-  content: '';
-  display: block;
-  width: 36px;
-  height: 4px;
-  margin-bottom: 12px;
-  background: #cf806a;
-}
 .moment-panel__title {
   margin: 0 0 5px;
   font-family: 'Songti SC', 'Noto Serif SC', 'STSong', 'SimSun', serif;
@@ -550,7 +537,6 @@ export default {
   letter-spacing: .025em;
   color: var(--moment-ink);
 }
-.moment-panel__guide { margin: 0; font-size: 14px; line-height: 1.9; color: var(--moment-muted); }
 .moment-form__card { position: relative; width: 100%; }
 .moment-form__input {
   display: block;
@@ -603,7 +589,6 @@ export default {
 .moment-btn:disabled { background: #d2dcd9; color: #566a68; cursor: not-allowed; }
 .moment-btn__arrow { transition: transform 200ms ease; }
 .moment-btn:hover:not(:disabled) .moment-btn__arrow { transform: translateX(3px); }
-.moment-form__shortcut { margin: 12px 0 0; color: var(--moment-muted); font-size: 12px; text-align: center; line-height: 1.7; }
 .moment-form__overlay {
   position: absolute;
   inset: -10px;
@@ -638,9 +623,7 @@ export default {
   .moment-split__right { min-height: auto; border-left: 0; border-top: 1px solid var(--moment-line); }
   .moment-panel__inner { max-width: 600px; padding: 24px 18px; }
   .moment-panel__head { margin-bottom: 24px; }
-  .moment-panel__head::before { width: 40px; margin-bottom: 18px; }
   .moment-panel__title { font-size: 34px; }
-  .moment-form__shortcut { display: none; }
   .moment-panel__stats { margin-top: 24px; padding-top: 18px; }
   .moment-split__left { height: clamp(300px, 46dvh, 480px); padding: 18px 12px 10px; }
 }
@@ -712,7 +695,6 @@ export default {
   .moment-split__left { position: sticky; top: 0; }
 }
 @media (min-width: 1025px) and (max-height: 820px) {
-  .moment-panel__head::before { display: none; }
   .moment-panel__head, .memory-letter { margin-bottom: 12px; }
   .memory-letter { gap: 8px 12px; padding-block: 12px; }
   .memory-letter blockquote { max-height: 7em; }

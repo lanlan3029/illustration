@@ -75,7 +75,6 @@
           @focusout="closeTip(person.id)"
           @keydown.esc.stop="closeAllTips"
         >
-          <div class="scene-gallery__tip" :aria-hidden="!person.tipOpen">{{ person.note || $t('childhoodMoments.crowdNoNote') }}</div>
           <img
             v-if="person.imageUrl"
             class="scene-gallery__img"
@@ -91,10 +90,14 @@
       </div>
     </div>
 
+    <div v-if="tipPerson" :key="tipPerson.id" v-position-tip class="scene-gallery__tip" aria-hidden="true">
+      {{ tipPerson.note || $t('childhoodMoments.crowdNoNote') }}
+    </div>
   </div>
 </template>
 
 <script>
+import { autoUpdate, computePosition, flip, hide, offset, shift } from '@floating-ui/dom'
 import {
   CHILDHOOD_PICTURE_TYPE,
   createFreshPersonFromRecord,
@@ -133,6 +136,32 @@ const wallPlants = [
 
 export default {
   name: 'ChildhoodAvatarCrowd',
+  directives: {
+    positionTip: {
+      mounted(tip) {
+        // 弹窗独立于滚动层，按插画在可视区域内的位置翻转并避开左右边缘。
+        const wrap = tip.previousElementSibling
+        const item = wrap.querySelector('.scene-gallery__item--tip')
+        if (!item) return
+        const bounds = { boundary: wrap, padding: 8 }
+        const update = async () => {
+          const { x, y, placement, middlewareData } = await computePosition(item, tip, {
+            placement: 'top',
+            middleware: [offset(9), flip(bounds), shift({ ...bounds, crossAxis: true }), hide({ boundary: wrap })],
+          })
+          tip.dataset.side = placement
+          tip.style.left = x + 'px'
+          tip.style.top = y + 'px'
+          tip.style.setProperty('--arrow-offset', -middlewareData.shift.x + 'px')
+          tip.style.visibility = middlewareData.hide.referenceHidden ? 'hidden' : 'visible'
+        }
+        tip.stopPositioning = autoUpdate(item, tip, update, { animationFrame: true })
+      },
+      beforeUnmount(tip) {
+        tip.stopPositioning?.()
+      },
+    },
+  },
   emits: ['layout', 'count-change', 'select-memory', 'load-error'],
   props: {
     galleryTitle: { type: String, default: '' },
@@ -189,6 +218,9 @@ export default {
     }
   },
   computed: {
+    tipPerson() {
+      return this.people.find(person => person.tipOpen)
+    },
     doodles() {
       return placeDoodles(Object.values(this.positions), this.stageWidth, this.stageHeight, this.galleryTitle ? wallPlants : this.doodleIcons)
     },
@@ -596,6 +628,8 @@ export default {
 }
 
 .scene-gallery {
+  position: relative;
+  isolation: isolate;
   --gallery-accent: #587784;
   --gallery-accent-soft: rgba(88, 119, 132, 0.12);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -777,8 +811,10 @@ export default {
 
 .scene-gallery__tip {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 4px);
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  text-align: center;
   width: max-content;
   max-width: min(260px, 78vw);
   padding: 10px 14px;
@@ -792,27 +828,23 @@ export default {
   border: 1px solid #d9d5cb;
   box-shadow: 0 8px 24px rgba(88, 119, 132, 0.12);
   pointer-events: none;
-  z-index: 5;
-  transform: translate3d(-50%, 8px, 0) scale(0.92);
-  opacity: 0;
-  transition:
-    opacity 0.22s var(--ease-out),
-    transform 0.28s var(--ease-out);
+  z-index: 10001;
 }
 
 .scene-gallery__tip::after {
   content: '';
   position: absolute;
-  left: 50%;
-  top: 100%;
+  left: clamp(14px, calc(50% + var(--arrow-offset)), 100% - 14px);
   transform: translateX(-50%);
   border: 7px solid transparent;
+}
+.scene-gallery__tip[data-side="top"]::after {
+  top: 100%;
   border-top-color: #d9d5cb;
 }
-
-.scene-gallery__item--tip .scene-gallery__tip {
-  opacity: 1;
-  transform: translate3d(-50%, 0, 0) scale(1);
+.scene-gallery__tip[data-side="bottom"]::after {
+  bottom: 100%;
+  border-bottom-color: #d9d5cb;
 }
 
 @keyframes scene-arrive {

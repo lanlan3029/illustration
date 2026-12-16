@@ -10,16 +10,13 @@
         </div>
       </div>
       <div class="postcard-controls">
-        <p class="postcard-kicker">CHILDHOOD POST OFFICE</p>
-        <h2>{{ $t('childhoodMoments.postcardHeading') }}</h2>
-        <p class="postcard-intro">{{ $t('childhoodMoments.postcardIntro') }}</p>
         <button class="postcard-primary" type="button" :disabled="!poster || busy" @click="save">{{ $t('childhoodMoments.savePostcard') }}</button>
-        <p class="postcard-hint">{{ $t('childhoodMoments.savePostcardHint') }}</p>
-        <label for="postcard-invitation">{{ $t('childhoodMoments.invitationLabel') }}</label>
-        <textarea id="postcard-invitation" v-model="invitation" rows="6" />
         <button class="postcard-secondary" type="button" @click="copy">{{ $t('childhoodMoments.copyInvitation') }}</button>
         <p v-if="status" class="postcard-status" role="status">{{ status }}</p>
-        <p class="postcard-footnote">{{ $t('childhoodMoments.postcardLinkHint') }}</p>
+        <details ref="editor">
+          <summary>{{ $t('childhoodMoments.invitationLabel') }}</summary>
+          <textarea ref="message" v-model="invitation" :aria-label="$t('childhoodMoments.invitationLabel')" rows="4" @input="status = ''" />
+        </details>
       </div>
     </div>
   </el-dialog>
@@ -38,7 +35,6 @@ export default {
   props: {
     modelValue: Boolean,
     memory: { type: Object, default: null },
-    crowdSrcs: { type: Array, default: () => [] },
   },
   emits: ['update:modelValue'],
   data: () => ({ poster: '', busy: false, error: '', invitation: '', status: '', renderVersion: 0 }),
@@ -60,10 +56,11 @@ export default {
       const memory = this.memory
       const url = buildShareLink(memory.id)
       this.poster = ''; this.error = ''; this.status = ''; this.busy = true
-      this.invitation = `${buildShareTitle(memory.note)}\n\n${this.$t('childhoodMoments.invitationText')}\n${url}`
+      this.invitation = `${buildShareTitle(memory.note)}\n\n${url}`
       try {
         const poster = await drawChildhoodSharePoster({
-          heroSrc: memory.imageUrl, crowdSrcs: this.crowdSrcs,
+          wall: document.querySelector('.moment-page')?.querySelector('.scene-gallery__canvas'),
+          heroSrc: memory.imageUrl,
           story: memory.note, date: memory.createdAt, shareUrl: url,
         })
         if (version === this.renderVersion) this.poster = poster
@@ -76,7 +73,7 @@ export default {
     },
     save() {
       if (!this.poster) return
-      downloadDataUrl(`childhood-postcard-${this.memory.id || Date.now()}.png`, this.poster)
+      downloadDataUrl(this.poster, `childhood-postcard-${this.memory.id || Date.now()}.png`)
       this.status = this.$t('childhoodMoments.postcardDownloaded')
     },
     async copy() {
@@ -84,6 +81,8 @@ export default {
         await navigator.clipboard.writeText(this.invitation)
         this.status = this.$t('childhoodMoments.invitationCopied')
       } catch {
+        this.$refs.editor.open = true
+        this.$refs.message.select()
         this.status = this.$t('childhoodMoments.copyManually')
       }
     },
@@ -102,14 +101,9 @@ export default {
 .postcard-preview img { width: auto; max-width: 100%; max-height: calc(100dvh - 150px); height: auto; display: block; }
 .postcard-error { padding: 28px; text-align: center; }
 .postcard-controls { padding: 8px 8px 8px 0; }
-.postcard-kicker { font-size: 10px; letter-spacing: 2px; color: #697c71; }
-.postcard-controls h2 { font-family: 'Songti SC', 'SimSun', serif; font-size: 28px; line-height: 1.6; margin: 16px 0; font-weight: 500; }
-.postcard-intro, .postcard-hint, .postcard-footnote { line-height: 1.8; font-size: 13px; color: #777466; }
-.postcard-intro { margin-bottom: 24px; }
-.postcard-hint { font-size: 11px; margin: 8px 0 24px; }
-.postcard-footnote { font-size: 11px; margin: 16px 0 0; }
-.postcard-controls label { font-size: 12px; display: block; margin-bottom: 8px; }
-.postcard-controls textarea { box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #d8d3c8; border-radius: 6px; background: #fffcf6; padding: 12px; color: #625d51; font: inherit; font-size: 12px; line-height: 1.7; }
+.postcard-controls details { margin-top: 16px; }
+.postcard-controls summary { cursor: pointer; font-size: 13px; color: #526c68; }
+.postcard-controls textarea { margin-top: 8px; box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #d8d3c8; border-radius: 6px; background: #fffcf6; padding: 12px; color: #625d51; font: inherit; font-size: 12px; line-height: 1.7; }
 .postcard-primary, .postcard-secondary, .postcard-error button { width: 100%; border: 1px solid #587784; border-radius: 6px; padding: 12px; font: inherit; font-size: 14px; cursor: pointer; }
 .postcard-primary { background: #587784; color: #fff; }
 .postcard-secondary { background: transparent; color: #425e69; margin-top: 12px; }
@@ -117,9 +111,9 @@ button:disabled { opacity: .5; cursor: wait; }
 button:focus-visible, textarea:focus-visible { outline: 2px solid #587784; outline-offset: 3px; }
 .postcard-status { font-size: 12px; color: #486d53; line-height: 1.6; }
 @media (max-width: 640px) {
-  .postcard-preview img { width: 100%; max-height: none; }
+  .postcard-preview img { max-height: 56dvh; }
   .postcard-layout { grid-template-columns: 1fr; gap: 20px; }
   .postcard-controls { padding: 0 8px; }
-  .postcard-controls h2 { margin: 8px 0; font-size: 23px; }
+  .postcard-preview { min-height: 0; }
 }
 </style>

@@ -1,7 +1,8 @@
+import html2canvas from 'html2canvas'
 import QRCodeStyling from 'qr-code-styling'
 import { loadImage } from '@/utils/lassoCrop'
 
-const PAPER = '#fff9ec'
+const PAPER = '#fffcf4'
 const INK = '#51483e'
 const SERIF = '"Songti SC", "STSong", "SimSun", serif'
 const SANS = '"PingFang SC", "Microsoft YaHei", sans-serif'
@@ -82,23 +83,51 @@ export function formatPostcardDate(value) {
   return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`
 }
 
-/** Two paper postcards over the exact same illustration collage. Outputs a full-resolution PNG. */
-export async function drawChildhoodSharePoster({ heroSrc, crowdSrcs = [], story = '', date = '', shareUrl, width = 1080 } = {}) {
+async function captureWall(wall, width) {
+  if (!wall?.offsetWidth || !wall.offsetHeight) return null
+  const bounds = wall.getBoundingClientRect()
+  const items = Array.from(wall.querySelectorAll('.scene-gallery__item'), item => item.getBoundingClientRect())
+  if (!items.length) return null
+  const top = Math.max(0, Math.min(...items.map(item => item.top)) - bounds.top)
+  const bottom = Math.max(...items.map(item => item.bottom)) - bounds.top
+  const w = Math.min(bounds.width, (bottom - top) * 0.75)
+  if (!w) return null
+  const h = w * 4 / 3
+  const scroll = wall.closest('.scene-gallery__wrap')
+  return html2canvas(wall, {
+    width: w, height: h, scale: width / w,
+    x: (bounds.width - w) / 2,
+    y: Math.max(top, Math.min(scroll?.scrollTop || 0, bottom - h)),
+    useCORS: true, backgroundColor: '#f8f5ef', logging: false, imageTimeout: 6000,
+    onclone(doc) {
+      const style = doc.createElement('style')
+      style.textContent = `
+        .scene-gallery__canvas * { animation: none !important; transition: none !important }
+        .scene-gallery__item { opacity: 1 !important }
+        .scene-gallery__canvas p, .scene-gallery__tip { display: none !important }
+      `
+      const stage = doc.querySelector('.moment-page .scene-gallery__canvas')
+      for (let node = stage?.parentElement; node; node = node.parentElement) {
+        node.style.setProperty('overflow', 'visible', 'important')
+      }
+      doc.head.appendChild(style)
+    },
+  })
+}
+
+/** Outputs a full-resolution PNG. */
+export async function drawChildhoodSharePoster({ wall, heroSrc, story = '', date = '', shareUrl, width = 1080 } = {}) {
   if (!heroSrc || !shareUrl) throw new Error('缺少插画或分享链接')
-  const [hero, crowd] = await Promise.all([
+  const [hero, background] = await Promise.all([
     readCutout(heroSrc),
-    Promise.all([...new Set(crowdSrcs)].filter(src => src !== heroSrc).slice(0, 4).map(src => readCutout(src).catch(() => null))),
+    captureWall(wall, width).catch(() => null),
     document.fonts?.ready,
   ])
-  const collage = canvasOf(820, 470)
-  const scene = collage.getContext('2d')
-  scene.fillStyle = '#e9ede2'
+  const illustration = canvasOf(820, 470)
+  const scene = illustration.getContext('2d')
+  scene.fillStyle = '#f2f3e9'
   scene.fillRect(0, 0, 820, 470)
-  const positions = [[26, 28], [612, 28], [26, 264], [612, 264]]
-  crowd.forEach((image, index) => {
-    if (image) contain(scene, image, ...positions[index], 180, 178)
-  })
-  contain(scene, hero, 210, 42, 400, 392)
+  contain(scene, hero, 170, 25, 480, 420)
 
   const qr = new QRCodeStyling({
     width: 210, height: 210, type: 'canvas', data: shareUrl, margin: 16,
@@ -114,65 +143,63 @@ export async function drawChildhoodSharePoster({ heroSrc, crowdSrcs = [], story 
   const canvas = canvasOf(width, Math.round(width * 4 / 3))
   const ctx = canvas.getContext('2d')
   ctx.scale(width / 1080, width / 1080)
-  ctx.fillStyle = '#dce2d2'
+  ctx.fillStyle = '#f8f5ef'
   ctx.fillRect(0, 0, 1080, 1440)
-  // Repeat the very same collage at a larger scale, without inventing a second background.
-  ctx.drawImage(collage, -450, -40, 1980, 1135)
-  ctx.drawImage(collage, -450, 1095, 1980, 1135)
-  ctx.fillStyle = 'rgba(83, 99, 72, 0.16)'
-  ctx.fillRect(0, 0, 1080, 1440)
+
+  ctx.save()
+  ctx.globalAlpha = 0.43
+  if (background) {
+    ctx.drawImage(background, 0, 0, 1080, 1440)
+  } else {
+    for (let y = 0; y < 1440; y += 620) ctx.drawImage(illustration, 0, y, 1080, 620)
+  }
+  ctx.restore()
 
   function paper(x, y, w, h) {
     ctx.save()
-    ctx.shadowColor = 'rgba(48, 53, 39, 0.15)'
+    ctx.shadowColor = 'rgba(48, 53, 39, 0.09)'
     ctx.shadowBlur = 22
-    ctx.shadowOffsetY = 9
+    ctx.shadowOffsetY = 5
     ctx.fillStyle = PAPER
     ctx.fillRect(x, y, w, h)
     ctx.restore()
   }
-  paper(100, 140, 880, 560)
-  ctx.drawImage(collage, 130, 166, 820, 470)
-  ctx.fillStyle = INK
-  ctx.font = `24px ${SERIF}`
-  ctx.fillText('把小时候，寄给长大后的我们。', 138, 674)
-  ctx.font = `15px ${SANS}`
-  ctx.textAlign = 'right'
-  ctx.fillText('CHILDHOOD MEMORIES', 941, 674)
+  paper(80, 80, 920, 586)
+  ctx.drawImage(illustration, 110, 110, 860, 493)
+  ctx.fillStyle = '#706b5f'
+  ctx.font = `16px Georgia, ${SERIF}`
+  ctx.textAlign = 'center'
+  ctx.fillText('CHILDHOOD MEMORIES', 540, 641)
   ctx.textAlign = 'left'
 
-  paper(100, 734, 880, 556)
+  paper(80, 698, 920, 614)
   ctx.fillStyle = '#728372'
   ctx.font = `italic 28px Georgia, ${SERIF}`
-  ctx.fillText('A little memory, a lot of love.', 150, 793)
+  ctx.fillText('A little memory, a lot of love.', 132, 766)
   ctx.font = `18px ${SANS}`
   ctx.textAlign = 'right'
-  ctx.fillText('童年邮局 / KidStory', 929, 790)
+  ctx.fillText('童年邮局 / KidStory', 948, 763)
   ctx.textAlign = 'left'
   ctx.fillStyle = INK
   ctx.font = `30px ${SERIF}`
-  const { lines, truncated } = wrapPostcardText(ctx, story || '有些小小的幸福，长大后还记得。', 770, 5)
-  lines.forEach((line, i) => ctx.fillText(line, 150, 858 + i * 44))
+  const { lines, truncated } = wrapPostcardText(ctx, story || '有些小小的幸福，长大后还记得。', 816, 5)
+  lines.forEach((line, i) => ctx.fillText(line, 132, 837 + i * 50))
   ctx.strokeStyle = '#e4dbca'
   ctx.lineWidth = 1
   for (let i = 0; i < 5; i++) {
-    ctx.beginPath(); ctx.moveTo(150, 872 + i * 44); ctx.lineTo(929, 872 + i * 44); ctx.stroke()
+    ctx.beginPath(); ctx.moveTo(132, 850 + i * 50); ctx.lineTo(948, 850 + i * 50); ctx.stroke()
   }
-  ctx.fillStyle = '#6b7665'
-  ctx.font = `18px ${SANS}`
-  ctx.fillText(truncated ? '扫描二维码，读完整故事，也写下你的童年。' : '你小时候，哪件小事让你一直记到现在？', 150, 1121)
-  ctx.fillStyle = INK
   ctx.font = `23px Georgia, ${SERIF}`
-  ctx.fillText(formatPostcardDate(date) || '那些年 · 值得记住的一天', 150, 1211)
-  ctx.font = `15px ${SANS}`
+  ctx.fillText(formatPostcardDate(date) || '那些年 · 值得记住的一天', 132, 1214)
+  ctx.font = `18px ${SANS}`
   ctx.fillStyle = '#81796b'
-  ctx.fillText('幸福童年收集 · 留下一段回忆，画成你的童年', 150, 1245)
-  ctx.drawImage(qrImage, 777, 1080, 168, 168)
+  ctx.fillText('幸福童年收集', 132, 1256)
+  ctx.drawImage(qrImage, 780, 1080, 168, 168)
   ctx.font = `16px ${SANS}`
   ctx.textAlign = 'center'
-  ctx.fillText('扫码写一段你的童年', 861, 1270)
+  ctx.fillText(truncated ? '扫码读完整故事' : '扫码写一段你的童年', 864, 1264)
   ctx.fillStyle = '#48563f'
   ctx.font = `18px Georgia, ${SERIF}`
-  ctx.fillText('K I D S T O R Y   /   童 年 来 信', 540, 1372)
+  ctx.fillText('K I D S T O R Y   /   童 年 来 信', 540, 1382)
   return canvas.toDataURL('image/png')
 }
