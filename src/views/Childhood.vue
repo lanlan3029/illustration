@@ -5,6 +5,7 @@
         <ChildhoodAvatarCrowd
           ref="crowdRef"
           variant="hero"
+          :gallery-title="$t('childhoodMoments.wallHeading')"
           :highlight-id="highlightPictureId"
           @count-change="onCrowdUpdate"
           @select-memory="selectMemory"
@@ -14,11 +15,22 @@
 
       <aside class="moment-split__right">
         <div class="moment-panel__inner">
+          <header class="moment-panel__head">
+            <h1 class="moment-panel__title">{{ $t('childhoodMoments.pageTitle') }}</h1>
+            <p class="moment-panel__guide">{{ $t('childhoodMoments.formGuide') }}</p>
+          </header>
+
           <section v-if="activeMemory" class="memory-letter" :aria-label="$t('childhoodMoments.memoryLetter')">
-            <p class="memory-letter__eyebrow">{{ $t('childhoodMoments.memoryLetter') }}</p>
+            <div class="memory-letter__eyebrow">
+              <svg width="17" height="14" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                <rect x="1" y="1" width="18" height="14" rx="2" />
+                <path d="m2 3 8 6 8-6" />
+              </svg>
+              {{ $t('childhoodMoments.memoryLetter') }}
+              <time v-if="activeMemory.createdAt">{{ memoryDate }}</time>
+            </div>
             <img :src="activeMemory.imageUrl" :alt="$t('childhoodMoments.memoryImage')" />
             <blockquote>{{ activeMemory.note }}</blockquote>
-            <time v-if="activeMemory.createdAt">{{ memoryDate }}</time>
             <div class="memory-letter__actions">
               <button type="button" @click="postcardOpen = true">{{ $t('childhoodMoments.makePostcard') }}</button>
               <button type="button" @click="startWriting">{{ $t('childhoodMoments.writeMine') }}</button>
@@ -27,11 +39,6 @@
           <p v-else-if="$route.query.mine" class="memory-status" role="status">{{ $t(memoriesLoaded ? 'childhoodMoments.memoryUnavailable' : 'childhoodMoments.memoryLoading') }}
             <button v-if="memoriesFailed" type="button" @click="retryMemories">{{ $t('childhoodMoments.retryPostcard') }}</button>
           </p>
-          <header class="moment-panel__head">
-            <h1 class="moment-panel__title">{{ $t('childhoodMoments.pageTitle') }}</h1>
-            <p class="moment-panel__guide">{{ $t('childhoodMoments.formGuide') }}</p>
-          </header>
-
           <div class="memory-prompts" :aria-label="$t('childhoodMoments.promptLabel')">
             <button v-for="prompt in writingPrompts" :key="prompt.label" type="button" :disabled="generating" @click="usePrompt(prompt.text)">{{ prompt.label }}</button>
           </div>
@@ -45,7 +52,7 @@
               id="moment-scene"
               v-model="subjectScene"
               class="moment-form__input"
-              rows="5"
+              :rows="activeMemory ? 3 : 5"
               :aria-label="$t('childhoodMoments.formGuide')"
               :placeholder="currentPlaceholder"
               :disabled="generating"
@@ -220,7 +227,14 @@ export default {
     activeMemory() { if (this.wxShareReady) this.applyWeChatShare() },
   },
   methods: {
-    selectMemory(memory) { this.selectedMemory = memory },
+    selectMemory(memory) {
+      this.selectedMemory = memory
+      if (window.matchMedia('(max-width: 1024px)').matches) {
+        this.$nextTick(() => this.$el.querySelector('.memory-letter')?.scrollIntoView({
+          block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        }))
+      }
+    },
     async retryMemories() {
       this.memoriesLoaded = false
       this.memoriesFailed = false
@@ -475,14 +489,13 @@ export default {
 
 <style scoped>
 .moment-page {
-  /* App shell: 50px navigation + 40px footer on desktop. */
-  --moment-stage-height: calc(100dvh - 90px);
+  --moment-stage-height: calc(100dvh - var(--ks-header-height, 76px) - 40px);
   --moment-cream: #f8f5ef;
-  --moment-panel-bg: #f0eae0;
+  --moment-panel-bg: #f4efe6;
   --moment-accent: #587784;
   --moment-accent-deep: #425e69;
   --moment-ink: #3e403b;
-  --moment-muted: #75766d;
+  --moment-muted: #686960;
   --moment-line: #d9d5cb;
   width: 100%;
   min-height: var(--moment-stage-height);
@@ -500,7 +513,7 @@ export default {
   display: flex;
   min-width: 0;
   height: var(--moment-stage-height);
-  padding: clamp(24px, 3vw, 48px) clamp(16px, 2vw, 36px);
+  padding: clamp(18px, 3vh, 36px) clamp(16px, 2vw, 36px) 18px;
   box-sizing: border-box;
 }
 .moment-split__left :deep(.scene-gallery--hero) { flex: 1; min-height: 0; }
@@ -513,25 +526,25 @@ export default {
 }
 .moment-panel__inner {
   width: 100%;
-  max-width: 560px;
+  max-width: 594px;
   margin: auto;
-  padding: 64px clamp(28px, 3.4vw, 64px);
+  padding: clamp(18px, 3vh, 36px) clamp(20px, 2.5vw, 48px);
   box-sizing: border-box;
   animation: moment-arrive 700ms cubic-bezier(.22, 1, .36, 1) both;
 }
-.moment-panel__head { margin-bottom: 36px; }
+.moment-panel__head { margin-bottom: 18px; }
 .moment-panel__head::before {
   content: '';
   display: block;
-  width: 56px;
+  width: 36px;
   height: 4px;
-  margin-bottom: 26px;
+  margin-bottom: 12px;
   background: #cf806a;
 }
 .moment-panel__title {
-  margin: 0 0 18px;
+  margin: 0 0 5px;
   font-family: 'Songti SC', 'Noto Serif SC', 'STSong', 'SimSun', serif;
-  font-size: clamp(30px, 3.1vw, 48px);
+  font-size: clamp(30px, 2.4vw, 40px);
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: .025em;
@@ -542,11 +555,11 @@ export default {
 .moment-form__input {
   display: block;
   width: 100%;
-  min-height: 214px;
-  padding: 22px;
+  min-height: 100px;
+  padding: 12px 16px;
   border: 1px solid #d2cfc6;
   border-radius: 10px;
-  background: #fff;
+  background: #fffefa;
   box-shadow: 0 4px 16px rgba(81, 78, 75, .025);
   font: inherit;
   font-size: 16px;
@@ -562,7 +575,7 @@ export default {
   box-shadow: 0 0 0 3px rgba(88, 119, 132, .12), 0 8px 22px rgba(81, 78, 75, .04);
 }
 .moment-form__input::placeholder { color: #86867d; }
-.moment-form__actions { margin-top: 22px; }
+.moment-form__actions { margin-top: 12px; }
 .moment-btn {
   display: inline-flex;
   align-items: center;
@@ -610,7 +623,7 @@ export default {
 .moment-form__paint-dots i:nth-child(2) { background: #cf806a; animation-delay: 160ms; }
 .moment-form__paint-dots i:nth-child(3) { background: #d5c17b; animation-delay: 320ms; }
 .moment-btn__spinner { width: 14px; height: 14px; border: 2px solid #b0c0bb; border-top-color: var(--moment-accent); border-radius: 50%; animation: moment-spin 900ms linear infinite; }
-.moment-panel__stats { display: flex; align-items: center; gap: 12px; margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--moment-line); }
+.moment-panel__stats { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--moment-line); }
 .moment-panel__stats-avatars { display: flex; flex-shrink: 0; }
 .moment-panel__stats-avatar { width: 30px; height: 30px; margin-left: -8px; border: 2px solid var(--moment-panel-bg); border-radius: 50%; object-fit: cover; background: var(--moment-cream); }
 .moment-panel__stats-avatar:first-child { margin-left: 0; }
@@ -622,33 +635,89 @@ export default {
 @keyframes moment-spin { to { transform: rotate(360deg); } }
 @media (max-width: 1024px) {
   .moment-split { grid-template-columns: 1fr; }
-  .moment-split__right { grid-row: 1; min-height: auto; border-left: 0; border-bottom: 1px solid var(--moment-line); }
-  .moment-panel__inner { max-width: 600px; padding: 40px 28px 32px; }
+  .moment-split__right { min-height: auto; border-left: 0; border-top: 1px solid var(--moment-line); }
+  .moment-panel__inner { max-width: 600px; padding: 24px 18px; }
   .moment-panel__head { margin-bottom: 24px; }
   .moment-panel__head::before { width: 40px; margin-bottom: 18px; }
   .moment-panel__title { font-size: 34px; }
-  .moment-form__input { min-height: 160px; }
+  .moment-form__shortcut { display: none; }
   .moment-panel__stats { margin-top: 24px; padding-top: 18px; }
-  .moment-split__left { height: min(68dvh, 620px); min-height: 340px; padding: 24px 16px; }
+  .moment-split__left { height: clamp(300px, 46dvh, 480px); padding: 18px 12px 10px; }
 }
 @media (max-width: 380px) {
   .moment-panel__inner { padding: 32px 20px 28px; }
   .moment-panel__title { font-size: 30px; }
-  .moment-form__input { padding: 18px; }
+  .moment-form__input { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
-.memory-letter { padding: 22px; margin: 0 0 30px; background: #fffaf0; border: 1px solid #ded8c9; box-shadow: 0 6px 18px #554c3610; }
-.memory-letter__eyebrow { color: #748170; font-size: 11px; letter-spacing: 3px; margin: 0; }
-.memory-letter > img { display: block; width: 100%; height: 150px; object-fit: contain; margin: 16px auto; }
-.memory-letter blockquote { margin: 12px 0; color: #51483e; font-family: 'Songti SC', 'SimSun', serif; font-size: 18px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow-y: auto; }
-.memory-letter time { display: block; font: 12px Georgia, serif; color: #81796b; margin-top: 14px; }
-.memory-letter__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.memory-letter {
+  display: grid;
+  grid-template-columns: minmax(72px, 27%) minmax(0, 1fr);
+  gap: 12px 16px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  background: #fffcf5;
+  border: 1px solid #ded8c9;
+  border-radius: 12px;
+  box-shadow: 0 5px 14px #554c3609;
+}
+.memory-letter__eyebrow {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #506b61;
+  font-size: 12px;
+  letter-spacing: .12em;
+}
+.memory-letter time { margin-left: auto; font: 12px Georgia, serif; color: #786d5d; letter-spacing: .04em; }
+.memory-letter > img { align-self: center; width: 100%; height: clamp(82px, 12vh, 122px); object-fit: contain; }
+.memory-letter blockquote {
+  align-self: center;
+  margin: 0;
+  color: #51483e;
+  font-family: 'Songti SC', 'SimSun', serif;
+  font-size: 16px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 8.75em;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.memory-letter__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px dashed #ded8c9;
+  padding-top: 10px;
+}
 .memory-letter__actions button, .memory-status button { border: 1px solid #b8c1b4; border-radius: 5px; background: transparent; color: #496253; padding: 9px 12px; font: inherit; font-size: 12px; cursor: pointer; }
-.memory-letter__actions button:first-child { background: #587784; color: white; border-color: #587784; }
-.memory-prompts { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
-.memory-prompts button { border: 1px solid #d6d0c3; border-radius: 20px; color: #625f53; background: #f8f5ed; padding: 8px 12px; font: inherit; font-size: 12px; cursor: pointer; transition: background .2s; }
+.memory-letter__actions button:first-child { background: #e7efeb; color: #395e56; border-color: transparent; }
+.memory-prompts { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.memory-prompts button { border: 1px solid #d6d0c3; border-radius: 20px; color: #625f53; background: #f8f5ed; padding: 7px 10px; font: inherit; font-size: 12px; cursor: pointer; transition: background .2s; }
+.memory-letter__actions button:hover { background: #d9e7df; }
+@media (max-width: 480px), (min-width: 1025px) and (max-width: 1210px) {
+  .memory-letter { gap: 10px; padding: 12px; }
+  .memory-letter blockquote { font-size: 15px; }
+  .memory-prompts { gap: 5px; }
+  .memory-prompts button { padding-inline: 6px; }
+}
+@media (min-width: 1025px) {
+  .moment-split__left { position: sticky; top: 0; }
+}
+@media (min-width: 1025px) and (max-height: 820px) {
+  .moment-panel__head::before { display: none; }
+  .moment-panel__head, .memory-letter { margin-bottom: 12px; }
+  .memory-letter { gap: 8px 12px; padding-block: 12px; }
+  .memory-letter blockquote { max-height: 7em; }
+  .moment-btn { min-height: 44px; padding-block: 9px; }
+}
 .memory-prompts button:hover { background: #e2e8dc; }
 .memory-prompts button:disabled { opacity: .5; cursor: wait; }
 .memory-letter button:focus-visible, .memory-prompts button:focus-visible { outline: 2px solid #587784; outline-offset: 3px; }

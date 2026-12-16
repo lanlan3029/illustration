@@ -3116,6 +3116,7 @@
     }
   },
   "childhoodMoments": {
+    "wallHeading": "So this is a happy childhood",
     "postcardTitle": "Send a childhood postcard",
     "postcardAlt": "A childhood postcard with illustrations, a memory, date and QR code",
     "postcardLoading": "Putting your memory into a postcard…",
