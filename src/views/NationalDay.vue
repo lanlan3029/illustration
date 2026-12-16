@@ -13,7 +13,7 @@
       <aside class="moment-split__right">
         <div class="moment-panel__inner">
           <button v-if="activeMemory" class="open-card" @click="postcardOpen = true">{{ $t('nationalDayMoments.makePostcard') }}</button>
-          <p v-else-if="$route.query.mine" class="nd-postcard__pending" role="status">
+          <p v-else-if="isLogin && $route.query.mine" class="nd-postcard__pending" role="status">
             {{ $t(memoriesReady ? 'nationalDayMoments.memoryUnavailable' : 'nationalDayMoments.memoryLoading') }}
           </p>
 
@@ -59,6 +59,9 @@
               </button>
             </div>
             <p class="moment-form__shortcut">{{ $t('nationalDayMoments.formShortcut') }}</p>
+            <button v-if="!isLogin" type="button" class="login-link" @click="$store.commit('showMask')">
+              {{ $t('nationalDayMoments.loginWall') }}
+            </button>
             <p class="moment-form__privacy">{{ $t('nationalDayMoments.publicStoryHint') }}</p>
             <div v-if="generating" class="moment-form__overlay" role="status">
               <span class="moment-form__paint-dots" aria-hidden="true"><i /><i /><i /></span>
@@ -89,11 +92,11 @@
         </div>
       </aside>
     </section>
-    <section v-if="wallFailed && !isLogin" class="wall-login">
+    <section v-if="!isLogin" class="wall-login">
       <h2>{{ $t('nationalDayMoments.galleryLabel') }}</h2>
-      <button class="open-card" @click="ensureLogin">{{ $t('nationalDayMoments.loginWall') }}</button>
+      <button type="button" class="open-card" @click="$store.commit('showMask')">{{ $t('nationalDayMoments.loginWall') }}</button>
     </section>
-    <section v-show="!wallFailed || isLogin" id="newyear-wall" class="wall" :class="{ compact: !sceneCount }">
+    <section v-else id="newyear-wall" class="wall" :class="{ compact: !sceneCount }">
         <ChildhoodAvatarCrowd
           ref="crowdRef"
           :empty-text="$t('nationalDayMoments.wallEmpty')"
@@ -166,7 +169,6 @@ export default {
       generating: false,
       placeholderIndex: 0,
       placeholderTimer: null,
-      wallFailed: false,
       sceneCount: 0,
       sceneAvatars: [],
       communityClock: Date.now(),
@@ -182,6 +184,7 @@ export default {
       return Array.isArray(list) ? list : []
     },
     activeMemory() {
+      if (!this.isLogin) return null
       if (this.selectedMemory?.imageUrl) return this.selectedMemory
       const sharedId = String(this.$route.query.mine || '')
       if (sharedId) return this.memories.find((memory) => String(memory.id) === sharedId) || null
@@ -231,8 +234,13 @@ export default {
     },
   },
   watch: {
-    isLogin(value) {
-      if (value) this.$nextTick(() => this.$refs.crowdRef?.refreshScenes())
+    isLogin() {
+      this.memoriesReady = false
+      this.memories = []
+      this.sceneCount = 0
+      this.sceneAvatars = []
+      this.selectedMemory = null
+      this.postcardOpen = false
     },
     '$route.query.mine'() {
       this.selectedMemory = null
@@ -272,7 +280,6 @@ export default {
       this.postcardOpen = true
     },
     onCrowdUpdate(payload) {
-      this.wallFailed = Boolean(payload?.failed)
       this.sceneCount = payload?.count || 0
       this.sceneAvatars = payload?.avatars || []
       this.memories = payload?.memories || []
@@ -683,6 +690,7 @@ export default {
 .moment-panel__stats { justify-content:center; margin-top:20px; text-decoration:none; padding-top:15px; }
 .moment-panel__stats-live {font-size:15px;}
 .open-card {margin:0 auto 16px; background:white; border:0; border-radius:24px; padding:10px 18px; color:#bd332a; cursor:pointer;}
+.login-link { display:block; margin:8px auto 0; padding:6px; background:none; border:0; color:#fff; text-decoration:underline; text-underline-offset:4px; font:inherit; cursor:pointer; }
 .wall-login {padding:26px;text-align:center;}
 .wall-login .open-card {background:#ffeae6;margin:12px;}
 .wall.compact {height:260px;min-height:0;}
