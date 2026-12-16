@@ -254,29 +254,7 @@ export default {
 </script>
 
 <style scoped>
-.container {
-  width: 100vw;
-  height: 90vh;
-  padding: 40px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  background-color: #f5f6fa;
-  overflow-y: auto;
-  overflow-x: hidden;
-  box-sizing: border-box;
-}
 
-.box {
-  width: 100%;
-  max-width: 800px;
-  background-color: #fff;
-  border-radius: 8px;
-  padding: 40px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  margin-bottom: 40px;
-  box-sizing: border-box;
-}
 
 .page-title {
   font-size: 24px;
@@ -284,7 +262,7 @@ export default {
   color: #303133;
   margin: 0 0 30px 0;
   padding-bottom: 15px;
-  border-bottom: 2px solid #409eff;
+  border-bottom: 2px solid var(--ks-primary-light-8);
 }
 
 .image-wrapper {
@@ -376,3 +354,5 @@ export default {
   }
 }
 </style>
+
+<style scoped src="../styles/uploadForm.css"></style>

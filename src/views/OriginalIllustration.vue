@@ -1,13 +1,13 @@
 <template>
   <div>
-    <div class="content">
+    <div class="content catalog-page">
       <div class="content-left">
-        <div class="el-select">
+        <header class="catalog-toolbar">
+          <h1>{{ $i18n.locale === 'en' ? 'Illustrations' : '插画馆' }}</h1>
           <el-select
             v-model="model"
-            style="width: 160px; margin: 0"
             placeholder="排序方式"
-            size="mini"
+            size="default"
           >
             <el-option
               v-for="item in sortList"
@@ -16,9 +16,11 @@
               >{{ item.label }}</el-option
             >
           </el-select>
-        </div>
-
-        <div class="items" v-infinite-scroll="load">
+        </header>
+        <CatalogState v-if="loading" :message="$t('books.loading')" />
+        <CatalogState v-else-if="failed" :message="$t('books.errorOccurred')" retry @retry="getIllus" />
+        <CatalogState v-else-if="!illsArry.length" :message="$i18n.locale === 'en' ? 'No illustrations yet' : '暂无插画'" />
+        <div v-else class="items" v-infinite-scroll="load" :infinite-scroll-disabled="loadingMore || exhausted">
           <div class="item" v-for="item in illsArry" :key="item._id">
             <div>
               <el-image lazy loading="lazy" decoding="async"
@@ -44,6 +46,7 @@
 </template>
 
 <script>
+import CatalogState from '@/components/CatalogState.vue'
 // @ is an alias to /src
 
 import { mapState } from 'vuex'
@@ -52,12 +55,12 @@ import { takePublicPageData } from '@/utils/publicPageData'
 
 export default {
   name: "OriginalIllustration",
-  components: {
-  },
+  components: { CatalogState },
   data() {
     return {
       userid:localStorage.getItem("id"),
       illsArry: [],
+      loading: true, failed: false, loadingMore: false, exhausted: false,
       num: Math.max(1, Math.min(10000, Number(this.$route.query.page) || 1)),
       sortList: [
         {
@@ -86,28 +89,33 @@ export default {
     toDetail(id) {
       window.location.assign(`/illustration/${id}`);
     },
-    getIllus() {
-      const initial = takePublicPageData('illustration')
-      if (Array.isArray(initial)) { this.illsArry = initial; return }
-      this.$http
-        .get(`/ill/public?page=${this.num}`)
-        .then((response) => {
-          this.illsArry = response.data.message;
-          console.log(this.illsArry);
-        })
-        .catch((error) => console.log(error));
+    async getIllus() {
+      this.loading = true
+      this.failed = false
+      try {
+        const initial = takePublicPageData('illustration')
+        const list = Array.isArray(initial) ? initial : (await this.$http.get(`/ill/public?page=${this.num}`)).data.message
+        if (!Array.isArray(list)) throw new Error('Invalid illustration list')
+        this.illsArry = list
+      } catch {
+        this.failed = true
+      } finally {
+        this.loading = false
+      }
     },
     async load() {
-      this.num++;
+      if (this.loadingMore || this.exhausted) return
+      this.loadingMore = true
       try {
-        let res = await this.$http.get(
-          `/ill/public?page=` + this.num
-        );
-        console.log(res.data.message);
-        this.illsArry = this.illsArry.concat(res.data.message);
-        console.log(this.illsArry);
-      } catch (err) {
-        console.log(err);
+        const { data } = await this.$http.get(`/ill/public?page=${this.num + 1}`)
+        if (!Array.isArray(data.message)) throw new Error('Invalid illustration list')
+        this.exhausted = !data.message.length
+        this.illsArry.push(...data.message)
+        this.num++
+      } catch {
+        this.$message.error(this.$t('books.errorOccurred'))
+      } finally {
+        this.loadingMore = false
       }
     },
 
@@ -147,12 +155,9 @@ export default {
   justify-content: center;
 }
 .content-left {
-  width: 1200px;
-  max-width: 90vw;
-  height: 88vh;
-  background-color: #f5f6fa;
-  overflow-y: scroll;
-  margin: 0 auto;
+  height: calc(100dvh - var(--ks-header-height) - 40px);
+  overflow-y: auto;
+  min-width: 0;
 }
 .items {
   width: 100%;
@@ -196,7 +201,7 @@ export default {
   display: inline-block;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipse;
+  text-overflow: ellipsis;
   font-size: 14px;
   font-weight: 500;
   text-align: left;
@@ -208,15 +213,6 @@ export default {
  justify-content: flex-end;
  align-items: center;
   cursor: pointer;
-}
-
-.el-select {
-  margin-top: 16px;
-  width: 100%;
-  display: flex;
-  justify-content: space-around;
-  height: 30px;
-  padding: 0 12px;
 }
 
 /* 手机端：三列改两列，避免列过窄 */

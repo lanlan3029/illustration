@@ -1,13 +1,14 @@
 <template>
   <div class="blog-page">
     <header class="blog-hero">
+      <h1>{{ $t('blog.pageTitle') }}</h1>
       <p class="blog-desc">{{ $t('blog.pageDesc') }}</p>
       <router-link to="/guides/ai-picture-book-tutorial">如何用 AI 制作一本绘本：从故事到 PDF →</router-link>
     </header>
 
-    <div v-if="loading" class="blog-state">{{ $t('blog.loading') }}</div>
-    <div v-else-if="!items.length" class="blog-state">{{ $t('blog.empty') }}</div>
-
+    <CatalogState v-if="loading" :message="$t('blog.loading')" />
+    <CatalogState v-else-if="failed" :message="$t('blog.loadFailed')" retry @retry="loadList" />
+    <CatalogState v-else-if="!items.length" :message="$t('blog.empty')" />
     <section v-else class="blog-grid">
       <article
         v-for="item in items"
@@ -45,14 +46,17 @@
 </template>
 
 <script>
+import CatalogState from '@/components/CatalogState.vue'
 import { fetchBlogPosts } from '@/utils/blogApi'
 import { takePublicPageData } from '@/utils/publicPageData'
 
 export default {
+  components: { CatalogState },
   name: 'BlogList',
   data() {
     return {
       loading: true,
+      failed: false,
       items: [],
       currentPage: Math.max(1, Math.min(10000, Number(this.$route.query.page) || 1)),
     }
@@ -63,12 +67,13 @@ export default {
   methods: {
     async loadList() {
       this.loading = true
+      this.failed = false
       try {
         const list = takePublicPageData('blog') ?? await fetchBlogPosts(this.$http, { limit: 100, page: this.currentPage })
         this.items = Array.isArray(list) ? list : []
-      } catch (e) {
+      } catch {
         this.items = []
-        this.$message?.error?.(e?.message || this.$t('blog.loadFailed'))
+        this.failed = true
       } finally {
         this.loading = false
       }
@@ -118,11 +123,7 @@ export default {
   line-height: 1.65;
 }
 
-.blog-state {
-  text-align: center;
-  color: var(--muted);
-  padding: 48px 0;
-}
+
 
 .blog-grid {
   display: grid;

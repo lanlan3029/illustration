@@ -6,9 +6,9 @@
       <p class="weblist-desc">{{ $t('websiteReco.pageDesc') }}</p>
     </header>
 
-    <div v-if="loading" class="weblist-state">{{ $t('websiteReco.loading') }}</div>
-    <div v-else-if="!items.length" class="weblist-state">{{ $t('websiteReco.empty') }}</div>
-
+    <CatalogState v-if="loading" :message="$t('websiteReco.loading')" />
+    <CatalogState v-else-if="failed" :message="$t('websiteReco.loadFailed')" retry @retry="loadList" />
+    <CatalogState v-else-if="!items.length" :message="$t('websiteReco.empty')" />
     <section v-else class="weblist-section">
       <div class="weblist-section-head">
         <h2>{{ $t('websiteReco.featuredTitle') }}</h2>
@@ -46,13 +46,16 @@
 </template>
 
 <script>
+import CatalogState from '@/components/CatalogState.vue'
 import { fetchWebsiteRecommendations } from '@/utils/websiteRecommendationsApi'
 
 export default {
+  components: { CatalogState },
   name: 'WebsiteRecommendations',
   data() {
     return {
       loading: true,
+      failed: false,
       items: [],
     }
   },
@@ -62,12 +65,13 @@ export default {
   methods: {
     async loadList() {
       this.loading = true
+      this.failed = false
       try {
         const list = await fetchWebsiteRecommendations(this.$http)
         this.items = Array.isArray(list) ? list : []
-      } catch (e) {
+      } catch {
         this.items = []
-        this.$message?.error?.(e?.message || this.$t('websiteReco.loadFailed'))
+        this.failed = true
       } finally {
         this.loading = false
       }
@@ -226,11 +230,7 @@ export default {
   margin-top: 2px;
 }
 
-.weblist-state {
-  text-align: center;
-  color: var(--muted);
-  padding: 48px 16px;
-}
+
 
 @media (max-width: 1024px) {
   .weblist-grid {

@@ -51,6 +51,9 @@ test('public HTTP rendering, privacy, deep links and real error statuses', async
     const { r, html } = await get(p, { headers: { Cookie: 'private=secret', Authorization: 'Bearer secret' } })
     assert.equal(r.status, 200)
     assert.ok(html.includes('<h1>'))
+    if (p === '/blog') {
+      assert.ok(html.indexOf('<nav aria-label="创作相关阅读"') > html.indexOf('</h1>'))
+    }
     assert.ok(html.includes(p === '/blog' ? '/blog/bear' : `/${p.slice(1)}/${id}`))
     assert.ok(!html.includes('私有标题'))
     assert.ok(html.includes('/guides/ai-picture-book-tutorial'))

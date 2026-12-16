@@ -83,7 +83,9 @@ function createSeoServer({ directory = path.resolve(__dirname, '../dist'), apiOr
     appTemplate ||= await fs.readFile(path.join(directory, 'app.html'), 'utf8')
     const html = renderPublicHtml(appTemplate, { path: pathname, title: `${title}｜KidStory`, description })
       .replace(/<noscript>[\s\S]*?<\/noscript>/i, '')
-      .replace(/<div id="app">\s*<\/div>/, () => `<div id="app"><main class="seo-static-shell">${links()}<article class="public-seo-document"><h1>${esc(title)}</h1>${content}${links()}</article></main></div>`)
+      // Preserve any related-reading links already rendered in the app shell.
+      .replace(/<div id="app">\s*(<nav aria-label="创作相关阅读">[\s\S]*?<\/nav>)?\s*<\/div>/,
+        (_, reading = '') => `<div id="app"><main class="seo-static-shell">${links()}<article class="public-seo-document"><h1>${esc(title)}</h1>${content}${links()}</article>${reading}</main></div>`)
       .replace('</head>', '<style>.seo-static-shell{height:100vh;overflow:auto;background:white;padding:24px;box-sizing:border-box;text-align:left}.seo-static-shell article{max-width:780px;margin:auto;line-height:1.8}.seo-static-shell nav{display:flex;flex-wrap:wrap;gap:12px}.seo-static-shell img{display:block;width:100%;max-width:100%;height:auto}.seo-static-shell figure{margin:28px 0}.seo-static-shell figcaption{margin-top:8px;text-align:center;font-size:13px;line-height:1.6;color:#6b7280}</style></head>')
     if (payload) return html.replace('</head>', () => `<script type="application/json" id="public-page-data">${JSON.stringify(payload).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}</script></head>`)
     return status === 200 ? html : html.replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, follow">')

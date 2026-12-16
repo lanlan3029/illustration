@@ -77,12 +77,13 @@ export default {
 
 <style scoped>
 .not-found-container {
-    min-height: calc(100vh - 50px - 40px);
-    background: #fafbfc;
+    min-height: calc(100dvh - var(--ks-header-height) - 40px);
+    box-sizing: border-box;
+    background: var(--ks-panel);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 60px 20px;
+    padding: 24px 20px;
 }
 
 .not-found-content {
@@ -95,8 +96,9 @@ export default {
 
 
 .error-description {
-    font-size: 14px;
-    color: #909399;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ks-ink);
     margin: 0 0 48px 0;
     line-height: 1.6;
 }
@@ -113,7 +115,7 @@ export default {
     max-height: 240px;
     width: 100%;
     height: auto;
-    opacity: 0.6;
+    opacity: 1;
     transition: opacity 0.3s ease;
 }
 
@@ -144,11 +146,23 @@ export default {
     min-width: 140px;
     height: 44px;
     font-size: 14px;
-    border-radius: 6px;
+    margin: 0;
+    border: var(--ks-line);
+    border-radius: var(--ks-radius-sm);
+    box-shadow: var(--ks-shadow-sm);
+    background: white;
+    color: var(--ks-ink);
+    font-weight: 700;
     transition: all 0.2s ease;
 }
 
-.home-button:hover {
+.action-buttons .home-button {
+    background: var(--ks-primary);
+    color: white;
+}
+
+.action-buttons .home-button:hover {
+    background: var(--ks-primary-hover);
     transform: translateY(-1px);
 }
 
@@ -186,7 +200,7 @@ export default {
     }
     
     .error-description {
-        font-size: 13px;
+        font-size: 17px;
         margin-bottom: 36px;
     }
     

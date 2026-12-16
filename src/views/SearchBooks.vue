@@ -1,24 +1,23 @@
 <template>
     <div>
-      <div class="content">
+      <div class="content catalog-page">
         <div class="content-left">
-          <div class="el-select">
+          <header class="catalog-toolbar">
+            <h1>{{ $i18n.locale === 'en' ? 'Search results' : '搜索结果' }}</h1>
             <el-select
               v-model="model"
-              style="width: 12vw;margin:0"
               placeholder="排序方式"
-               size="mini"
+              size="default"
             >
               <el-option
                 v-for="item in sortList"
                 :key="item.value"
-        :label="item.label"
-        :value="item.value"
-                ></el-option
-              >
+                :label="item.label"
+                :value="item.value"
+              />
             </el-select>
            
-            <el-radio-group v-model="button2"  size="mini">
+            <el-radio-group v-model="button2"  size="default">
               <el-radio-button label="不限"></el-radio-button>
               <el-radio-button label="百科"></el-radio-button>
               <el-radio-button label="习惯"></el-radio-button>
@@ -26,17 +25,16 @@
               <el-radio-button label="艺术"></el-radio-button>
               <el-radio-button label="英语"></el-radio-button>
             </el-radio-group>
-          </div>
-  
-
-        
-      <!-- 搜索到的绘本 -->
-      <div class="box">
+          </header>
+          <CatalogState v-if="loading" :message="$t('books.loading')" />
+          <CatalogState v-else-if="failed" :message="$t('books.errorOccurred')" retry @retry="searchFun" />
+          <CatalogState v-else-if="!results.length" :message="$i18n.locale === 'en' ? 'No books found' : '暂无相关绘本，试试其他关键词吧'" />
+          <div v-else class="box">
         <div class="items">
-          <div class="item" v-for="(item, index) in searchArry" :key="index">
-            <el-card style="width: 20vw" >
+          <div class="item" v-for="item in results" :key="item._id">
+            <el-card>
               <div>
-                <el-image lazy loading="lazy" decoding="async" :src="$illustrationPreview({ content: item.content[0], cover_thumbnail: item.cover_thumbnail })" @error="$thumbnailFailed(item)" class="image" fit="cover" @click="toDetail(item._id)" />
+                <el-image lazy loading="lazy" decoding="async" :src="$illustrationPreview({ content: item.content?.[0], cover_thumbnail: item.cover_thumbnail })" @error="$thumbnailFailed(item)" class="image" fit="cover" @click="toDetail(item._id)" />
                  <div class="data">
                 <span class="name">{{item.title}}</span>
                 <div class="icon">
@@ -56,6 +54,7 @@
   </template>
   
   <script>
+import CatalogState from '@/components/CatalogState.vue'
   // @ is an alias to /src
   
   import { mapState } from 'vuex'
@@ -63,22 +62,18 @@
 
   export default {
     name: "SearchBooks",
-    components: {
-    },
+    components: { CatalogState },
     computed:mapState([
            "collectBookArr",
-          "likeBookArr","searchInput","searchArry"
+          "likeBookArr","searchInput"
       ]),
     data() {
       return {
         userid:localStorage.getItem("id"),
-        bookArry:[],
-       toolArry:[],
-      
-       snum:1,
-       imgUrl:[],
-       loading:true,
-       scrollDisabled:false,
+        results: [],
+        requestId: 0,
+        loading: true,
+        failed: false,
         sortList: [
           {
             value: "default",
@@ -104,56 +99,36 @@
         this.$router.push({name:'bookdetails',params:{bookId:id}});
       },
      
-         //获取后台返回的搜索数据（18）
-     async getSearchBooks(){
-        try{
-          let res=await this.$http.get(`/book/?sort_param=heat&sort_num=desc&keyword=`+ this.searchInput+`&page=1`)
-          this.toolArry=res.data.message
-         
-        }catch(err){
-         
-          console.log(err)
-         
-        }
-  
-      },
-     async getImgUrl(){
-      for(var i=0;i<this.toolArry.length;i++){
-        //获取绘本图片ID
-        let tool=this.toolArry[i].content
-        //遍历绘本图片ID，替换成图片URL
-        for(var j=0;j<Math.min(tool.length, 1);j++){
-          if (!/^[a-f\d]{24}$/i.test(tool[j] || '')) continue
-          try{
-            let res=await this.$http.get(`/ill/`+tool[j])
-            this.toolArry[i].content[j]=res.data.message.content
-          
-          } catch(err){
-            console.log(err)
+      async searchFun() {
+        const requestId = ++this.requestId
+        this.loading = true
+        this.failed = false
+        try {
+          const keyword = this.$route.query.keyWord || this.searchInput
+          const { data } = await this.$http.get('/book/', {
+            params: { sort_param: 'heat', sort_num: 'desc', keyword, page: 1 }
+          })
+          if (!Array.isArray(data.message)) throw new Error('Invalid book list')
+          for (const book of data.message) {
+            if (requestId !== this.requestId) return
+            const cover = book.content?.[0]
+            if (!/^[a-f\d]{24}$/i.test(cover || '')) continue
+            try {
+              const image = await this.$http.get('/ill/' + cover)
+              book.content[0] = image.data.message.content
+            } catch {
+              // 单张封面加载失败时仍显示其他搜索结果。
+              book.content[0] = ''
+            }
           }
-  
-        } 
-      }  
-     },
-     setBooks(){
-      this.$store.commit("searchedBooks",this.toolArry)
-      this.loading=false  
-     },
-  
-  
-      //搜索结果的下一页
-      async spageAdd(){
-        this.snum++
-        try{
-           let res=await this.$http.get(`/book/?sort_param=heat&sort_num=desc&keyword=`+this.searchInput+`&page=`+this.snum)
-           this.toolArry=res.data.message
-          await this.getImgUrl();
-          await this.setBooks();   
-         } catch(err){
-           console.log(err)
-         }
+          if (requestId === this.requestId) this.results = data.message
+        } catch {
+          if (requestId === this.requestId) this.failed = true
+        } finally {
+          if (requestId === this.requestId) this.loading = false
+        }
       },
-  
+
       //点击喜欢绘本
       likeBookFun(id) {
         this.$http
@@ -173,28 +148,12 @@
           .catch((error) => console.log(error));
       },
   
-      //搜索绘本
-      async searchFun(){
-       
-          await this.getSearchBooks()
-          await this.getImgUrl()
-          await this.setBooks()
-     
-      },
-  
-      
-      //跳转到books
-      async toBooks(){
-        if(this.searchInput==''){
-          this.$router.push({
-          name: "books"
-        });
-         
+    },
+    watch: {
+      '$route.query.keyWord'() {
+        this.searchFun()
       }
-  
-  
-    }},
-  
+    },
     async mounted() {
       if (this.userid && localStorage.getItem('token')) {
         await Promise.all([
@@ -213,11 +172,9 @@
     justify-content: center;
   }
   .content-left {
-    width: 80vw;
-  max-width: 80vw;
-  height: 88vh;
+  height: calc(100dvh - var(--ks-header-height) - 40px);
   overflow-y: auto;
-  margin: 0 auto;
+  min-width: 0;
 }
 .items{
   width:100%;
@@ -274,23 +231,6 @@
 .text {
   margin:1vh 0;
 }
-.el-select {
-  margin-top: 2vh;
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  height: 30px;
-  padding: 0 1vw;
-}
-/* 固定内部 el-select 组件宽度 */
-.el-select :deep(.el-select) {
-  width: 240px;
-  min-width: 240px;
-}
-.el-input__inner{
-  height:28px;
-  line-height:28px;
-}
 .data{
   display: flex;
   height:18px;
@@ -302,16 +242,17 @@ margin-top:8px;
   
 }
 .data .name{
-  width:11vw;
+  min-width: 0;
+  flex: 1;
   white-space:nowrap;
 overflow:hidden;
-text-overflow:ellipse;
+text-overflow:ellipsis;
 font-size:14px;
 font-weight: 500;
 text-align: left;
 }
 .data .icon{
-  width:4vw;
+  width: 24px;
   display: inline-flex;
   justify-content: flex-end;
   align-items: center;
@@ -362,16 +303,30 @@ text-align: left;
   display: block;
 }
 
+@media (max-width: 640px) {
+  .catalog-toolbar .el-radio-group {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .catalog-toolbar :deep(.el-radio-button__inner) {
+    width: 100%;
+    border: 1px solid var(--ks-border);
+    border-radius: var(--ks-radius-sm);
+  }
+}
+
 /* 自定义类别选择按钮的选中颜色 */
 :deep(.el-radio-button.is-active .el-radio-button__inner) {
-  background-color: #8167a9 !important;
-  border-color: #8167a9 !important;
+  background-color: var(--ks-primary) !important;
+  border-color: var(--ks-primary) !important;
   color: #fff !important;
-  box-shadow: -1px 0 0 0 #8167a9 !important;
+  box-shadow: -1px 0 0 0 var(--ks-primary) !important;
 }
 
 :deep(.el-radio-button__inner:hover) {
-  color: #8167a9;
+  color: var(--ks-primary);
 }
 
 :deep(.el-radio-button:first-child .el-radio-button__inner) {

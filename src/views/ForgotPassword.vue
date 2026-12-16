@@ -125,7 +125,7 @@
       <!-- 步骤4：成功提示 -->
       <div v-if="step === 4" class="step-content success-content">
         <div class="success-icon">
-          <i class="el-icon-success"></i>
+          <el-icon aria-hidden="true"><Check /></el-icon>
         </div>
         <h3>{{ $t('forgotPassword.resetSuccess') }}</h3>
         <p>{{ $t('forgotPassword.resetSuccessDesc') }}</p>
@@ -142,7 +142,7 @@
       <!-- 返回登录链接 -->
       <div class="back-to-login">
         <span @click="goToLogin" class="back-link">
-          <i class="el-icon-arrow-left"></i>
+          <el-icon aria-hidden="true"><ArrowLeft /></el-icon>
           {{ $t('forgotPassword.backToLogin') }}
         </span>
       </div>
@@ -151,6 +151,7 @@
 </template>
 
 <script>
+import { Check, ArrowLeft } from '@element-plus/icons-vue'
 import { ref, computed, onBeforeUnmount, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
@@ -159,6 +160,7 @@ import { ElMessage } from 'element-plus'
 import axios from 'axios'
 
 export default {
+  components: { Check, ArrowLeft },
   name: 'ForgotPassword',
   setup() {
     const router = useRouter()
@@ -399,27 +401,31 @@ export default {
 
 <style scoped>
 .forgot-password-container {
-  min-height: calc(100vh - 72px);
+  min-height: calc(100dvh - var(--ks-header-height) - 40px);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: var(--ks-panel);
   padding: 40px 20px;
 }
 
 .forgot-password-card {
   background: white;
-  border-radius: 12px;
+  border-radius: var(--ks-radius-lg);
   padding: 40px;
   width: 100%;
-  max-width: 450px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  max-width: 480px;
+  text-align: left;
+  border: var(--ks-line);
+  box-sizing: border-box;
+  box-shadow: var(--ks-shadow-sm);
 }
 
 .title {
-  text-align: center;
+  text-align: left;
   margin-bottom: 30px;
-  color: #303133;
+  color: var(--ks-ink);
   font-size: 28px;
   font-weight: 600;
 }
@@ -447,7 +453,7 @@ export default {
 .form-group label {
   display: block;
   margin-bottom: 8px;
-  color: #303133;
+  color: var(--ks-ink);
   font-weight: 500;
   font-size: 14px;
 }
@@ -455,8 +461,9 @@ export default {
 .input {
   width: 100%;
   padding: 12px 15px;
-  border: 1px solid #dcdfe6;
-  border-radius: 6px;
+  border: 1.5px solid #998575;
+  min-width: 0;
+  border-radius: var(--ks-radius-sm);
   font-size: 16px;
   transition: border-color 0.3s;
   box-sizing: border-box;
@@ -464,7 +471,7 @@ export default {
 
 .input:focus {
   outline: none;
-  border-color: #409eff;
+  border-color: var(--ks-primary);
 }
 
 .input:disabled {
@@ -490,12 +497,14 @@ export default {
   position: relative;
 }
 
+.password-input-wrapper .input { padding-right: 76px; }
+
 .toggle-password {
   position: absolute;
   right: 15px;
   top: 50%;
   transform: translateY(-50%);
-  color: #409eff;
+  color: var(--ks-primary-hover);
   cursor: pointer;
   font-size: 14px;
   user-select: none;
@@ -515,8 +524,21 @@ export default {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #9d8bb8 0%, #8167a9 100%);
-  border: none;
+  background: var(--ks-primary);
+  color: white;
+  border: var(--ks-line);
+  border-radius: 12px;
+  box-shadow: 2px 2px var(--ks-ink);
+  font-weight: bold;
+}
+
+.btn-primary:hover:not(:disabled) { background: var(--ks-primary-hover); }
+
+.btn-primary:disabled {
+  background: var(--ks-primary-light-8);
+  color: #503475;
+  border-color: var(--ks-border);
+  box-shadow: none;
 }
 
 .btn-resend {
@@ -525,21 +547,21 @@ export default {
 }
 
 .info-box {
-  background: #ecf5ff;
-  border: 1px solid #b3d8ff;
-  border-radius: 6px;
+  background: var(--ks-primary-soft);
+  border: 1px solid var(--ks-primary-light-7);
+  border-radius: var(--ks-radius-sm);
   padding: 15px;
   margin-bottom: 20px;
 }
 
 .info-box p {
   margin: 5px 0;
-  color: #303133;
+  color: var(--ks-ink);
   font-size: 14px;
 }
 
 .info-box strong {
-  color: #409eff;
+  color: var(--ks-primary-hover);
 }
 
 .hint {
@@ -553,7 +575,7 @@ export default {
   margin-top: 10px;
   padding: 10px;
   background: #fef0f0;
-  border-radius: 6px;
+  border-radius: var(--ks-radius-sm);
   border: 1px solid #fde2e2;
 }
 
@@ -576,7 +598,7 @@ export default {
 }
 
 .success-content h3 {
-  color: #303133;
+  color: var(--ks-ink);
   margin-bottom: 10px;
   font-size: 24px;
 }
@@ -595,7 +617,7 @@ export default {
 }
 
 .back-link {
-  color: #409eff;
+  color: var(--ks-primary-hover);
   cursor: pointer;
   font-size: 14px;
   display: inline-flex;
@@ -605,7 +627,7 @@ export default {
 }
 
 .back-link:hover {
-  color: #66b1ff;
+  color: var(--ks-primary);
   text-decoration: underline;
 }
 

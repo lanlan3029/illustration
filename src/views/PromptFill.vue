@@ -23,9 +23,13 @@
                         <h3 class="column-title">{{ $t('promptFill.template') || '模板选择' }}</h3>
                     </div>
                     <div class="column-content">
-                       
-                        
-                       
+                        <div class="template-radio-group">
+                            <label v-for="template in templates" :key="template.id" class="template-radio">
+                                <input type="radio" name="prompt-template" :value="template.id"
+                                    v-model="selectedTemplateId" />
+                                {{ getTemplateName(template) }}
+                            </label>
+                        </div>
                     </div>
                 </div>
 
@@ -121,7 +125,7 @@ export default {
             templates: INITIAL_TEMPLATES_CONFIG,
             selectedTemplateId: 'complete-prompt',
             selections: {}, // { varKey: value }
-            activeCategories: [] // el-collapse 的激活项，可以是数组（非手风琴模式）或字符串（手风琴模式）
+            activeCategories: ''
         }
     },
     computed: {
@@ -133,7 +137,7 @@ export default {
             const categoryOrder = ['character', 'action', 'item', 'location', 'visual', 'other'];
             return categoryOrder.map(catId => {
                 const cat = this.categories[catId];
-                if (!cat) return null;
+                if (!cat || !this.getCategoryBanksCount(catId)) return null;
                 return {
                     id: catId,
                     name: this.$t(`promptBanks.categories.${catId}`) || cat.label,
@@ -159,7 +163,14 @@ export default {
             // 完整提示词模式：使用模板渲染
             if (!this.selectedTemplate.content) return '';
             
-            const rendered = renderTemplate(this.selectedTemplate.content, this.selections);
+            // 详细模板含“体型”“穿着”等固定词，跳过尚未选择的整段。
+            const content = this.selectedTemplate.id === 'character-detail'
+                ? this.selectedTemplate.content.split('，').filter(part => {
+                    const key = part.match(/{{(\w+)}}/)?.[1];
+                    return this.selections[key];
+                }).join('，')
+                : this.selectedTemplate.content;
+            const rendered = renderTemplate(content, this.selections);
             
             // 如果渲染结果为空，返回提示信息
             if (!rendered || !rendered.trim()) {
@@ -169,14 +180,13 @@ export default {
             return rendered;
         }
     },
-    mounted() {
-        // 默认展开第一个分类（手风琴模式）- 现在是 character（人物）
-        if (this.sortedCategories.length > 0) {
-            this.activeCategories = this.sortedCategories[0].id;
+    watch: {
+        selectedTemplateId: {
+            immediate: true,
+            handler() {
+                this.activeCategories = this.sortedCategories[0]?.id || '';
+            }
         }
-        
-        // 初始化默认值
-        this.onTemplateChange(this.selectedTemplateId);
     },
     methods: {
         goBack() {
@@ -206,13 +216,8 @@ export default {
             } else if (template.id === 'character-simple') {
                 return this.$t('promptBanks.templates.characterSimple') || '简单描述';
             }
+            if (template.id === 'complete-prompt' && this.$i18n.locale === 'en') return 'Full prompt';
             return template.name || template.id;
-        },
-        
-        // 模板切换
-        onTemplateChange(templateId) {
-            this.selectedTemplateId = templateId;
-            // 可以在这里重置选择或加载默认值
         },
         
         // 选择选项
@@ -254,6 +259,8 @@ export default {
             }
             
             Object.keys(this.banks).forEach(bankId => {
+                if (this.selectedTemplateId === 'character-simple' && bankId !== 'art_style') return;
+                if (this.selectedTemplateId === 'character-detail' && !this.selectedTemplate.content.includes('{{' + bankId + '}}')) return;
                 const bank = this.banks[bankId];
                 // 确保 bank 存在且有 category 属性
                 if (bank && typeof bank === 'object' && bank.category === categoryId) {
@@ -343,8 +350,10 @@ export default {
 
 <style scoped>
 .prompt-fill-page {
-    min-height: calc(100vh - 50px - 40px);
-    background-color: #f5f7fa;
+    height: calc(100dvh - var(--ks-header-height) - 40px);
+    box-sizing: border-box;
+    --el-color-primary: var(--ks-primary);
+    background-color: var(--ks-panel);
     padding: 24px;
     display: flex;
     flex-direction: column;
@@ -358,15 +367,15 @@ export default {
     padding: 10px 14px;
     background: #fff;
     border-radius: 12px;
-    border: 1px solid #ececf0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    border: var(--ks-line);
+    box-shadow: var(--ks-shadow-sm);
     flex-shrink: 0;
 }
 
 .prompt-fill-back {
     border: none;
     background: none;
-    color: #8167a9;
+    color: var(--ks-primary-hover);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -381,7 +390,7 @@ export default {
 .prompt-fill-topbar-title {
     font-size: 14px;
     font-weight: 700;
-    color: #303133;
+    color: var(--ks-ink);
     flex: 1;
     min-width: 0;
     overflow: hidden;
@@ -399,18 +408,15 @@ export default {
     max-width: 100%;
     margin: 0 auto;
     width: 100%;
-    height: calc(100vh - 50px - 40px - 48px);
+    min-width: 0;
     flex: 1;
     min-height: 0;
 }
 
-.prompt-fill-container--with-bar {
-    height: calc(100vh - 50px - 40px - 48px - 56px);
-}
-
 .three-column-layout {
     display: grid;
-    grid-template-columns: 300px 1fr 400px;
+    grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr) minmax(250px, 1fr);
+    counter-reset: step;
     gap: 16px;
     height: 100%;
 }
@@ -418,7 +424,10 @@ export default {
 .column {
     background-color: #fff;
     border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    border: var(--ks-line);
+    box-shadow: var(--ks-shadow-sm);
+    min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -426,18 +435,33 @@ export default {
 
 .column-header {
     padding: 16px 20px;
-    border-bottom: 1px solid #ebeef5;
+    border-bottom: var(--ks-line);
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-shrink: 0;
-    background-color: #f5f7fa;
+    background-color: var(--ks-panel);
+}
+
+.template-column .column-header { background: var(--ks-yellow); }
+.banks-column .column-header { background: #dff9ed; }
+.prompt-column .column-header { background: var(--ks-primary-light-8); }
+.column-title::before {
+    counter-increment: step;
+    content: counter(step, decimal-leading-zero);
+    display: inline-block;
+    font-size: 13px;
+    padding: 3px 6px;
+    margin-right: 10px;
+    background: white;
+    border: var(--ks-line);
+    border-radius: 8px;
 }
 
 .column-title {
     font-size: 16px;
     font-weight: 600;
-    color: #303133;
+    color: var(--ks-ink);
     margin: 0;
 }
 
@@ -454,10 +478,6 @@ export default {
 }
 
 /* 模板选择器列 */
-.template-column {
-    min-width: 300px;
-}
-
 .template-radio-group {
     display: flex;
     flex-direction: column;
@@ -466,7 +486,9 @@ export default {
 }
 
 .template-radio {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 0;
     padding: 12px;
     border: 1px solid #e4e7ed;
@@ -475,20 +497,17 @@ export default {
     cursor: pointer;
 }
 
-.template-radio:hover {
-    background-color: #f5f7fa;
-    border-color: #409eff;
+.template-radio:hover, .template-radio:has(:checked) {
+    background: var(--ks-primary-soft);
+    border-color: var(--ks-primary);
+    color: var(--ks-primary-hover);
 }
-
-.template-radio :deep(.el-radio__input.is-checked + .el-radio__label) {
-    color: #409eff;
-    font-weight: 600;
-}
+.template-radio input { accent-color: var(--ks-primary); }
 
 .template-preview {
     margin-top: 20px;
     padding: 16px;
-    background-color: #f5f7fa;
+    background-color: var(--ks-panel);
     border-radius: 8px;
     border: 1px solid #e4e7ed;
 }
@@ -502,7 +521,7 @@ export default {
 
 .template-preview-text {
     font-size: 13px;
-    color: #909399;
+    color: var(--ks-muted);
     line-height: 1.6;
     word-break: break-word;
 }
@@ -530,8 +549,8 @@ export default {
 
 .banks-display :deep(.el-collapse-item__header) {
     padding: 12px 16px;
-    background-color: #f5f7fa;
-    border-bottom: 1px solid #ebeef5;
+    background-color: var(--ks-panel);
+    border-bottom: var(--ks-line);
     height: auto;
     min-height: 44px;
     line-height: 1.5;
@@ -565,18 +584,18 @@ export default {
 
 .category-icon {
     font-size: 16px;
-    color: #409eff;
+    color: var(--ks-primary);
 }
 
 .category-title {
     font-size: 14px;
     font-weight: 600;
-    color: #303133;
+    color: var(--ks-ink);
 }
 
 .category-count {
     font-size: 12px;
-    color: #909399;
+    color: var(--ks-muted);
     font-weight: normal;
 }
 
@@ -611,7 +630,7 @@ export default {
 
 .bank-options-count {
     font-size: 11px;
-    color: #909399;
+    color: var(--ks-muted);
 }
 
 .bank-options {
@@ -620,7 +639,14 @@ export default {
     gap: 6px;
 }
 
-.option-tag {
+.option-tag.el-tag {
+    color: var(--ks-primary-hover);
+    border-color: var(--ks-primary-light-7);
+    background: var(--ks-primary-soft);
+    height: auto;
+    min-height: 32px;
+    padding: 6px 10px;
+    border-radius: 9px;
     cursor: pointer;
     transition: all 0.2s;
     margin: 0;
@@ -632,14 +658,10 @@ export default {
 }
 
 .option-tag.tag-selected {
-    transform: scale(1.05);
-    box-shadow: 0 2px 12px rgba(64, 158, 255, 0.4);
+    background: var(--ks-primary);
+    color: white;
+    border-color: var(--ks-primary-hover);
     font-weight: 600;
-}
-
-/* 提示词列 */
-.prompt-column {
-    min-width: 400px;
 }
 
 .prompt-content {
@@ -650,7 +672,7 @@ export default {
 .prompt-text {
     font-size: 14px;
     line-height: 1.8;
-    color: #303133;
+    color: var(--ks-ink);
     word-break: break-word;
     white-space: pre-wrap;
     padding: 16px;
@@ -666,7 +688,7 @@ export default {
     align-items: center;
     justify-content: center;
     padding: 60px 20px;
-    color: #909399;
+    color: var(--ks-muted);
     text-align: center;
     min-height: 200px;
 }
@@ -702,16 +724,11 @@ export default {
 }
 
 /* Responsive */
-@media (max-width: 1400px) {
-    .three-column-layout {
-        grid-template-columns: 280px 1fr 350px;
-    }
-}
-
-@media (max-width: 1200px) {
+@media (max-width: 960px) {
+    .prompt-fill-page { height: auto; padding-bottom: 76px; }
     .three-column-layout {
         grid-template-columns: 1fr;
-        grid-template-rows: auto auto 1fr;
+        grid-template-rows: auto auto auto;
         height: auto;
     }
     
@@ -727,7 +744,7 @@ export default {
 
 @media (max-width: 768px) {
     .prompt-fill-page {
-        padding: 16px;
+        padding: 16px 16px 80px;
     }
 
     .prompt-fill-topbar {
@@ -742,6 +759,8 @@ export default {
     }
 
     .prompt-fill-topbar-actions {
+        max-width: 100%;
+        flex-wrap: wrap;
         margin-left: auto;
     }
     
@@ -749,9 +768,7 @@ export default {
         height: auto;
     }
 
-    .prompt-fill-container--with-bar {
-        height: auto;
-    }
+
 
     .three-column-layout {
         grid-template-columns: minmax(0, 1fr);

@@ -1289,7 +1289,7 @@
     "featuredTitle": "Featured Websites",
     "badgeNew": "New",
     "loading": "Loading…",
-    "empty": "Nothing yet — recommendations appear after admin uploads",
+    "empty": "No recommended websites yet.",
     "loadFailed": "Failed to load"
   },
   "blog": {
@@ -1297,7 +1297,7 @@
     "pageTitle": "Blog",
     "pageDesc": "AI illustration and picture book creation to help you get more from KidStory.",
     "loading": "Loading…",
-    "empty": "No posts yet — they appear here after OpenSEO sync",
+    "empty": "No posts yet.",
     "loadFailed": "Failed to load",
     "readMore": "Read more",
     "backToList": "← Back to blog"

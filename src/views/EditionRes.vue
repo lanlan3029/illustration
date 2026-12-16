@@ -9,7 +9,7 @@
     </el-steps></div>
     
     <div class="middle">
-      <el-button @click="home">返回首页</el-button>
+      <el-button type="primary" @click="home">返回首页</el-button>
     </div>
       </div>
     </div>
@@ -31,33 +31,5 @@
         
     }
     </script>
-    
-    <style scoped>
-    .container{
-       width: 100vw;
-      height: 90vh;
-      background-color: #f5f5f5;
-      overflow: scroll;
-    }
-    .box{
-       width: 984.3px;
-      height: 699px;
-      margin: auto;
-      display: flex;
-      flex-direction: column;
-      
-      background-color: #fff;
-      border-radius: 8px;
-    }
-    .box .steps{
-      
-      width:600px;
-      margin:120px auto;
-    }
-    .box .middle{
-      width: 400px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-around;
-    }
-    </style>
+
+<style scoped src="../styles/submissionResult.css"></style>

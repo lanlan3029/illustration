@@ -115,3 +115,69 @@
 @media (prefers-reduced-motion: reduce) {
   #app.public-story-theme *, #app.public-story-theme *::before, #app.public-story-theme *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* 内容目录与作品列表 */
+#app.public-story-theme :is(.blog-page, .weblist-page, .catalog-page .content-left) {
+  width: 100%;
+  max-width: 1180px;
+  padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 28px) 80px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  --muted: var(--ks-muted);
+}
+#app.public-story-theme :is(.blog-hero, .weblist-hero, .catalog-toolbar) {
+  max-width: none;
+  padding: 20px;
+  border: var(--ks-line);
+  border-radius: var(--ks-radius-lg);
+  box-shadow: 4px 4px var(--ks-yellow);
+  background: var(--ks-panel);
+  margin: 0 0 28px;
+}
+#app.public-story-theme :is(.blog-hero, .weblist-hero, .catalog-toolbar) h1 {
+  font-size: clamp(24px, 3vw, 32px);
+  margin: 0 0 8px;
+  line-height: 1.35;
+  color: var(--ks-ink);
+  overflow-wrap: anywhere;
+}
+#app.public-story-theme .catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  --el-color-primary: var(--ks-primary);
+}
+#app.public-story-theme .catalog-toolbar h1 { margin: 0 auto 0 0; }
+#app.public-story-theme .catalog-toolbar .el-select { width: 140px; max-width: 100%; }
+#app.public-story-theme .catalog-toolbar .el-select__wrapper {
+  box-shadow: none;
+  border: var(--ks-line);
+  border-radius: var(--ks-radius-sm);
+  min-height: 40px;
+}
+#app.public-story-theme .catalog-toolbar .el-select__wrapper.is-focused { border-color: var(--ks-primary); }
+#app.public-story-theme .catalog-page .items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 22px;
+  padding: 0;
+}
+#app.public-story-theme .catalog-page .item {
+  min-width: 0;
+  border: var(--ks-line);
+  border-radius: var(--ks-radius-md);
+  background: white;
+  overflow: hidden;
+  box-shadow: var(--ks-shadow-sm);
+}
+#app.public-story-theme .catalog-page .data { padding: 8px 12px; height: auto; }
+#app.public-story-theme .catalog-page .el-card { border: none; box-shadow: none; }
+@media (max-width: 600px) {
+  #app.public-story-theme .catalog-page .items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #app.public-story-theme .catalog-page .el-card__body { padding: 6px; }
+  #app.public-story-theme .catalog-toolbar { padding: 14px; }
+}
+
+#app.public-story-theme :is(.catalog-page .name, .blog-meta h2 a) { color: var(--ks-ink); }
+#app.public-story-theme :is(.catalog-page a.name, .blog-meta h2 a):hover { color: var(--ks-primary-hover); }

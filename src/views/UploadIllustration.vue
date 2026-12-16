@@ -231,31 +231,7 @@ export default {
 </script>
 
 <style scoped>
-.container{
-    width:100vw;
-    min-height:calc(100vh - 90px);
-    padding: 60px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    background-attachment: fixed;
-}
 
-.box{
-    width: 100%;
-    max-width: 900px;
-    max-height: calc(100vh - 180px); /* 限制高度后 overflow 才会出现滚动条 */
-    min-height: 320px;
-    background: rgba(255, 255, 255, 0.98);
-    backdrop-filter: blur(20px);
-    border-radius: 24px;
-    padding: 48px;
-    padding-bottom: 32px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-    overflow-y: auto;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
 
 .box :deep(.el-form) {
     width: 100%;
@@ -300,7 +276,7 @@ export default {
 }
 
 .box :deep(.el-select .el-input__wrapper:hover) {
-    box-shadow: 0 0 0 1px #667eea inset;
+    box-shadow: 0 0 0 1px var(--ks-primary) inset;
     background: #fff;
 }
 
@@ -316,49 +292,14 @@ export default {
 }
 
 .box :deep(.el-textarea__inner:hover) {
-    border-color: #667eea;
+    border-color: var(--ks-primary);
     background: #fff;
 }
 
 .box :deep(.el-textarea__inner:focus) {
-    border-color: #667eea;
-    box-shadow: 0 0 0 2px #667eea inset;
+    border-color: var(--ks-primary);
+    box-shadow: 0 0 0 2px var(--ks-primary) inset;
     background: #fff;
-}
-
-.btn{
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin-top: 8px;
-}
-
-.btn :deep(.el-button) {
-    width: 200px;
-    height: 44px;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: 500;
-    transition: all 0.3s;
-}
-
-.btn :deep(.el-button--primary) {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border: none;
-    color: #fff;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.btn :deep(.el-button--primary:hover) {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
-    background: linear-gradient(135deg, #5568d3 0%, #6a3d8f 100%);
-}
-
-.btn :deep(.el-button:disabled) {
-    opacity: 0.5;
-    cursor: not-allowed;
 }
 
 .image-preview {
@@ -421,7 +362,7 @@ export default {
   border: 3px dashed rgba(102, 126, 234, 0.3);
   border-radius: 20px;
   text-align: center;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+  background: var(--ks-primary-soft);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   display: flex;
@@ -441,14 +382,14 @@ export default {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  background: var(--ks-primary-soft);
   opacity: 0;
   transition: opacity 0.4s;
 }
 
 .upload-container:hover {
-  border-color: #667eea;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  border-color: var(--ks-primary);
+  background: var(--ks-primary-soft);
   transform: translateY(-4px);
   box-shadow: 0 12px 40px rgba(102, 126, 234, 0.2);
 }
@@ -462,7 +403,7 @@ export default {
 }
 
 .upload-container :deep(.el-button--primary) {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--ks-primary);
     border: none;
     padding: 14px 36px;
     font-size: 15px;
@@ -477,7 +418,7 @@ export default {
 .upload-container :deep(.el-button--primary:hover) {
     transform: translateY(-2px);
     box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
-    background: linear-gradient(135deg, #5568d3 0%, #6a3d8f 100%);
+    background: var(--ks-primary-hover);
 }
 
 .upload-container :deep(.el-upload__tip) {
@@ -523,3 +464,5 @@ export default {
   }
 }
 </style>
+
+<style scoped src="../styles/uploadForm.css"></style>

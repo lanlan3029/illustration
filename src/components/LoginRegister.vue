@@ -3,9 +3,7 @@
     <div v-if="true" class="container" @click.self="closeMask">
       <transition name="slide-up">
         <div v-if="true" class="box" @click.stop>
-          <div class="close" @click="closeMask">
-            <i class="el-icon-close"></i>
-          </div>
+          <button type="button" class="close" :aria-label="$i18n.locale === 'en' ? 'Close' : '关闭'" @click="closeMask">×</button>
           <div class="left"></div>
           <div class="right">
             <ul class="title">
@@ -31,29 +29,23 @@
 
                 <div class="form-group">
                   <div class="input-wrapper">
-                    <i class="el-icon-user input-icon"></i>
                     <input 
                       v-model="count.name" 
                       type="text" 
                       name="email" 
                       class="input" 
                       :placeholder="$t('loginRegister.enterEmail')"
-                      @focus="onInputFocus"
-                      @blur="onInputBlur"
                     />
                   </div>
                 </div>
                 <div class="form-group">
                   <div class="input-wrapper">
-                    <i class="el-icon-lock input-icon"></i>
                     <input 
                       v-model="count.pwd" 
                       type="password" 
                       name="password" 
                       class="input" 
                       :placeholder="$t('loginRegister.enterPassword')"
-                      @focus="onInputFocus"
-                      @blur="onInputBlur"
                     />
                   </div>
                 </div>
@@ -85,29 +77,23 @@
               <div v-else key="register" class="form">
                 <div class="form-group">
                   <div class="input-wrapper">
-                    <i class="el-icon-message input-icon"></i>
                     <input 
                       v-model="emailCount.emailName" 
                       type="text" 
                       name="email" 
                       class="input" 
                       :placeholder="$t('loginRegister.enterEmail')"
-                      @focus="onInputFocus"
-                      @blur="onInputBlur"
                     />
                   </div>
                 </div>
                 <div class="form-group">
                   <div class="input-wrapper">
-                    <i class="el-icon-lock input-icon"></i>
                     <input 
                       v-model="emailCount.emailPwd" 
                       type="password" 
                       name="password" 
                       class="input" 
                       :placeholder="$t('loginRegister.enterPassword')"
-                      @focus="onInputFocus"
-                      @blur="onInputBlur"
                     />
                   </div>
                 </div>
@@ -164,14 +150,6 @@ export default {
         
         const $http = proxy?.$http || axios
         const $message = proxy?.$message || ElMessage
-        
-        const onInputFocus = (e) => {
-            e.target.parentElement.classList.add('focused')
-        }
-        
-        const onInputBlur = (e) => {
-            e.target.parentElement.classList.remove('focused')
-        }
         
         const closeMask = () => {
             store.commit("closeMask")
@@ -447,9 +425,7 @@ export default {
             wechatLogin,
             register,
             toregister,
-            handleForgotPassword,
-            onInputFocus,
-            onInputBlur
+            handleForgotPassword
         }
     }
 }
@@ -491,11 +467,15 @@ export default {
 }
 
 .container {
-  background-color: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
+  --login-ink: #39271e;
+  --login-paper: #fffaf0;
+  background-color: rgba(42, 30, 25, .42);
+  backdrop-filter: blur(5px);
+  overflow-y: auto;
   z-index: 1000;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   position: fixed;
   top: 0;
   left: 0;
@@ -510,16 +490,20 @@ export default {
 .box {
   width: 100%;
   max-width: 820px;
+  margin: auto;
+  flex-shrink: 0;
   min-height: 440px;
   position: relative;
   color: #505050;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  padding: 40px 60px;
+  border: 2px solid var(--login-ink);
+  border-radius: var(--ks-radius-lg);
+  box-shadow: 3px 4px var(--login-ink), 0 18px 50px #281b1633;
+  padding: 48px 62px 40px 0;
   box-sizing: border-box;
-  background-color: #fff;
+  background-color: var(--login-paper);
+  background-blend-mode: multiply;
   background-image: url('../assets/images/login.webp');
-  background-position: 100% 100%;
+  background-position: left bottom;
   background-repeat: no-repeat;
   background-size: auto 100%;
   display: flex;
@@ -536,7 +520,7 @@ export default {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, rgba(129, 103, 169, 0.05) 0%, rgba(255, 255, 255, 0.95) 50%);
+  background: linear-gradient(90deg, transparent 24%, var(--login-paper) 46%);
   z-index: 0;
 }
 
@@ -546,14 +530,17 @@ export default {
 }
 
 .box .close {
-  font-size: 24px;
   position: absolute;
-  top: 20px;
-  right: 20px;
+  top: 14px;
+  right: 14px;
+  padding: 0;
+  border: none;
+  background: #f5ecdf;
+  font: 26px Arial, sans-serif;
   cursor: pointer;
-  color: #909399;
-  width: 36px;
-  height: 36px;
+  color: var(--login-ink);
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -576,7 +563,7 @@ export default {
 
 .box .right {
   width: 100%;
-  max-width: 400px;
+  max-width: 374px;
   flex: 1;
 }
 
@@ -585,18 +572,17 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 30px;
-  margin-top: 10px;
-  gap: 20px;
+  margin: 0 0 30px;
+  gap: 16px;
 }
 
 .title-item {
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 600;
   padding: 8px 20px;
   text-align: center;
   cursor: pointer;
-  color: #909399;
+  color: #75645a;
   position: relative;
   transition: all 0.3s ease;
   border-radius: 4px;
@@ -608,8 +594,8 @@ export default {
 }
 
 .title-item.active {
-  color: #8167a9;
-  font-weight: 600;
+  color: #7031db;
+  font-weight: 800;
 }
 
 .title-item.active::after {
@@ -618,9 +604,9 @@ export default {
   bottom: -4px;
   left: 50%;
   transform: translateX(-50%);
-  width: 30px;
+  width: 42px;
   height: 3px;
-  background: linear-gradient(90deg, #9d8bb8, #8167a9);
+  background: var(--ks-primary);
   border-radius: 2px;
   animation: slideIn 0.3s ease;
 }
@@ -630,7 +616,7 @@ export default {
     width: 0;
   }
   to {
-    width: 30px;
+    width: 42px;
   }
 }
 
@@ -650,42 +636,31 @@ export default {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 48px;
-  border: 2px solid #e7e7e7;
-  border-radius: 8px;
+  height: 50px;
+  border: 1.5px solid #998575;
+  border-radius: 12px;
   padding: 0 16px;
   background-color: #fff;
-  transition: all 0.3s ease;
+  transition: border-color var(--ks-motion);
   box-sizing: border-box;
 }
 
 .input-wrapper:hover {
-  border-color: #c0c4cc;
+  border-color: var(--login-ink);
 }
 
-.input-wrapper.focused {
-  border-color: #8167a9;
-  box-shadow: 0 0 0 3px rgba(129, 103, 169, 0.1);
-  transform: translateY(-1px);
+.input-wrapper:focus-within {
+  border-color: var(--ks-primary);
 }
 
-.input-icon {
-  font-size: 18px;
-  color: #909399;
-  margin-right: 12px;
-  transition: color 0.3s ease;
-}
-
-.input-wrapper.focused .input-icon {
-  color: #8167a9;
-}
-
+/* 外层统一绘制默认和聚焦边框，避免叠加页面主题的输入框样式。 */
 .input-wrapper .input {
   flex: 1;
-  border: none;
-  outline: none;
-  box-shadow: none;
-  font-size: 14px;
+  min-width: 0;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  font-size: 15px;
   color: #212121;
   background: transparent;
   padding: 0;
@@ -693,7 +668,7 @@ export default {
 }
 
 .input-wrapper .input::placeholder {
-  color: #c0c4cc;
+  color: #887a72;
 }
 
 .btn {
@@ -746,20 +721,23 @@ export default {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #9d8bb8 0%, #8167a9 100%);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(129, 103, 169, 0.3);
+  background: var(--ks-primary);
+  color: white;
+  border: 1.5px solid var(--login-ink);
+  border-radius: 12px;
+  height: 50px;
+  font-size: 17px;
+  font-weight: bold;
+  box-shadow: 2px 2px var(--login-ink);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #8167a9 0%, #6b5490 100%);
-  box-shadow: 0 6px 16px rgba(129, 103, 169, 0.4);
-  transform: translateY(-2px);
+  background: var(--ks-primary-hover);
 }
 
 .btn-primary:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(129, 103, 169, 0.3);
+  transform: translate(2px, 2px);
+  box-shadow: none;
 }
 
 .forgot-password {
@@ -770,7 +748,7 @@ export default {
 }
 
 .forgot-password-link {
-  color: #8167a9;
+  color: var(--ks-primary-hover);
   cursor: pointer;
   transition: all 0.3s ease;
   text-decoration: none;
@@ -786,7 +764,7 @@ export default {
   display: inline-flex;
   align-items: center;
   cursor: pointer;
-  color: #07c160;
+  color: #07874c;
   font-size: 16px;
   margin-right: 8px;
 }
@@ -877,7 +855,8 @@ export default {
 @media (max-width: 768px) {
   .box {
     max-width: 100%;
-    padding: 30px 20px;
+    padding: 38px 20px 30px;
+    background-image: none;
     flex-direction: column;
     min-height: auto;
   }
@@ -900,6 +879,10 @@ export default {
     height: 44px;
   }
 
+  .input-wrapper .input {
+    font-size: 16px;
+  }
+
   .btn {
     height: 44px;
     font-size: 15px;
@@ -912,7 +895,7 @@ export default {
   }
 
   .box {
-    padding: 25px 15px;
+    padding: 40px 15px 25px;
     border-radius: 12px;
   }
 

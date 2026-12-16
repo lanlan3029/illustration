@@ -718,29 +718,7 @@ export default {
 </script>
 
 <style scoped>
-.container{
-    width:100vw;
-    min-height:calc(100vh - 90px);
-    padding: 60px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    background-color: #f5f6fa;
-}
 
-.box{
-    width: 100%;
-    max-width: 900px;
-    background-color: #fff;
-    border-radius: 12px;
-    padding: 40px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-    height:80vh;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
 
 /* 表单样式 */
 .box :deep(.el-form) {
@@ -843,20 +821,10 @@ export default {
 }
 
 /* 按钮样式 */
-.btn {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-}
-
-.btn :deep(.el-button) {
-    width: 200px;
-    height: 40px;
-    font-size: 16px;
-}
-
 /* 拖拽指示器 */
 :deep(.drag-indicator) {
     background: #f5576c;
 }
 </style>
+
+<style scoped src="../styles/uploadForm.css"></style>

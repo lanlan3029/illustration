@@ -2,7 +2,7 @@
   <div class="recharge-success-container">
     <div class="success-card">
       <div class="success-icon">
-        <i class="el-icon-success"></i>
+        <el-icon aria-hidden="true"><Check /></el-icon>
       </div>
       <h1 class="title">支付成功</h1>
       <p class="subtitle">积分已到账，感谢您的支持！</p>
@@ -38,9 +38,11 @@
 </template>
 
 <script>
+import { Check } from '@element-plus/icons-vue'
 import { mapState } from 'vuex'
 
 export default {
+  components: { Check },
   name: 'MemberRechargeSuccess',
   data() {
     return {
@@ -127,22 +129,25 @@ export default {
 
 <style scoped>
 .recharge-success-container {
-  min-height: calc(100vh - 72px);
+  min-height: calc(100dvh - var(--ks-header-height) - 40px);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e8f8f0 100%);
+  background: var(--ks-panel);
 }
 
 .success-card {
   background: #fff;
-  border-radius: 16px;
+  border-radius: var(--ks-radius-lg);
   padding: 40px 32px;
   max-width: 480px;
   width: 100%;
   text-align: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  border: var(--ks-line);
+  box-sizing: border-box;
+  box-shadow: var(--ks-shadow-sm);
 }
 
 .success-icon {
@@ -162,7 +167,7 @@ export default {
   font-size: 26px;
   font-weight: 600;
   margin-bottom: 8px;
-  color: #303133;
+  color: var(--ks-ink);
 }
 
 .subtitle {
@@ -190,7 +195,8 @@ export default {
 }
 
 .value {
-  color: #303133;
+  overflow-wrap: anywhere;
+  color: var(--ks-ink);
   font-weight: 500;
 }
 
@@ -203,6 +209,17 @@ export default {
 
 .button-group .el-button {
   min-width: 120px;
+  margin: 0;
+  min-height: 44px;
+  border-radius: var(--ks-radius-sm);
+}
+.button-group .el-button--primary {
+  background: var(--ks-primary);
+  border: var(--ks-line);
+  box-shadow: 2px 2px var(--ks-ink);
+}
+.button-group .el-button--primary:hover {
+  background: var(--ks-primary-hover);
 }
 
 @media (max-width: 768px) {

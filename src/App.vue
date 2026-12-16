@@ -54,6 +54,8 @@ export default {
       'Home', 'books', 'search-books', 'bookdetails', 'illustration', 'illusdetails',
       'website-recommendations', 'blog', 'blog-post', 'connection', 'creator-program',
       'ai-picture-book-intro', 'ai-picture-book-tutorial',
+      'ai-picture-book-character-consistency', 'ai-picture-book-storyboard-prompts',
+      'ai-picture-book-pdf-layout',
     ].includes(route.name))
 
     // 图片编辑器自带底栏，隐藏全局 Tab，避免双底栏

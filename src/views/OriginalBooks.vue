@@ -95,7 +95,8 @@
 
             </article>
           </div>
-          <div v-if="!loading && !books.length" class="empty-state" role="status">{{ loadError ? $t('books.errorOccurred') : copy.empty }}<button v-if="loadError" type="button" @click="reloadBooks">{{ copy.retry }}</button></div>
+          <CatalogState v-if="!loading && !books.length" :retry="loadError"
+            :message="loadError ? $t('books.errorOccurred') : copy.empty" @retry="reloadBooks()" />
           <div v-if="!loading && books.length" class="load-more" role="status" aria-live="polite">
             <button v-if="loadError" type="button" @click="loadMore">{{ copy.retry }}</button>
             <p v-else>{{ scrollDisabled ? copy.end : loadControl ? $t('books.loading') : copy.more }}</p>
@@ -109,6 +110,7 @@
 <script>
 import BookLoading from '@/components/BookLoading.vue'
 import { mapState } from 'vuex'
+import CatalogState from '@/components/CatalogState.vue'
 import { ElMessage } from 'element-plus'
 import { getCollectionBook } from '@/api/userCollect'
 import { takePublicPageData } from '@/utils/publicPageData'
@@ -116,6 +118,7 @@ import { takePublicPageData } from '@/utils/publicPageData'
 export default {
   name: "OriginalBooks",
   components: {
+    CatalogState,
     BookLoading
   },
   computed: {
@@ -240,7 +243,6 @@ export default {
       } catch (err) {
         this.loadError = true
         this.loading = false
-        ElMessage({ message: this.$t('books.errorOccurred'), type: 'error' })
       }
     },
 
@@ -531,9 +533,9 @@ button:disabled { cursor: wait; opacity: .65; }
 button:focus-visible, input:focus-visible, .book-title a:focus-visible { outline: 2px solid #8965b1; outline-offset: 3px; }
 .img-placeholder, .img-error { height: 100%; display: flex; align-items: center; justify-content: center; color: #8b8096; background: #f1edf5; }
 .img-error i { font-size: 28px; }
-.loading, .empty-state { min-height: 240px; display: flex; align-items: center; justify-content: center; gap: 16px; color: #716481; }
+.loading { min-height: 240px; display: flex; align-items: center; justify-content: center; gap: 16px; color: #716481; }
 .load-more { text-align: center; padding-top: 28px; }
-.load-more button, .empty-state button { padding: 10px 28px; border: 1px solid #a78bc7; border-radius: 8px; color: #7954a0; background: #fff; cursor: pointer; font: inherit; font-size: 14px; }
+.load-more button { padding: 10px 28px; border: 1px solid #a78bc7; border-radius: 8px; color: #7954a0; background: #fff; cursor: pointer; font: inherit; font-size: 14px; }
 .load-more p { color: #82758e; font-size: 13px; }
 :deep(.el-radio-button__inner) { padding: 9px 16px; background: #fcfbfe; border-color: #e4dcef; color: #655776; }
 :deep(.el-radio-button.is-active .el-radio-button__inner), :deep(.el-radio-button__original-radio:checked + .el-radio-button__inner) { background: #8965b1 !important; border-color: #8965b1 !important; box-shadow: -1px 0 0 0 #8965b1 !important; color: #fff !important; }

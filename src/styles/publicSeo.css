@@ -7,11 +7,12 @@
 .public-seo-document section { margin-top: 36px; scroll-margin-top: 28px; }
 .public-seo-kicker { color: #71519f; font-weight: 600; font-size: 14px; }
 .public-seo-lead { font-size: 18px; color: #606266; }
-.tutorial-start { padding: 24px; border: 1px solid #d8cce7; border-radius: 14px; background: #f8f5fc; }
+.tutorial-start { padding: 24px; border: var(--ks-line, 2px solid #291c15); border-radius: var(--ks-radius-lg, 20px); background: var(--ks-panel, #fff9f0); box-shadow: var(--ks-shadow-sm, 3px 3px 0 #291c15); }
 .tutorial-start-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-.tutorial-start-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 16px; }
-.public-seo-document .tutorial-start-links .tutorial-start-primary { background: #674796; color: #fff !important; border-radius: 8px; text-decoration: none; font-weight: 600; }
-.tutorial-start-primary:hover { background: #503573; }
+.tutorial-start-links a { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 16px; border: var(--ks-line, 2px solid #291c15); border-radius: var(--ks-radius-sm, 10px); background: white; text-decoration: none; justify-content: center; }
+.public-seo-document .tutorial-start-links .tutorial-start-primary { background: var(--ks-primary, #7c38f5); color: #fff !important; box-shadow: var(--ks-shadow-sm, 3px 3px 0 #291c15); text-decoration: none; font-weight: 600; }
+.public-seo-document .tutorial-start-links .tutorial-start-primary:hover { background: var(--ks-primary-hover, #6424c9); }
+@media (max-width: 540px) { .tutorial-start-links a { flex: 1 1 100%; } }
 .tutorial-start .tutorial-start-note { font-size: 14px; color: #595164; margin-bottom: 0; }
 .public-seo-document nav { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 28px 0; }
 .public-seo-document a { color: #674796; text-decoration: underline; text-underline-offset: 4px; }

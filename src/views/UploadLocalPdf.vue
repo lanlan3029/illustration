@@ -13,7 +13,7 @@
   multiple
   :limit="1" :show-file-list="true"
   :file-list="fileList">
-  <i class="el-icon-upload"></i>
+  <el-icon :size="32" color="var(--ks-primary)" aria-hidden="true"><UploadFilled /></el-icon>
   <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
   <template #tip>
     <div class="el-upload__tip">只能上传PDF文件，且不超过10M。</div>
@@ -47,7 +47,9 @@
 </template>
 
 <script>
+import { UploadFilled } from '@element-plus/icons-vue'
 export default {
+  components: { UploadFilled },
    data() {
       return {
         fileList: [],
@@ -75,22 +77,4 @@ export default {
 }
 </script>
 
-<style scoped>
-.container{
-    width:100vw;
-    height:90vh;
-    padding:2vw 20vw;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-.box{
-    width:60vw;
-}
-.box :deep(.el-input__inner) {
-    box-shadow:none;
-}
-.btn{
-  width:360px;
-}
-</style>
+<style scoped src="../styles/uploadForm.css"></style>

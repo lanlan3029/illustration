@@ -517,8 +517,8 @@
   },
   "common": {
     "search": "搜索",
-    "login": "登陆",
-    "logout": "退出登陆",
+    "login": "登录",
+    "logout": "退出登录",
     "upload": "上传",
     "books": "绘本",
     "tools": "工具",
@@ -1304,7 +1304,7 @@
     "featuredTitle": "精选网站",
     "badgeNew": "New",
     "loading": "加载中…",
-    "empty": "暂无推荐，管理员上传后会出现在这里",
+    "empty": "暂时还没有推荐网站",
     "loadFailed": "加载失败"
   },
   "blog": {
@@ -1312,7 +1312,7 @@
     "pageTitle": "博客",
     "pageDesc": "AI 插画与绘本创作，帮助你更好地使用 KidStory。",
     "loading": "加载中…",
-    "empty": "暂无文章，OpenSEO 同步后会出现在这里",
+    "empty": "暂时还没有文章",
     "loadFailed": "加载失败",
     "readMore": "阅读全文",
     "backToList": "← 返回博客"
