@@ -106,8 +106,7 @@
           </button>
         </div>
         <p>
-          固定机位 · {{ current?.scene ? '双图参考 · 4:3' : '沿用首帧比例' }} · 无声<br />图片会上传至
-          APIMart，保留 3 天。
+          固定机位 · {{ current?.scene ? '双图参考 · 4:3' : '沿用首帧比例' }} · 无声
         </p>
         <p v-if="ready && !enabled">视频生成尚未开放，仍可编辑动作。</p>
         <button class="primary" :disabled="!enabled || locked" @click="send([current])">
