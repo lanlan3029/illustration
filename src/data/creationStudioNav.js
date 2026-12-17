@@ -50,6 +50,10 @@ export const CREATION_SUB_NAV = {
       labelKey: 'nav.aiIllustration',
     },
     {
+      routeName: 'StoryVideo',
+      labelKey: 'nav.storyVideo',
+    },
+    {
       routeName: 'multi-character-scene',
       labelKey: 'creationStudio.multiCharacterScene',
     },
@@ -93,6 +97,7 @@ export const ROUTE_DOMAIN_MAP = {
   'create-group-images': 'character',
   'multi-character-scene': 'illustration',
   AIPicture: 'illustration',
+  StoryVideo: 'illustration',
   'my-illustrations': 'illustration',
   editorpro: 'illustration',
   'create-layout-illustration': 'illustration',

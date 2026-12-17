@@ -407,6 +407,7 @@
                         @error="handleImageError"
                     />
                     <div class="result-actions result-actions--compact">
+                        <button type="button" class="result-btn ghost" @click="animateIllustration">{{ $t('nav.storyVideo') }}</button>
                         <button type="button" class="result-btn ghost" @click="openInpaintDialog">
                             <span>{{ $t('aibooks.inpaintTitle') }}</span>
                         </button>
@@ -2009,6 +2010,12 @@ export default {
             }
         },
 
+        async animateIllustration() {
+            if (!this.generatedImageUrl) return
+            const { setVideoFrame } = await import('@/utils/videoFrame')
+            setVideoFrame(this.generatedImageUrl)
+            this.$router.push({ name: 'StoryVideo' })
+        },
         async downloadIllustration() {
             if (!this.generatedImageUrl) {
                 ElMessage.warning({ message: '图片尚未生成，请稍候', offset: 200 })
