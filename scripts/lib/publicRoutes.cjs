@@ -15,12 +15,19 @@ function appRoutePatterns(source = fs.readFileSync(path.join(__dirname, '../../s
       const value = fields.path?.value
       if (typeof value !== 'string' || value.includes('pathMatch')) continue
       const full = value.startsWith('/') ? value : `${parent.replace(/\/$/, '')}/${value}`
-      const segments = full.replace(/\/$/, '').split('/').filter(Boolean)
-      const pattern = segments.map(segment => {
-        if (segment.startsWith(':')) return segment.endsWith('?') ? '(?:/[^/]+)?' : '/[^/]+'
-        return '/' + segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-      }).join('')
-      patterns.push(`^${pattern || '/'}${pattern ? '/?' : ''}$`)
+      const paths = [full]
+      const alias = fields.alias?.value
+      if (typeof alias === 'string' && !alias.includes('pathMatch')) {
+        paths.push(alias.startsWith('/') ? alias : parent.replace(/\/$/, '') + '/' + alias)
+      }
+      for (const routePath of paths) {
+        const segments = routePath.replace(/\/$/, '').split('/').filter(Boolean)
+        const pattern = segments.map(segment => {
+          if (segment.startsWith(':')) return segment.endsWith('?') ? '(?:/[^/]+)?' : '/[^/]+'
+          return '/' + segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        }).join('')
+        patterns.push(`^${pattern || '/'}${pattern ? '/?' : ''}$`)
+      }
       if (fields.children?.type === 'ArrayExpression') walk(fields.children, full)
     }
   }
