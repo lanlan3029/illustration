@@ -177,6 +177,7 @@
              
 
               <div class="card-actions">
+                <el-button size="small" @click.stop="toStoryboard(item)">{{ $t('nav.storyVideo') }}</el-button>
                 <el-button size="small" type="primary" @click.stop="goEdition(item)">{{ $t('myHomePage.edit') }}</el-button>
                 <el-button
                   size="small"
@@ -399,6 +400,14 @@ MyCollectionIll,MyCollectionBook,MyAttention,MyFans,CloseBold,Delete
     },
   },
   methods: {
+    async toStoryboard(item) {
+      const { setVideoFrame } = await import('@/utils/videoFrame')
+      const { materialImageUrl } = await import('@/utils/editorPro/materialLibrary')
+      const url = materialImageUrl(item)
+      if (!url) return ElMessage.error('未找到插画原图')
+      setVideoFrame(url)
+      this.$router.push({ name: 'StoryVideo' })
+    },
     getBookSource,
     changeBookSource(source) {
       if (source === this.bookSourceFilter) return

@@ -340,10 +340,17 @@ const routes = [{
                 meta: { creationDomain: 'character', requiresAuth: true },
             },
             {
-                path: 'illustration/video',
+                path: 'animation/scenes',
+                name: 'MyScenes',
+                component: () => import('../views/MyScenes.vue'),
+                meta: { creationDomain: 'animation', requiresAuth: true },
+            },
+            {
+                path: 'animation/storyboard',
+                alias: 'illustration/video',
                 name: 'StoryVideo',
                 component: () => import('../views/StoryVideo.vue'),
-                meta: { creationDomain: 'illustration', requiresAuth: true },
+                meta: { creationDomain: 'animation', requiresAuth: true },
             },
             {
                 path: 'illustration/ai',

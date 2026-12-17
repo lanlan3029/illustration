@@ -4,6 +4,7 @@
 export const CREATION_DOMAIN_ICONS = {
   character: require('@/assets/lefticon/user set-line.svg'),
   illustration: require('@/assets/lefticon/picture.svg'),
+  animation: require('@/assets/lefticon/animation.svg'),
   book: require('@/assets/lefticon/books.svg'),
 };
 
@@ -26,9 +27,11 @@ export const CREATION_DOMAINS = [
     defaultRoute: 'AIbooks',
     iconSrc: CREATION_DOMAIN_ICONS.book,
   },
+  { key: 'animation', labelKey: 'creationStudio.domainAnimation', defaultRoute: 'StoryVideo', iconSrc: CREATION_DOMAIN_ICONS.animation },
 ];
 
 export const CREATION_SUB_NAV = {
+  animation: [{ routeName: 'StoryVideo', labelKey: 'nav.storyVideo' }, { routeName: 'MyScenes', labelKey: 'creationStudio.myScenes' }],
   character: [
     {
       routeName: 'character-studio',
@@ -48,10 +51,6 @@ export const CREATION_SUB_NAV = {
     {
       routeName: 'AIPicture',
       labelKey: 'nav.aiIllustration',
-    },
-    {
-      routeName: 'StoryVideo',
-      labelKey: 'nav.storyVideo',
     },
     {
       routeName: 'multi-character-scene',
@@ -97,7 +96,8 @@ export const ROUTE_DOMAIN_MAP = {
   'create-group-images': 'character',
   'multi-character-scene': 'illustration',
   AIPicture: 'illustration',
-  StoryVideo: 'illustration',
+  StoryVideo: 'animation',
+  MyScenes: 'animation',
   'my-illustrations': 'illustration',
   editorpro: 'illustration',
   'create-layout-illustration': 'illustration',
