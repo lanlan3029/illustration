@@ -528,7 +528,8 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue'
+import { rabbitCardStyle } from '@/data/rabbitCardStyle'
+import { computed, ref, onMounted } from 'vue'
 import { originalImageExtension } from '@/utils/illustrationDownload'
 import { fetchGenerationHistory } from '@/utils/generationHistoryApi'
 import lazyStyleImage from '@/directives/lazyStyleImage'
@@ -580,7 +581,7 @@ import {
 // These server-side Christmas styles use their preview as a style-only reference.
 const CHRISTMAS_STYLE_IDS = new Set(Array.from({ length: 13 }, (_, i) => 2078 + i))
 const isMigratedChristmasScene = (style) => Number(style?.id) >= 3002 && Number(style?.id) <= 3127
-const isChristmasReferenceStyle = (style) => Boolean(style && (CHRISTMAS_STYLE_IDS.has(Number(style.id)) || isMigratedChristmasScene(style)))
+const isAutoReferenceStyle = (style) => Boolean(style && (style.autoReference || CHRISTMAS_STYLE_IDS.has(Number(style.id)) || isMigratedChristmasScene(style)))
 
 export default {
     directives: { lazyStyleImage },
@@ -588,7 +589,8 @@ export default {
     components: { ElImageViewer, AibooksInpaintDialog },
     setup() {
         const { locale } = useI18n()
-        const { styles, loading: stylesLoading } = useIllustrationStyles()
+        const { styles: catalog, loading: stylesLoading } = useIllustrationStyles()
+        const styles = computed(() => [rabbitCardStyle(locale.value), ...catalog.value])
         const supportsWebP = ref(false)
 
         onMounted(async () => {
@@ -638,7 +640,7 @@ export default {
             handrawAutoReferenceIndex: -1,
             handrawStyleReferenceLoading: false,
             styleReferenceRequestId: 0,
-            christmasReferenceRemoved: false,
+            autoReferenceRemoved: false,
 
             generating: false,
             generatedImageUrl: null,
@@ -816,7 +818,8 @@ export default {
             const style = this.selectedStyle
             // 小黑 / 纸刊：服务端扩写拼 prompt，前端只交用户补充
             if (this.isXiaoheiStyle(style) || this.isPaperPosterStyle(style) || this.isPhotoEditorialStyle(style)) return prompt
-            if (this.handrawStyleReferenceActive || (isChristmasReferenceStyle(style) && !isMigratedChristmasScene(style) && this.handrawAutoReferenceIndex >= 0)) {
+            const isolateStyle = isAutoReferenceStyle(style) && !style.autoReference && !isMigratedChristmasScene(style)
+            if (this.handrawStyleReferenceActive || (isolateStyle && this.handrawAutoReferenceIndex >= 0)) {
                 const loc = this.$i18n?.locale === 'en' ? 'en' : 'zh'
                 prompt = appendHandrawReferenceIsolation(prompt, loc)
             }
@@ -1217,12 +1220,12 @@ export default {
         },
         async syncHandrawStyleReference(style) {
             this.removeHandrawAutoReference()
-            const christmas = isChristmasReferenceStyle(style)
-            if (!style || (!christmas && (!isHandrawLibStyle(style) || !this.handrawStyleReferenceAuto)) || (christmas && this.christmasReferenceRemoved)) {
+            const autoReference = isAutoReferenceStyle(style)
+            if (!style || (!autoReference && (!isHandrawLibStyle(style) || !this.handrawStyleReferenceAuto)) || (autoReference && this.autoReferenceRemoved)) {
                 return
             }
             if (this.referenceImageUrls.length >= 10) {
-                if (christmas) ElMessage.warning({ message: '参考图已满，请移除一张后重新选择风格', offset: 200 })
+                if (autoReference) ElMessage.warning({ message: '参考图已满，请移除一张后重新选择风格', offset: 200 })
                 return
             }
             const requestId = this.styleReferenceRequestId
@@ -1241,7 +1244,7 @@ export default {
                 this.handrawAutoReferenceIndex = 0
             } catch (err) {
                 console.warn('[AIpicture] style reference load failed', err)
-                if (christmas && requestId === this.styleReferenceRequestId) {
+                if (autoReference && requestId === this.styleReferenceRequestId) {
                     ElMessage.error({ message: '风格参考图加载失败，请重新选择该风格', offset: 200 })
                 }
             } finally {
@@ -1257,7 +1260,7 @@ export default {
             }
         },
         async selectStyle(styleId) {
-            this.christmasReferenceRemoved = false
+            this.autoReferenceRemoved = false
             this.selectedStyleId = styleId
             const style = this.styles.find(s => s.id === styleId)
             if (style) {
@@ -1448,8 +1451,8 @@ export default {
             if (index === this.handrawAutoReferenceIndex) {
                 this.styleReferenceRequestId += 1
                 this.handrawAutoReferenceIndex = -1
-                if (isChristmasReferenceStyle(this.selectedStyle)) {
-                    this.christmasReferenceRemoved = true
+                if (isAutoReferenceStyle(this.selectedStyle)) {
+                    this.autoReferenceRemoved = true
                 } else {
                     this.handrawStyleReferenceAuto = false
                     writeHandrawStyleReferenceAutoPreference(false)
@@ -1650,7 +1653,7 @@ export default {
                 ElMessage.warning({ message: this.$t('aiPicture.needPrompt') || '请先描述你想要的画面', offset: 200 })
                 return
             }
-            if ((isChristmasReferenceStyle(this.selectedStyle)) && !this.christmasReferenceRemoved) {
+            if ((isAutoReferenceStyle(this.selectedStyle)) && !this.autoReferenceRemoved) {
                 if (this.handrawStyleReferenceLoading) {
                     ElMessage.warning({ message: '风格参考图正在加载，请稍候', offset: 200 })
                     return

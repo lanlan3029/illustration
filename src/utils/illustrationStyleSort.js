@@ -3,6 +3,7 @@ export const FEATURED_STYLE_ID_MIN = 1
 export const FEATURED_STYLE_ID_MAX = 37
 
 export function isFeaturedIllustrationStyle(style) {
+  if (style?.featured === true) return true
   const id = Number(style?.id)
   return Number.isFinite(id) && id >= FEATURED_STYLE_ID_MIN && id <= FEATURED_STYLE_ID_MAX
 }
