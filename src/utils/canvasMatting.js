@@ -216,6 +216,26 @@ export function mattingSolidBackground(image, bgColor, options = {}) {
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const { data, width, height } = imageData;
 
+  if (options.detectNewYearBackground) {
+    // Older illustrations have white margins. Only remove white connected to the perimeter.
+    let white = 0;
+    let transparent = 0;
+    const sample = (x, y) => {
+      const i = (y * width + x) * 4;
+      if (data[i + 3] < 16) transparent++;
+      else if (isNearWhite(data[i], data[i + 1], data[i + 2])) white++;
+    };
+    for (let i = 0; i < 16; i++) {
+      const x = Math.floor(i * width / 16);
+      const y = Math.floor(i * height / 16);
+      sample(x, 0);
+      sample(x, height - 1);
+      sample(0, y);
+      sample(width - 1, y);
+    }
+    if (transparent >= 48) return options.skipTransparent ? null : canvas;
+    if (white >= 48) return mattingWhiteBackground(image, { sticker: false, floodFromEdges: true });
+  }
   if (options.reservedBackground) {
     applyChromaKey(data, width, height, bgColor, { ...options, colorTolerance: maxDistance });
   } else {

@@ -3255,10 +3255,10 @@
     "loginWall": "登录查看年味收集墙",
     "wallEmpty": "来画下第一件过年趣事吧！",
     "wallError": "年味收集墙暂时无法加载，请稍后刷新。",
-    "pageTitle": "2027，年味在哪里？",
+    "pageTitle": "年味在哪里？",
     "formGuide": "你觉得过年最有趣的事情是什么？",
     "traditionsLabel": "看年俗，找灵感",
-    "galleryLabel": "大家的年味",
+    "galleryLabel": "记忆中的年味",
     "galleryCount": "已收集 {count} 段",
     "memoryLetter": "一段年味故事",
     "memoryImage": "春节活动插画",
@@ -3312,7 +3312,7 @@
         "text": "今年过年，我最想把福气送给"
       }
     ],
-    "share": "画出我的年味",
+    "share": "生成插画",
     "sharing": "正在画你的春节故事…",
     "formShortcut": "⌘/Ctrl + Enter 生成插画",
     "publicStoryHint": "生成后，故事和插画将公开展示在年味收集墙上。",
@@ -3320,7 +3320,7 @@
     "scenePlaceholders": [
       "比如，奶奶教我包饺子，我把面团捏成了小兔子。"
     ],
-    "communityLive": "大家的年味",
+    "communityLive": "记忆中的年味",
     "communityTime": "已收集 {count} 幅插画 · {time}",
     "pleaseLogin": "请先登录后再生成插画",
     "sceneRequired": "写一件过年趣事吧",

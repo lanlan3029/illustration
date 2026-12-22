@@ -11,6 +11,7 @@
             variant="hero"
             :picture-type="pictureType"
             :decorations="festiveDecorations"
+            :prepare-image="prepareCutout"
             :use-local-crowd="false"
             :scene-aspect="1"
             :highlight-id="highlightPictureId"
@@ -323,6 +324,15 @@ export default {
       this.$store.commit('showMask')
       return false
     },
+    async prepareCutout(url, skipTransparent = true) {
+      const canvas = await matChildhoodCutoutFromUrl(url, CHILDHOOD_MATTING_BG, {
+        http: this.$http,
+        apiBaseUrl: this.apiBaseUrl,
+        detectNewYearBackground: true,
+        skipTransparent,
+      })
+      return canvas ? canvasToDataUrl(canvas) : url
+    },
     async shareMoment() {
       if (!this.generatedPrompt) {
         ElMessage.warning(this.$t('nationalDayMoments.sceneRequired'))
@@ -358,11 +368,7 @@ export default {
         const result = responseData.message
         const sourceUrl = resolveGenerationImageUrl(result, this.apiBaseUrl)
         if (!sourceUrl) throw new Error('no image url')
-        const cutout = await matChildhoodCutoutFromUrl(sourceUrl, CHILDHOOD_MATTING_BG, {
-          http: this.$http,
-          apiBaseUrl: this.apiBaseUrl,
-        })
-        const imageUrl = canvasToDataUrl(cutout)
+        const imageUrl = await this.prepareCutout(sourceUrl, false)
         this.showTraditions = false
         await this.$nextTick()
 

@@ -178,6 +178,7 @@ export default {
       type: String,
       default: '',
     },
+    prepareImage: { type: Function, default: null },
     decorations: { type: Array, default: null },
     pictureType: {
       type: String,
@@ -201,6 +202,7 @@ export default {
       people: [],
       ready: false,
       bootError: '',
+      stopPreparing: false,
       stageHeight: 420,
       isShortStage: false,
       positions: {},
@@ -258,6 +260,7 @@ export default {
     })
   },
   beforeUnmount() {
+    this.stopPreparing = true
     window.removeEventListener('resize', this.handleResize)
     this.resizeObserver?.disconnect()
     clearTimeout(this.resizeTimer)
@@ -428,6 +431,7 @@ export default {
         }))
         : []
       this.people = [...seedPeople, ...userPeople]
+      if (this.prepareImage) this.prepareStoredImages(this.people)
       this.warmPeople(this.people)
       this.$nextTick(() => {
         this.relayout()
@@ -442,6 +446,22 @@ export default {
       })
     },
 
+    async prepareStoredImages(people) {
+      for (const person of people) {
+        if (this.stopPreparing) return
+        const url = person.imageUrl
+        if (!url || url.startsWith('data:')) continue
+        try {
+          const prepared = await this.prepareImage(url)
+          if (prepared !== url && !this.stopPreparing && person.imageUrl === url) {
+            person.imageUrl = prepared
+            this.emitCount()
+          }
+        } catch (err) {
+          console.warn('[Gallery] Could not prepare illustration', err)
+        }
+      }
+    },
     warmPeople(list) {
       list.forEach((person) => {
         this.warmImage(person.imageUrl)
@@ -860,16 +880,12 @@ export default {
 }
 .scene-gallery--square .scene-gallery__item {
   aspect-ratio: 1 / 1;
-  overflow: hidden;
-  border-radius: 22px;
-  background: #f6f1e6;
 }
 .scene-gallery--square .scene-gallery__img {
   position: absolute;
   inset: 0;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center center;
-  border-radius: 22px;
 }
 .scene-gallery__item:focus-visible { outline: 2px solid var(--gallery-accent); outline-offset: 5px; border-radius: 8px; }
 .scene-gallery--hero .scene-gallery__wrap { scrollbar-width: thin; scrollbar-color: #c9cfc5 transparent; }
