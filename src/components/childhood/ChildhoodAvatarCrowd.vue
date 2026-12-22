@@ -68,7 +68,7 @@
             'scene-gallery__item--text': !person.imageUrl,
           }"
           :style="{ ...itemStyle(person), '--arrival-delay': `${Math.min(index, 16) * 35}ms` }"
-          :aria-label="person.note || $t('childhoodMoments.crowdPerson')"
+          :aria-label="person.editorial ? $t('nationalDayMoments.example') + ' ' + person.note : person.note || $t('childhoodMoments.crowdPerson')"
           @click.stop="toggleTip(person.id)"
           @mouseenter="openTip(person.id)"
           @mouseleave="closeTip(person.id)"
@@ -86,13 +86,16 @@
           <div v-else class="scene-gallery__text-chip">
             {{ person.note ? person.note.slice(0, 2) : '…' }}
           </div>
+          <span v-if="person.editorial" class="editorial-label">
+            <img :src="person.avatarUrl" alt="" />{{ $t('nationalDayMoments.example') }}
+          </span>
         </button>
         </div>
       </div>
     </div>
 
     <div v-if="tipPerson" :key="tipPerson.id" v-position-tip class="scene-gallery__tip" aria-hidden="true">
-      {{ tipPerson.note || $t('childhoodMoments.crowdNoNote') }}
+      {{ tipPerson.editorial ? tipPerson.note.split('\n')[0] : tipPerson.note || $t('childhoodMoments.crowdNoNote') }}
     </div>
   </div>
 </template>
@@ -396,7 +399,7 @@ export default {
 
     async loadInitialPeople(options = {}) {
       const locals = this.localSeedPeople()
-      const knownNotes = new Set(locals.map((person) => String(person.note || '').replace(/\s+/g, '')))
+      const knownNotes = new Set(locals.filter(person => !person.editorial).map((person) => String(person.note || '').replace(/\s+/g, '')))
       let seedPeople = []
       try {
         const list = await fetchPictureScenes(
@@ -450,7 +453,7 @@ export default {
       for (const person of people) {
         if (this.stopPreparing) return
         const url = person.imageUrl
-        if (!url || url.startsWith('data:')) continue
+        if (person.editorial || !url || url.startsWith('data:')) continue
         try {
           const prepared = await this.prepareImage(url)
           if (prepared !== url && !this.stopPreparing && person.imageUrl === url) {
@@ -836,6 +839,12 @@ export default {
   font-weight: 600;
 }
 
+.editorial-label {
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;
+  gap:4px;white-space:nowrap;padding:2px 7px 2px 2px;background:#fffaf0;border-radius:18px;
+  color:#91412d;font:11px/1.3 sans-serif;
+}
+.editorial-label img {width:22px;height:22px;border-radius:50%;background:#ffe3bc;}
 .scene-gallery__tip {
   position: absolute;
   left: 0;
