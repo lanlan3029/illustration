@@ -62,7 +62,7 @@ export default {
       const objectUrls = []
       try {
         const heroSrc = await this.toDrawable(memory.imageUrl, objectUrls)
-        const poster = await drawNationalDaySharePoster({ heroSrc, story: memory.note })
+        const poster = await drawNationalDaySharePoster({ heroSrc, story: memory.postcardNote || memory.note })
         if (version === this.renderVersion) this.poster = poster
       } catch (error) {
         console.warn('[NationalDayPostcard] render failed', error)

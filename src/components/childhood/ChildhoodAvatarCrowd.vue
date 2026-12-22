@@ -86,9 +86,6 @@
           <div v-else class="scene-gallery__text-chip">
             {{ person.note ? person.note.slice(0, 2) : '…' }}
           </div>
-          <span v-if="person.editorial" class="editorial-label">
-            <img :src="person.avatarUrl" alt="" />{{ $t('nationalDayMoments.example') }}
-          </span>
         </button>
         </div>
       </div>
@@ -839,12 +836,6 @@ export default {
   font-weight: 600;
 }
 
-.editorial-label {
-  position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;
-  gap:4px;white-space:nowrap;padding:2px 7px 2px 2px;background:#fffaf0;border-radius:18px;
-  color:#91412d;font:11px/1.3 sans-serif;
-}
-.editorial-label img {width:22px;height:22px;border-radius:50%;background:#ffe3bc;}
 .scene-gallery__tip {
   position: absolute;
   left: 0;

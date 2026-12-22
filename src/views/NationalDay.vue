@@ -118,12 +118,6 @@
       <h2>{{ $t('nationalDayMoments.galleryLabel') }}</h2>
       <button type="button" class="open-card" @click="$store.commit('showMask')">{{ $t('nationalDayMoments.loginWall') }}</button>
     </section>
-    <el-dialog v-model="exampleOpen" width="min(440px, 92vw)" :title="$t('nationalDayMoments.example')" destroy-on-close>
-      <article v-if="example" class="example-story">
-        <img :src="example.imageUrl" alt="" />
-        <p>{{ example.note }}</p>
-      </article>
-    </el-dialog>
     <NationalDayPostcard
       v-model="postcardOpen"
       :memory="activeMemory"
@@ -133,7 +127,7 @@
 
 <script>
 import { newYearStories } from '@/data/newYearStories'
-import { ElDialog, ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { mapState } from 'vuex'
 import ChildhoodAvatarCrowd from '@/components/childhood/ChildhoodAvatarCrowd.vue'
 import NationalDayPostcard from '@/components/national-day/NationalDayPostcard.vue'
@@ -164,12 +158,10 @@ import {
 
 export default {
   name: 'NationalDay',
-  components: { ElDialog, ChildhoodAvatarCrowd, NationalDayPostcard },
+  components: { ChildhoodAvatarCrowd, NationalDayPostcard },
   data() {
     return {
       newYearStories,
-      exampleOpen: false,
-      example: null,
       subjectScene: '',
       selectedMemory: null,
       memories: [],
@@ -280,19 +272,15 @@ export default {
       this.$el.querySelector('#newyear-wall')?.scrollIntoView({ behavior: 'smooth' })
     },
     selectMemory(memory) {
-      if (memory.editorial) {
-        this.example = memory
-        this.exampleOpen = true
-        return
-      }
       this.selectedMemory = memory
       this.postcardOpen = true
     },
     onCrowdUpdate(payload) {
       const illustrations = (payload?.memories || []).filter(person => person.imageUrl)
-      this.memories = illustrations.filter(person => !person.editorial)
+      this.memories = illustrations
       this.sceneCount = illustrations.length
-      this.sceneAvatars = this.memories.concat(illustrations.filter(person => person.editorial))
+      this.sceneAvatars = illustrations.slice()
+        .sort((a, b) => Number(!!a.editorial) - Number(!!b.editorial))
         .slice(0, 6)
         .map(person => person.avatarUrl || person.imageUrl)
       this.memoriesReady = true
@@ -700,8 +688,6 @@ export default {
 .moment-panel__stats-live {font-size:15px;}
 .open-card {margin:0 auto 16px; background:white; border:0; border-radius:24px; padding:10px 18px; color:#bd332a; cursor:pointer;}
 .login-link { display:block; margin:8px auto 0; padding:6px; background:none; border:0; color:#fff; text-decoration:underline; text-underline-offset:4px; font:inherit; cursor:pointer; }
-.example-story img {display:block;width:min(190px,45vw);margin:0 auto;}
-.example-story p {white-space:pre-line;line-height:1.8;font-size:16px;color:#602f22;}
 .wall-login {padding:26px;text-align:center;}
 .wall-login .open-card {background:#ffeae6;margin:12px;}
 .wall {display:flex;width:100%;height:var(--moment-stage-height);min-height:440px;scroll-margin-top:60px;}
