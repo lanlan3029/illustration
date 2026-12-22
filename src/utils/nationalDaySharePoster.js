@@ -1,11 +1,8 @@
 import QRCodeStyling from 'qr-code-styling'
 import { dataUrlToBlob, loadImage } from '@/utils/lassoCrop'
-import { formatPostcardDate, wrapPostcardText } from '@/utils/childhoodSharePoster'
-
-const PAPER = '#fff8f2'
-const INK = '#4a2c28'
+const PAPER = '#fff3da'
+const INK = '#47291f'
 const SERIF = '"Songti SC", "STSong", "SimSun", serif'
-const SANS = '"PingFang SC", "Microsoft YaHei", sans-serif'
 
 function canvasOf(w, h) {
   const canvas = document.createElement('canvas')
@@ -26,73 +23,74 @@ async function readImage(src) {
   }
 }
 
-function roundRect(ctx, x, y, w, h, r) {
-  const radius = Math.min(r, w / 2, h / 2)
+function paintStamp(ctx) {
+  ctx.fillStyle = '#b5291d'
+  ctx.fillRect(0, 0, 1080, 1440)
+  ctx.fillStyle = PAPER
   ctx.beginPath()
-  ctx.moveTo(x + radius, y)
-  ctx.arcTo(x + w, y, x + w, y + h, radius)
-  ctx.arcTo(x + w, y + h, x, y + h, radius)
-  ctx.arcTo(x, y + h, x, y, radius)
-  ctx.arcTo(x, y, x + w, y, radius)
-  ctx.closePath()
-}
-
-function paintBackdrop(ctx) {
-  const wash = ctx.createLinearGradient(0, 0, 0, 1440)
-  wash.addColorStop(0, '#fff8f3')
-  wash.addColorStop(0.55, '#fde8dc')
-  wash.addColorStop(1, '#f7d9cb')
-  ctx.fillStyle = wash
-  ctx.fillRect(0, 0, 1080, 1440)
-
-  const glow = ctx.createRadialGradient(920, 40, 20, 920, 160, 480)
-  glow.addColorStop(0, 'rgba(232, 184, 74, 0.22)')
-  glow.addColorStop(1, 'rgba(232, 184, 74, 0)')
-  ctx.fillStyle = glow
-  ctx.fillRect(0, 0, 1080, 1440)
-
-  ctx.strokeStyle = 'rgba(194, 59, 50, 0.22)'
-  ctx.lineWidth = 2
-  roundRect(ctx, 36, 36, 1008, 1368, 28)
-  ctx.stroke()
-  ctx.strokeStyle = 'rgba(232, 184, 74, 0.7)'
-  ctx.lineWidth = 1
-  roundRect(ctx, 48, 48, 984, 1344, 22)
-  ctx.stroke()
-}
-
-function coverRounded(ctx, image, x, y, size, radius) {
-  const scale = Math.max(size / image.width, size / image.height)
-  const w = image.width * scale
-  const h = image.height * scale
+  ctx.rect(78, 104, 924, 1232)
+  for (let i = 0; i < 28; i++) {
+    for (const x of [78, 1002]) {
+      ctx.moveTo(x + 12, 126 + i * 44)
+      ctx.arc(x, 126 + i * 44, 12, 0, Math.PI * 2)
+    }
+  }
+  for (let i = 0; i < 21; i++) {
+    for (const y of [104, 1336]) {
+      ctx.moveTo(112 + i * 44, y)
+      ctx.arc(100 + i * 44, y, 12, 0, Math.PI * 2)
+    }
+  }
   ctx.save()
-  roundRect(ctx, x, y, size, size, radius)
-  ctx.clip()
-  ctx.drawImage(image, x + (size - w) / 2, y + (size - h) / 2, w, h)
+  ctx.clip('evenodd')
+  ctx.fillRect(78, 104, 924, 1232)
   ctx.restore()
+  ctx.fillStyle = '#ffe6b7'
+  ctx.fillRect(126, 152, 828, 790)
+  ctx.fillStyle = '#c43121'
+  ctx.textAlign = 'center'
+  ctx.font = '68px Georgia, serif'
+  ctx.fillText('HAPPY NEW YEAR', 540, 250, 740)
+  // Stable paper grain across previews and downloads.
+  let seed = 2027
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  ctx.fillStyle = 'rgba(98,42,18,.06)'
+  for (let i = 0; i < 70000; i++) ctx.fillRect(random() * 1080, random() * 1440, 1.5, 1)
 }
 
-/** 新春分享明信片：圆角插画拼贴 + 故事 + 二维码 */
-export async function drawNationalDaySharePoster({ heroSrc, crowdSrcs = [], story = '', date = '', shareUrl, width = 1080 } = {}) {
-  if (!heroSrc || !shareUrl) throw new Error('缺少插画或分享链接')
-  const [hero, crowd] = await Promise.all([
-    readImage(heroSrc),
-    Promise.all([...new Set(crowdSrcs)].filter((src) => src !== heroSrc).slice(0, 4).map((src) => readImage(src).catch(() => null))),
-    document.fonts?.ready,
-  ])
+function paintStory(ctx, story) {
+  const text = Array.from((story || '').trim().replace(/\s+/g, ' ')).slice(0, 120)
+  ctx.textAlign = 'left'
+  ctx.fillStyle = INK
+  for (let size = 38; size >= 16; size--) {
+    ctx.font = size + 'px ' + SERIF
+    const lines = []
+    let line = ''
+    for (const char of text) {
+      if (ctx.measureText(line + char).width > 550 && line) {
+        const chars = Array.from(line)
+        const carry = /[，。！？、；：”）》]/.test(char) ? chars.pop() : ''
+        lines.push(chars.join(''))
+        line = carry
+      }
+      line += char
+    }
+    if (line) lines.push(line)
+    const leading = Math.round(size * 1.48)
+    if (lines.length * leading > 306 && size > 16) continue
+    if (lines.length > 1 && line.length < 3 && size > 25) continue
+    lines.forEach((row, i) => {
+      ctx.fillText(row, 398, 1128 + size * 0.34 + (i - (lines.length - 1) / 2) * leading, 550)
+    })
+    break
+  }
+}
 
-  const collage = canvasOf(820, 470)
-  const scene = collage.getContext('2d')
-  scene.fillStyle = '#f8e6d8'
-  scene.fillRect(0, 0, 820, 470)
-  const positions = [[36, 36], [604, 36], [36, 258], [604, 258]]
-  crowd.forEach((image, index) => {
-    if (image) coverRounded(scene, image, positions[index][0], positions[index][1], 176, 28)
-  })
-  coverRounded(scene, hero, 248, 55, 324, 36)
-
+export async function drawNationalDaySharePoster({ heroSrc, story = '', width = 1080 } = {}) {
+  if (!heroSrc) throw new Error('缺少插画')
+  const [hero] = await Promise.all([readImage(heroSrc), document.fonts?.ready])
   const qr = new QRCodeStyling({
-    width: 210, height: 210, type: 'canvas', data: shareUrl, margin: 16,
+    width: 210, height: 210, type: 'canvas', data: 'https://kidstory.cc/newyear', margin: 26,
     qrOptions: { errorCorrectionLevel: 'M' },
     dotsOptions: { color: '#6b2e28', type: 'square' },
     backgroundOptions: { color: PAPER },
@@ -105,64 +103,20 @@ export async function drawNationalDaySharePoster({ heroSrc, crowdSrcs = [], stor
   const canvas = canvasOf(width, Math.round(width * 4 / 3))
   const ctx = canvas.getContext('2d')
   ctx.scale(width / 1080, width / 1080)
-  paintBackdrop(ctx)
-
-  function paper(x, y, w, h) {
-    ctx.save()
-    ctx.shadowColor = 'rgba(120, 42, 32, 0.16)'
-    ctx.shadowBlur = 22
-    ctx.shadowOffsetY = 9
-    roundRect(ctx, x, y, w, h, 18)
-    ctx.fillStyle = PAPER
-    ctx.fill()
-    ctx.restore()
-  }
-  paper(100, 140, 880, 560)
-  ctx.save()
-  roundRect(ctx, 130, 166, 820, 470, 16)
-  ctx.clip()
-  ctx.drawImage(collage, 130, 166, 820, 470)
-  ctx.restore()
-  ctx.font = `15px ${SANS}`
-  ctx.textAlign = 'right'
-  ctx.fillStyle = '#c23b32'
-  ctx.fillText('SPRING FESTIVAL 2027', 941, 674)
-  ctx.textAlign = 'left'
-
-  paper(100, 734, 880, 556)
-  ctx.fillStyle = '#c23b32'
-  ctx.font = `italic 28px Georgia, ${SERIF}`
-  ctx.fillText('A little piece of home.', 150, 793)
-  ctx.font = `18px ${SANS}`
-  ctx.textAlign = 'right'
-  ctx.fillText('新春邮局 / KidStory', 929, 790)
-  ctx.textAlign = 'left'
-  ctx.fillStyle = INK
-  ctx.font = `30px ${SERIF}`
-  const { lines, truncated } = wrapPostcardText(ctx, story || '记忆里的年味。', 770, 5)
-  lines.forEach((line, i) => ctx.fillText(line, 150, 858 + i * 44))
-  ctx.strokeStyle = '#f0d2c4'
-  ctx.lineWidth = 1
-  for (let i = 0; i < 5; i++) {
-    ctx.beginPath(); ctx.moveTo(150, 872 + i * 44); ctx.lineTo(929, 872 + i * 44); ctx.stroke()
-  }
-  ctx.fillStyle = '#8a675f'
-  ctx.font = `18px ${SANS}`
-  ctx.fillText(truncated ? '扫描二维码，读完整故事，也写下你的年味。' : '你觉得过年最有趣的事情是什么？', 150, 1121)
-  ctx.fillStyle = INK
-  ctx.font = `23px Georgia, ${SERIF}`
-  ctx.fillText(formatPostcardDate(date) || '新春 · 值得记住的一天', 150, 1211)
-  ctx.font = `15px ${SANS}`
-  ctx.fillStyle = '#8a675f'
-  ctx.fillText('2027 春节 · 写下年味，生成一张插画', 150, 1245)
-  ctx.drawImage(qrImage, 777, 1080, 168, 168)
-  ctx.font = `16px ${SANS}`
-  ctx.textAlign = 'center'
-  ctx.fillStyle = INK
-  ctx.fillText('扫码写下你的年味', 861, 1270)
-  ctx.fillStyle = '#9b2c26'
-  ctx.font = `18px Georgia, ${SERIF}`
-  ctx.fillText('K I D S T O R Y   /   新 春 来 信', 540, 1372)
+  paintStamp(ctx)
+  const scale = Math.min(800 / hero.width, 682 / hero.height)
+  const w = hero.width * scale
+  const h = hero.height * scale
+  ctx.drawImage(hero, 540 - w / 2, 600 - h / 2, w, h)
+  ctx.drawImage(qrImage, 130, 978, 210, 210)
+  ctx.fillStyle = '#993322'
+  ctx.font = '25px Georgia, serif'
+  ctx.fillText('kidstory.cc', 235, 1210)
+  ctx.font = '20px Georgia, serif'
+  ctx.fillText('—  2027  —', 235, 1248)
+  ctx.fillStyle = '#dfbd90'
+  ctx.fillRect(362, 990, 1, 276)
+  paintStory(ctx, story)
   return canvas.toDataURL('image/png')
 }
 

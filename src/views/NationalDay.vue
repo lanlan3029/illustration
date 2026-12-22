@@ -59,6 +59,7 @@
             <textarea
               id="national-day-scene"
               v-model="subjectScene"
+              maxlength="120"
               class="moment-form__input"
               rows="4"
               :aria-label="$t('nationalDayMoments.formGuide')"
@@ -119,8 +120,6 @@
     <NationalDayPostcard
       v-model="postcardOpen"
       :memory="activeMemory"
-      :crowd-srcs="postcardCrowdUrls"
-
     />
   </div>
 </template>
@@ -225,12 +224,6 @@ export default {
     },
     generatedPrompt() {
       return buildNationalDayPrompt(this.subjectScene)
-    },
-    postcardCrowdUrls() {
-      return this.memories
-        .filter((memory) => memory.id !== this.activeMemory?.id)
-        .slice(0, 4)
-        .map((memory) => memory.imageUrl)
     },
     highlightPictureId() {
       return this.$route.query.mine || localStorage.getItem(MY_PICTURE_ID_KEY) || ''

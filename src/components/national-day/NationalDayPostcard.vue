@@ -10,16 +10,11 @@
         </div>
       </div>
       <div class="postcard-controls">
-        <p class="postcard-kicker">2027 NEW YEAR POST OFFICE</p>
-        <h2>{{ $t('nationalDayMoments.postcardHeading') }}</h2>
-        <p class="postcard-intro">{{ $t('nationalDayMoments.postcardIntro') }}</p>
         <button class="postcard-primary" type="button" :disabled="!poster || busy" @click="save">{{ $t('nationalDayMoments.savePostcard') }}</button>
-        <p class="postcard-hint">{{ $t('nationalDayMoments.savePostcardHint') }}</p>
         <label for="national-postcard-invitation">{{ $t('nationalDayMoments.invitationLabel') }}</label>
-        <textarea id="national-postcard-invitation" v-model="invitation" rows="6" />
+        <textarea id="national-postcard-invitation" v-model="invitation" rows="5" />
         <button class="postcard-secondary" type="button" @click="copy">{{ $t('nationalDayMoments.copyInvitation') }}</button>
         <p v-if="status" class="postcard-status" role="status">{{ status }}</p>
-        <p class="postcard-footnote">{{ $t('nationalDayMoments.postcardLinkHint') }}</p>
       </div>
     </div>
   </el-dialog>
@@ -30,7 +25,7 @@ import { ElDialog } from 'element-plus'
 import 'element-plus/es/components/dialog/style/css'
 import { downloadPostcard, drawNationalDaySharePoster } from '@/utils/nationalDaySharePoster'
 import { loadImageBlob } from '@/utils/canvasImageCompose'
-import { buildShareLink, buildShareTitle } from '@/utils/nationalDayMoments'
+import { buildShareLink } from '@/utils/nationalDayMoments'
 
 export default {
   name: 'NationalDayPostcard',
@@ -38,8 +33,6 @@ export default {
   props: {
     modelValue: Boolean,
     memory: { type: Object, default: null },
-    crowdSrcs: { type: Array, default: () => [] },
-    readyPoster: { type: String, default: '' },
   },
   emits: ['update:modelValue'],
   data: () => ({ poster: '', busy: false, error: '', invitation: '', status: '', renderVersion: 0 }),
@@ -51,7 +44,6 @@ export default {
   },
   watch: {
     modelValue(open) { if (open) this.render() },
-    readyPoster(value) { if (value && this.modelValue) this.poster = value },
   },
   beforeUnmount() { this.renderVersion += 1 },
   methods: {
@@ -66,26 +58,11 @@ export default {
       this.error = ''
       this.status = ''
       this.busy = true
-      this.invitation = `${buildShareTitle(memory.note)}\n\n${this.$t('nationalDayMoments.invitationText')}\n${url}`
-      if (this.readyPoster) {
-        this.poster = this.readyPoster
-        this.busy = false
-        return
-      }
+      this.invitation = [memory.note?.trim(), url].filter(Boolean).join('\n')
       const objectUrls = []
       try {
         const heroSrc = await this.toDrawable(memory.imageUrl, objectUrls)
-        const crowdSrcs = []
-        for (const src of this.crowdSrcs) {
-          try { crowdSrcs.push(await this.toDrawable(src, objectUrls)) } catch { /* skip one wall image */ }
-        }
-        const poster = await drawNationalDaySharePoster({
-          heroSrc,
-          crowdSrcs,
-          story: memory.note,
-          date: memory.createdAt,
-          shareUrl: url,
-        })
+        const poster = await drawNationalDaySharePoster({ heroSrc, story: memory.note })
         if (version === this.renderVersion) this.poster = poster
       } catch (error) {
         console.warn('[NationalDayPostcard] render failed', error)
@@ -129,18 +106,12 @@ export default {
 </style>
 <style scoped>
 .postcard-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 30px; align-items: center; color: #4a2c28; text-align: left; }
-.postcard-preview { background: #f8e6d8; min-height: 330px; display: grid; place-items: center; border-radius: 12px; }
+.postcard-preview { min-height: 330px; display: grid; place-items: center; border-radius: 12px; }
 .postcard-preview img { width: auto; max-width: 100%; max-height: calc(100dvh - 150px); height: auto; display: block; }
 .postcard-error { padding: 28px; text-align: center; }
 .postcard-controls { padding: 8px 8px 8px 0; }
-.postcard-kicker { font-size: 10px; letter-spacing: 2px; color: #c23b32; }
-.postcard-controls h2 { font-family: 'Songti SC', 'SimSun', serif; font-size: 28px; line-height: 1.6; margin: 16px 0; font-weight: 500; white-space: pre-line; }
-.postcard-intro, .postcard-hint, .postcard-footnote { line-height: 1.8; font-size: 13px; color: #8a675f; }
-.postcard-intro { margin-bottom: 24px; }
-.postcard-hint { font-size: 11px; margin: 8px 0 24px; }
-.postcard-footnote { font-size: 11px; margin: 16px 0 0; }
-.postcard-controls label { font-size: 12px; display: block; margin-bottom: 8px; }
-.postcard-controls textarea { box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #f0d2c4; border-radius: 6px; background: #fffdf8; padding: 12px; color: #4a2c28; font: inherit; font-size: 12px; line-height: 1.7; }
+.postcard-controls label { margin-top: 24px; font-size: 14px; display: block; margin-bottom: 8px; }
+.postcard-controls textarea { box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #f0d2c4; border-radius: 6px; background: #fffdf8; padding: 12px; color: #4a2c28; font: inherit; font-size: 14px; line-height: 1.7; }
 .postcard-primary, .postcard-secondary, .postcard-error button { width: 100%; border: 1px solid #c23b32; border-radius: 6px; padding: 12px; font: inherit; font-size: 14px; cursor: pointer; }
 .postcard-primary { background: #c23b32; color: #fff; }
 .postcard-secondary { background: transparent; color: #9b2c26; margin-top: 12px; }
@@ -151,6 +122,5 @@ button:focus-visible, textarea:focus-visible { outline: 2px solid #c23b32; outli
   .postcard-preview img { width: 100%; max-height: none; }
   .postcard-layout { grid-template-columns: 1fr; gap: 20px; }
   .postcard-controls { padding: 0 8px; }
-  .postcard-controls h2 { margin: 8px 0; font-size: 23px; }
 }
 </style>
