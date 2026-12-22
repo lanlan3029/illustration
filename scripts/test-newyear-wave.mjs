@@ -32,3 +32,24 @@ test('New arrivals preserve previous full rows, missing highlights use the defau
   const first = layoutNewYearWave(people.slice(0, 100), 900, 720, 'missing')
   assert.deepEqual(first.positions, layoutNewYearWave(people, 900, 720, '').positions.slice(0, 100))
 })
+
+test('Phone wall fits eight pictures without an inner scroll area or empty tail', () => {
+  for (const width of [300, 355, 390, 520]) {
+    for (const count of [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 500]) {
+      const list = people.slice(0, count)
+      for (const id of ['', list[0].id, list[count - 1].id]) {
+        const { positions, height } = layoutNewYearWave(list, width, 720, id, true)
+        assert.equal(positions.length, count)
+        if (count === 8) assert.ok(height < width * 1.25)
+        assert.equal(Math.ceil(Math.max(...positions.map(p => p.top + p.height))) + 12, height)
+        for (const [i, a] of positions.entries()) {
+          assert.ok(a.left >= 0 && a.left + a.width <= width && a.top >= 0)
+          for (const b of positions.slice(i + 1, i + 16)) {
+            assert.ok(a.left + a.width <= b.left || b.left + b.width <= a.left ||
+              a.top + a.height <= b.top || b.top + b.height <= a.top, a.id + ' overlaps ' + b.id)
+          }
+        }
+      }
+    }
+  }
+})

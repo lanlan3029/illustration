@@ -98,6 +98,7 @@
                 v-for="(url, index) in sceneAvatars"
                 :key="`${url}-${index}`"
                 class="moment-panel__stats-avatar"
+                crossorigin="anonymous"
                 :src="url"
                 alt=""
                 decoding="async"
@@ -285,7 +286,8 @@ export default {
     async locateMine() {
       this.locateOverride = this.savedPictureId
       this.selectedMemory = this.memories.find(m => String(m.id) === this.savedPictureId)
-      await this.scrollToWall()
+      this.showTraditions = false
+      await this.$nextTick()
       this.$refs.crowdRef?.focusPersonById(this.savedPictureId)
     },
     async scrollToWall() {
@@ -293,7 +295,7 @@ export default {
       await this.$nextTick()
       if (window.matchMedia('(max-width: 850px)').matches) {
         const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-        this.$el.querySelector('#newyear-wall')?.scrollIntoView({ behavior, block: 'center' })
+        this.$el.querySelector('#newyear-wall')?.scrollIntoView({ behavior, block: 'start' })
       }
     },
     selectMemory(memory) {
@@ -307,9 +309,7 @@ export default {
       this.sceneAvatars = illustrations.filter(p => !p.editorial).concat(illustrations.filter(p => p.editorial))
         .slice(0, 6)
         .map(person => person.avatarUrl || person.imageUrl)
-      const firstLoad = !this.memoriesReady && illustrations.length
       this.memoriesReady = Boolean(illustrations.length || payload?.failed)
-      if (firstLoad && illustrations.some(m => String(m.id) === this.highlightPictureId)) this.scrollToWall()
     },
     startWriting() {
       this.$nextTick(() => {
@@ -334,10 +334,25 @@ export default {
       this.$store.commit('showMask')
       return false
     },
-    async prepareCutout(url, skipTransparent = true) {
+    async prepareCutout(url, skipTransparent = true, loadedImage = null) {
+      if (loadedImage) {
+        const probe = document.createElement('canvas')
+        probe.width = probe.height = 32
+        const ctx = probe.getContext('2d')
+        ctx.drawImage(loadedImage, 0, 0, 32, 32)
+        const pixels = ctx.getImageData(0, 0, 32, 32).data
+        let clear = 0
+        for (let i = 0; i < 32; i++) {
+          for (const index of [i, 992 + i, i * 32, i * 32 + 31]) {
+            if (pixels[index * 4 + 3] < 16) clear++
+          }
+        }
+        if (clear >= 96) return url
+      }
       const canvas = await matChildhoodCutoutFromUrl(url, CHILDHOOD_MATTING_BG, {
         http: this.$http,
         apiBaseUrl: this.apiBaseUrl,
+        loadedImage,
         detectNewYearBackground: true,
         skipTransparent,
       })
@@ -420,10 +435,13 @@ export default {
           if (!record.description) record.description = sceneText
           pictureId = extractPictureId(record)
           const uploadedUrl = resolvePictureUrl(record)
+          const wallUrl = resolvePictureUrl(record, 'wall')
           if (uploadedUrl && !uploadedUrl.startsWith('data:')) storedUrl = uploadedUrl
           if (pictureId) {
             this.selectedMemory = {
               ...this.selectedMemory,
+              imageUrl: wallUrl || imageUrl,
+              postcardUrl: uploadedUrl,
               id: pictureId,
               createdAt: record.createdAt || createdAt,
             }
@@ -432,7 +450,7 @@ export default {
               anchorId: pictureId,
               replaceId: previewId,
               freshRecord: record,
-              freshImageUrl: imageUrl,
+              freshImageUrl: wallUrl || imageUrl,
             })
           }
         } catch (persistErr) {
@@ -453,7 +471,6 @@ export default {
         }
         if (pictureId) ElMessage.success(this.$t('nationalDayMoments.generateSuccess'))
         else ElMessage.warning(this.$t('nationalDayMoments.saveFailed'))
-        await this.scrollToWall()
         this.applyWeChatShare()
       } catch (err) {
         console.error('[NationalDay] shareMoment failed', err)
@@ -730,6 +747,7 @@ export default {
  .moment-panel__title::after {height:28px;}
  .moment-form__shortcut {display:none;}
  .memory-prompts button {padding:8px; font-size:14px;}
- .wall {height:65dvh;}
+ .wall {height:auto;min-height:0;max-width:520px;}
+ .moment-split__left {padding:18px 10px 24px;gap:6px;overflow-x:clip;}
 }
 </style>

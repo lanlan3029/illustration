@@ -60,7 +60,7 @@ export default {
       try {
         const poster = await drawChildhoodSharePoster({
           wall: document.querySelector('.moment-page')?.querySelector('.scene-gallery__canvas'),
-          heroSrc: memory.imageUrl,
+          heroSrc: memory.postcardUrl || memory.imageUrl,
           story: memory.note, date: memory.createdAt, shareUrl: url,
         })
         if (version === this.renderVersion) this.poster = poster

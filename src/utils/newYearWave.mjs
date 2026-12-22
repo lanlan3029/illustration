@@ -5,7 +5,54 @@ const opening = [
 ]
 const tilts = [-5, 3, -2, 5, -4, 2, 4]
 
-export function layoutNewYearWave(people, width, viewport, focusId) {
+// Phone pages scroll as a single document. Keep each cluster independent so a
+// newly featured picture only exchanges places with a neighbour in its cluster.
+function phoneClusters(people, width, focusId) {
+  const positions = []
+  const slots = [
+    [.17, .17], [.5, .215], [.83, .16],
+    [.17, .99], [.5, 1.04], [.83, 1.01],
+    [.24, .565], [.705, .605],
+  ]
+  for (let start = 0; start < people.length; start += 8) {
+    const group = people.slice(start, start + 8)
+    const focus = group.findIndex(p => String(p.id) === String(focusId))
+    const mirror = start % 16 !== 0
+    const centerSlot = group.length === 8 ? 7 : 6
+    for (let i = 0; i < group.length; i++) {
+      const featured = i === focus
+      let slot = i
+      if (featured) slot = centerSlot
+      else if (i === centerSlot && focus >= 0) slot = focus
+      let [x, y] = slots[slot]
+      if (group.length === 7 && slot === 6) { x = .5; y = .61 }
+      let ratio = .30
+      if (group.length <= 6) {
+        // A partial last group fills from the top without a missing middle row.
+        const row = Math.floor(i / 3)
+        const n = Math.min(3, group.length - row * 3)
+        const inRow = focus >= row * 3 && focus < row * 3 + n
+        if (n === 3 && inRow) ratio = .26
+        const gap = .035
+        const span = (n + (inRow ? .4 : 0)) * ratio + gap * (n - 1)
+        const before = inRow && i > focus ? .4 : 0
+        x = (1 - span) / 2 + (i % 3) * (ratio + gap) + ratio * (before + (featured ? .7 : .5))
+        y = .25 + row * .46 + (i % 3 === 1 ? .025 : -.01)
+      }
+      const size = width * ratio * (featured ? 1.4 : 1)
+      positions.push({
+        id: group[i].id, left: (mirror ? 1 - x : x) * width - size / 2,
+        top: (start / 8 * 1.24 + y) * width - size / 2,
+        width: size, height: size, rotate: featured ? 0 : tilts[(start + i) % tilts.length],
+      })
+    }
+  }
+  const bottom = positions.reduce((max, p) => Math.max(max, p.top + p.height), 0)
+  return { positions, height: Math.ceil(bottom + 12) }
+}
+
+export function layoutNewYearWave(people, width, viewport, focusId, pageFlow = false) {
+  if (pageFlow) return phoneClusters(people, width, focusId)
   const mobile = width < 520
   const positions = []
   const focus = people.findIndex(p => String(p.id) === String(focusId))

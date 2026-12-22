@@ -22,6 +22,7 @@ export const newYearStories = notes.map((note, index) => ({
   postcardNote: note.includes('\n')
     ? '春节回家，陪爸妈清清冰箱，看看厨具、粮油、饮水和药品，再一起检查家电和手机。忙完了，坐下来问问他们：“还有什么想让我帮忙的？”'
     : note,
-  imageUrl: '/images/newyear/story-' + (index + 1) + '.webp',
+  imageUrl: '/images/newyear/story-' + (index + 1) + '-384.webp',
+  postcardUrl: '/images/newyear/story-' + (index + 1) + '.webp?v=1024',
   avatarUrl: '/images/newyear/story-' + (index + 1) + '-avatar.webp',
 }))

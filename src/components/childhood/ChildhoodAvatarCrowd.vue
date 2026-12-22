@@ -3,6 +3,7 @@
     class="scene-gallery"
     :class="{
       'scene-gallery--focus': isExpanded,
+      'scene-gallery--wave': wave,
       'scene-gallery--hero': variant === 'hero',
       'scene-gallery--square': sceneAspect >= 0.98,
     }"
@@ -79,8 +80,14 @@
         >
           <img
             v-if="person.imageUrl"
+            :key="person.noCors ? 1 : 0"
             class="scene-gallery__img"
+            :loading="wave && person.id !== highlightId && person.id !== waveTarget ? 'lazy' : 'eager'"
+            :fetchpriority="wave && person.id === highlightId ? 'high' : 'auto'"
+            :crossorigin="wave && !person.noCors ? 'anonymous' : undefined"
             :src="person.imageUrl"
+            @load="prepareLoadedImage(person, $event.target)"
+            @error="retryImage(person)"
             alt=""
             decoding="async"
           />
@@ -346,11 +353,14 @@ export default {
       })
     },
 
+    usesPageFlow() {
+      return this.wave && window.matchMedia('(max-width: 850px)').matches
+    },
     handleResize() {
       clearTimeout(this.resizeTimer)
       this.resizeTimer = setTimeout(() => {
         this.relayout()
-        if (this.waveTarget) this.$nextTick(() => this.scrollToPerson(this.waveTarget, false))
+        if (this.waveTarget && !this.usesPageFlow()) this.$nextTick(() => this.scrollToPerson(this.waveTarget, false))
         if (this.focusPersonId) {
           this.scrollToPerson(this.focusPersonId, false)
         }
@@ -456,7 +466,6 @@ export default {
         seedPeople.push(...this.people.filter(p => !loaded.has(p.id)))
       }
       this.people = [...seedPeople, ...userPeople]
-      if (this.prepareImage) this.prepareStoredImages(this.people)
       this.warmPeople(this.people)
       this.$nextTick(() => {
         this.relayout()
@@ -471,25 +480,25 @@ export default {
       })
     },
 
-    async prepareStoredImages(people) {
-      const priority = people.find(person => person.id === this.highlightId)
-      const queue = priority ? [priority, ...people.filter(person => person !== priority)] : people
-      for (const person of queue) {
-        if (this.stopPreparing) return
-        const url = person.imageUrl
-        if (person.editorial || !url || url.startsWith('data:')) continue
-        try {
-          const prepared = await this.prepareImage(url)
-          if (prepared !== url && !this.stopPreparing && person.imageUrl === url) {
-            person.imageUrl = prepared
-            this.emitCount()
-          }
-        } catch (err) {
-          console.warn('[Gallery] Could not prepare illustration', err)
+    retryImage(person) {
+      if (!this.wave || person.noCors) return
+      person.noCors = true
+    },
+    async prepareLoadedImage(person, image) {
+      const url = person.imageUrl
+      if (!this.prepareImage || person.postcardUrl || person.editorial || !url || url.startsWith('data:')) return
+      try {
+        const prepared = await this.prepareImage(url, true, person.noCors ? null : image)
+        if (prepared !== url && !this.stopPreparing && person.imageUrl === url) {
+          person.imageUrl = prepared
+          this.emitCount()
         }
+      } catch (err) {
+        console.warn('[Gallery] Could not prepare illustration', err)
       }
     },
     warmPeople(list) {
+      if (this.wave) return
       list.forEach((person) => {
         this.warmImage(person.imageUrl)
       })
@@ -525,7 +534,7 @@ export default {
       const wrap = this.$refs.wrapRef
       const width = wrap?.clientWidth || 360
       const { height, positions } = this.wave
-        ? layoutNewYearWave(this.people, width, wrap?.clientHeight || 0, this.waveTarget)
+        ? layoutNewYearWave(this.people, width, wrap?.clientHeight || 0, this.waveTarget, this.usesPageFlow())
         : layoutGalleryScenes(this.people, width, { sceneAspect: this.sceneAspect })
       this.stageHeight = height
       this.stageWidth = width
@@ -558,6 +567,13 @@ export default {
       const wrap = this.$refs.wrapRef
       const pos = this.positions[id]
       if (!wrap || !pos) return
+      if (this.usesPageFlow()) {
+        const target = wrap.querySelector('.wave-target')
+        const wall = this.$el
+        const element = wall.offsetHeight < window.innerHeight - 140 ? wall : target
+        element?.scrollIntoView({ block: 'center', behavior: smooth && !this.prefersReducedMotion ? 'smooth' : 'auto' })
+        return
+      }
       const itemH = pos.height || pos.width * 0.82
       const centerY = pos.top + itemH * 0.5
       wrap.scrollTo({
@@ -756,6 +772,12 @@ export default {
   position: relative;
   width: 100%;
   min-height: 320px;
+}
+
+@media (max-width: 850px) {
+  .scene-gallery--wave .scene-gallery__wrap { flex: none; overflow: visible; }
+  .scene-gallery--wave .scene-gallery__canvas { min-height: 0; }
+  .scene-gallery--wave .gallery-title { margin-bottom: 8px; }
 }
 
 .scene-doodle {

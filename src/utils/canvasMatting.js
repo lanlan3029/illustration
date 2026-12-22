@@ -293,7 +293,7 @@ async function loadMattingImage(url, options = {}) {
 
 /** 童年场景：洋红底 → 透明 PNG canvas */
 export async function matChildhoodCutoutFromUrl(url, bgColor, options = {}) {
-  const image = await loadMattingImage(url, options);
+  const image = options.loadedImage || await loadMattingImage(url, options);
   return mattingSolidBackground(image, bgColor, {
     sticker: false,
     reservedBackground: true,

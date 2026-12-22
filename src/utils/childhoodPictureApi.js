@@ -47,10 +47,15 @@ function withCacheBust(url, item) {
   return url.includes('?') ? `${url}&v=${stamp}` : `${url}?v=${stamp}`
 }
 
-export function resolvePictureUrl(item) {
+// Moment records store [postcard, wall]. Single-file and unrelated records still use content[0].
+export function resolvePictureUrl(item, variant = 'postcard') {
   if (!item) return ''
   let content = item.content
-  if (Array.isArray(content)) content = content[0]
+  if (Array.isArray(content)) {
+    const pair = content.length === 2 && /-1024\.webp$/.test(content[0]) &&
+      content[1] === content[0].replace(/-1024\.webp$/, '-384.webp')
+    content = variant === 'wall' && pair ? content[1] : content[0]
+  }
   if (typeof content === 'string' && (content.startsWith('http://') || content.startsWith('https://'))) {
     return withCacheBust(content, item)
   }

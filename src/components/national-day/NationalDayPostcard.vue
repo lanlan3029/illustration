@@ -23,7 +23,7 @@
 <script>
 import { ElDialog } from 'element-plus'
 import 'element-plus/es/components/dialog/style/css'
-import { downloadPostcard, drawNationalDaySharePoster } from '@/utils/nationalDaySharePoster'
+import { downloadPostcard, drawNationalDaySharePoster, prepareStamp } from '@/utils/nationalDaySharePoster'
 import { loadImageBlob } from '@/utils/canvasImageCompose'
 import { buildShareLink } from '@/utils/nationalDayMoments'
 
@@ -45,7 +45,14 @@ export default {
   watch: {
     modelValue(open) { if (open) this.render() },
   },
-  beforeUnmount() { this.renderVersion += 1 },
+  mounted() {
+    this.prewarmTimer = setTimeout(() => prepareStamp().catch(() => {}), 800)
+  },
+  beforeUnmount() {
+    clearTimeout(this.prewarmTimer)
+    this.renderVersion += 1
+    if (this.lastCard) URL.revokeObjectURL(this.lastCard.url)
+  },
   methods: {
     reset() { this.renderVersion += 1; this.poster = ''; this.status = ''; this.busy = false },
     async render() {
@@ -59,28 +66,42 @@ export default {
       this.status = ''
       this.busy = true
       this.invitation = [memory.note?.trim(), url].filter(Boolean).join('\n')
-      const objectUrls = []
+      const src = memory.postcardUrl || memory.imageUrl
+      const story = memory.postcardNote || memory.note
+      if (this.lastCard?.src === src && this.lastCard.story === story) {
+        this.poster = this.lastCard.url
+        this.busy = false
+        return
+      }
       try {
-        const heroSrc = await this.toDrawable(memory.imageUrl, objectUrls)
-        const poster = await drawNationalDaySharePoster({ heroSrc, story: memory.postcardNote || memory.note })
-        if (version === this.renderVersion) this.poster = poster
+        const blob = await this.compose(src, story)
+        if (version !== this.renderVersion) return
+        if (this.lastCard) URL.revokeObjectURL(this.lastCard.url)
+        this.poster = URL.createObjectURL(blob)
+        this.lastCard = { src, story, url: this.poster }
       } catch (error) {
         console.warn('[NationalDayPostcard] render failed', error)
         if (version === this.renderVersion) this.error = this.$t('nationalDayMoments.postcardError')
       } finally {
-        objectUrls.forEach((objectUrl) => URL.revokeObjectURL(objectUrl))
         if (version === this.renderVersion) this.busy = false
       }
     },
-    async toDrawable(src, objectUrls) {
-      if (!src || src.startsWith('data:') || src.startsWith('blob:')) return src
+    async compose(src, story) {
+      try {
+        return await drawNationalDaySharePoster({ heroSrc: src, story })
+      } catch (error) {
+        if (!/^https?:/i.test(src)) throw error
+      }
       const blob = await loadImageBlob(src, {
         http: this.$http,
         apiBaseUrl: process.env.VUE_APP_API_BASE_URL || '',
       })
       const objectUrl = URL.createObjectURL(blob)
-      objectUrls.push(objectUrl)
-      return objectUrl
+      try {
+        return await drawNationalDaySharePoster({ heroSrc: objectUrl, story })
+      } finally {
+        URL.revokeObjectURL(objectUrl)
+      }
     },
     save() {
       if (!this.poster) return

@@ -447,13 +447,14 @@ export default {
           const pictureRecord = await this.saveChildhoodPicture(cutoutDataUrl, sceneText)
           const pictureId = extractPictureId(pictureRecord)
           const uploadedUrl = resolvePictureUrl(pictureRecord)
+          const wallUrl = resolvePictureUrl(pictureRecord, 'wall')
           this.generatedImageUrl = uploadedUrl || cutoutDataUrl
           this.safeStorageSet(STORAGE_KEY, this.generatedImageUrl)
 
           this.lastShareStory = sceneText
           this.lastPictureId = pictureId
           this.lastCreatedAt = pictureRecord.createdAt || new Date().toISOString()
-          this.selectedMemory = { id: pictureId, imageUrl: uploadedUrl || cutoutDataUrl, note: sceneText, createdAt: this.lastCreatedAt }
+          this.selectedMemory = { id: pictureId, imageUrl: wallUrl || cutoutDataUrl, postcardUrl: uploadedUrl, note: sceneText, createdAt: this.lastCreatedAt }
           this.sharePosterUrl = ''
           this.safeStorageSet(SHARE_POSTER_URL_KEY, '')
           this.safeStorageSet(SHARE_STORY_KEY, sceneText)
@@ -461,11 +462,10 @@ export default {
             this.safeStorageSet(MY_PICTURE_ID_KEY, pictureId)
           }
 
-          // 先展示已抠图的本地 PNG，列表与分享海报失败不应阻断 gallery。
           await this.$refs.crowdRef?.refreshScenes({
             anchorId: pictureId,
             freshRecord: pictureRecord,
-            freshImageUrl: cutoutDataUrl,
+            freshImageUrl: wallUrl || cutoutDataUrl,
           })
 
           ElMessage.success(this.$t('childhoodMoments.generateSuccess'))

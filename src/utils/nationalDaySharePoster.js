@@ -1,5 +1,5 @@
 import QRCodeStyling from 'qr-code-styling'
-import { dataUrlToBlob, loadImage } from '@/utils/lassoCrop'
+import { loadImage } from '@/utils/lassoCrop'
 const PAPER = '#fff3da'
 const INK = '#47291f'
 const SERIF = '"Songti SC", "STSong", "SimSun", serif'
@@ -86,9 +86,8 @@ function paintStory(ctx, story) {
   }
 }
 
-export async function drawNationalDaySharePoster({ heroSrc, story = '', width = 1080 } = {}) {
-  if (!heroSrc) throw new Error('缺少插画')
-  const [hero] = await Promise.all([readImage(heroSrc), document.fonts?.ready])
+let stampPromise
+async function buildStamp() {
   const qr = new QRCodeStyling({
     width: 210, height: 210, type: 'canvas', data: 'https://kidstory.cc/newyear', margin: 26,
     qrOptions: { errorCorrectionLevel: 'M' },
@@ -100,14 +99,9 @@ export async function drawNationalDaySharePoster({ heroSrc, story = '', width = 
   let qrImage
   try { qrImage = await loadImage(qrUrl) } finally { URL.revokeObjectURL(qrUrl) }
 
-  const canvas = canvasOf(width, Math.round(width * 4 / 3))
+  const canvas = canvasOf(1080, 1440)
   const ctx = canvas.getContext('2d')
-  ctx.scale(width / 1080, width / 1080)
   paintStamp(ctx)
-  const scale = Math.min(800 / hero.width, 682 / hero.height)
-  const w = hero.width * scale
-  const h = hero.height * scale
-  ctx.drawImage(hero, 540 - w / 2, 600 - h / 2, w, h)
   ctx.drawImage(qrImage, 130, 978, 210, 210)
   ctx.fillStyle = '#993322'
   ctx.font = '25px Georgia, serif'
@@ -116,21 +110,41 @@ export async function drawNationalDaySharePoster({ heroSrc, story = '', width = 
   ctx.fillText('—  2027  —', 235, 1248)
   ctx.fillStyle = '#dfbd90'
   ctx.fillRect(362, 990, 1, 276)
-  paintStory(ctx, story)
-  return canvas.toDataURL('image/png')
+  return canvas
 }
 
-/** 用本地 blob 下载，避免超长 data URL 被浏览器当成页面打开。 */
-export function downloadPostcard(dataUrl, filename = 'newyear-postcard.png') {
-  if (!dataUrl || !dataUrl.startsWith('data:')) return false
-  const blob = dataUrlToBlob(dataUrl)
-  const url = URL.createObjectURL(blob)
+export function prepareStamp() {
+  if (!stampPromise) stampPromise = buildStamp().catch(error => {
+    stampPromise = null
+    throw error
+  })
+  return stampPromise
+}
+
+export async function drawNationalDaySharePoster({ heroSrc, story = '', width = 1080 } = {}) {
+  if (!heroSrc) throw new Error('缺少插画')
+  const [hero, stamp] = await Promise.all([readImage(heroSrc), prepareStamp()])
+  const canvas = canvasOf(width, Math.round(width * 4 / 3))
+  const ctx = canvas.getContext('2d')
+  ctx.scale(width / 1080, width / 1080)
+  ctx.drawImage(stamp, 0, 0)
+  const scale = Math.min(800 / hero.width, 682 / hero.height)
+  const w = hero.width * scale
+  const h = hero.height * scale
+  ctx.drawImage(hero, 540 - w / 2, 600 - h / 2, w, h)
+  paintStory(ctx, story)
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG export failed')), 'image/png')
+  })
+}
+
+export function downloadPostcard(url, filename = 'newyear-postcard.png') {
+  if (!url?.startsWith('blob:')) return false
   const link = document.createElement('a')
   link.href = url
   link.download = filename
   document.body.appendChild(link)
   link.click()
   link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500)
   return true
 }

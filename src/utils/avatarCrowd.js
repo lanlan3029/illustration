@@ -53,13 +53,16 @@ export function makeSeededJitter(seed) {
 export function createPersonFromPicture(item, index = 0) {
   const id = String(item._id || item.id || `childhood-picture-${index}`)
   const seed = hashSeed(id)
+  const imageUrl = resolvePictureUrl(item, 'wall')
+  const postcardUrl = resolvePictureUrl(item)
   const note = (item.description || '').trim() || (item.title || '').trim()
   return {
     id,
     createdAt: item.createdAt ? new Date(item.createdAt).getTime() : 0,
     note,
     title: item.title || '',
-    imageUrl: resolvePictureUrl(item),
+    imageUrl,
+    postcardUrl: postcardUrl === imageUrl ? '' : postcardUrl,
     isSeed: true,
     jitter: makeSeededJitter(seed),
     visible: false,
