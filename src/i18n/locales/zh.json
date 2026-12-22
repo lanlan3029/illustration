@@ -3322,7 +3322,7 @@
       "比如，奶奶教我包饺子，我把面团捏成了小兔子。"
     ],
     "communityLive": "记忆中的年味",
-    "communityTime": "已收集 {count} 幅插画 · {time}",
+    "galleryTotal": "共 {count} 幅年味插画",
     "pleaseLogin": "请先登录后再生成插画",
     "sceneRequired": "写一件过年趣事吧",
     "quotaExceeded": "免费次数已用完，登录解锁更多免费次数吧！",

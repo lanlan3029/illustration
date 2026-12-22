@@ -106,7 +106,7 @@
             <div class="moment-panel__stats-meta">
               <span class="moment-panel__stats-live">{{ $t('nationalDayMoments.communityLive') }}</span>
               <span class="moment-panel__stats-time">{{
-                $t('nationalDayMoments.communityTime', { count: sceneCount, time: communityTimeLabel })
+                $t('nationalDayMoments.galleryTotal', { count: sceneCount })
               }}</span>
             </div>
           </a>
@@ -190,8 +190,6 @@ export default {
       showTraditions: false,
       sceneCount: 0,
       sceneAvatars: [],
-      communityClock: Date.now(),
-      clockTimer: null,
       apiBaseUrl: process.env.VUE_APP_API_BASE_URL || '',
       wxShareReady: false,
     }
@@ -239,12 +237,6 @@ export default {
     highlightPictureId() {
       return this.$route.query.mine || localStorage.getItem(MY_PICTURE_ID_KEY) || ''
     },
-    communityTimeLabel() {
-      const d = new Date(this.communityClock)
-      const hh = String(d.getHours()).padStart(2, '0')
-      const mm = String(d.getMinutes()).padStart(2, '0')
-      return `${hh}:${mm}`
-    },
   },
   watch: {
     isLogin() {
@@ -273,9 +265,6 @@ export default {
       // ignore private mode
     }
     this.initWeChatShare()
-    this.clockTimer = setInterval(() => {
-      this.communityClock = Date.now()
-    }, 60000)
     this.placeholderTimer = setInterval(() => {
       if (this.subjectScene.trim()) return
       this.placeholderIndex = (this.placeholderIndex + 1) % this.scenePlaceholderList.length
@@ -283,7 +272,6 @@ export default {
   },
   beforeUnmount() {
     clearInterval(this.placeholderTimer)
-    clearInterval(this.clockTimer)
   },
   methods: {
     async scrollToWall() {
@@ -301,9 +289,12 @@ export default {
       this.postcardOpen = true
     },
     onCrowdUpdate(payload) {
-      this.memories = (payload?.memories || []).filter(person => !person.editorial)
-      this.sceneCount = this.memories.length
-      this.sceneAvatars = this.memories.slice(0, 6).map(person => person.imageUrl)
+      const illustrations = (payload?.memories || []).filter(person => person.imageUrl)
+      this.memories = illustrations.filter(person => !person.editorial)
+      this.sceneCount = illustrations.length
+      this.sceneAvatars = this.memories.concat(illustrations.filter(person => person.editorial))
+        .slice(0, 6)
+        .map(person => person.avatarUrl || person.imageUrl)
       this.memoriesReady = true
       const sharedId = String(this.$route.query.mine || '')
       if (!sharedId || this.selectedMemory) return
