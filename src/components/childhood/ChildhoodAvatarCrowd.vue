@@ -178,6 +178,7 @@ export default {
       type: String,
       default: '',
     },
+    decorations: { type: Array, default: null },
     pictureType: {
       type: String,
       default: '',
@@ -226,7 +227,8 @@ export default {
       return this.people.find(person => person.tipOpen)
     },
     doodles() {
-      return placeDoodles(Object.values(this.positions), this.stageWidth, this.stageHeight, this.galleryTitle ? wallPlants : this.doodleIcons)
+      const icons = this.decorations || (this.galleryTitle ? wallPlants : this.doodleIcons)
+      return placeDoodles(Object.values(this.positions), this.stageWidth, this.stageHeight, icons)
     },
   },
   watch: {

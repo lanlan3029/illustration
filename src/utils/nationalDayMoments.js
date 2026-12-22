@@ -1,3 +1,5 @@
+import { CHILDHOOD_MATTING_BG } from './childhoodMoments'
+
 /** 2027 春节年味收集 — 预置插画与生图文案 */
 
 export const NATIONAL_DAY_PICTURE_TYPE = 'newyear'
@@ -8,7 +10,7 @@ export const SHARE_STORY_KEY = 'newyear_2027_share_story'
 
 const SHARE_TITLE_MAX = 28
 
-export const NATIONAL_DAY_STYLE_PROMPT = `Chinese Spring Festival, candy-colored naive picture book illustration. Paint ONE compact square vignette of the described activity. Matte opaque gouache and paint markers, slightly uneven organic edges, subtle paper grain. Chunky two-to-three-head-tall figures, pink round cheeks, tiny dot eyes, curved smiles, mitten hands. Strawberry pink, coral red, butter yellow, periwinkle and warm brown flat shapes. Pure white background, sparse tiny square confetti, generous white margins. Keep the key gesture and festive props clear. No outlines except faces, gradients, shadows, realistic lighting, 3D, typography, panels, borders or watermarks. Scene:`
+export const NATIONAL_DAY_STYLE_PROMPT = `Chinese Spring Festival, candy-colored naive picture book illustration. Paint ONE compact square vignette of the described activity. Matte opaque gouache and paint markers, slightly uneven organic edges, subtle paper grain. Chunky two-to-three-head-tall figures, pink round cheeks, tiny dot eyes, curved smiles, mitten hands. Peach, coral red, butter yellow, periwinkle and warm brown flat shapes. Draw only the complete group and essential hand-held or adjacent festive props, centered with a small clear margin. No backdrop, landscape, room, ground plane, scattered confetti or detached decorations. Use a completely flat solid ${CHILDHOOD_MATTING_BG.hex} matte everywhere outside the subject and inside all gaps between limbs and props. Reserve this color for removal only. No magenta, fuchsia or hot pink on the subject. Apply paper grain only to the subject. Keep the key gesture and festive props clear. No outlines except faces, gradients, shadows, realistic lighting, 3D, typography, panels, borders or watermarks. Scene:`
 
 export function buildNationalDayPrompt(scene) {
   const text = (scene || '').trim()

@@ -2,12 +2,31 @@
   <div class="moment-page">
     <section class="moment-split">
       <div class="moment-split__left">
-        <div class="traditions">
+        <section v-if="isLogin" v-show="!showTraditions" id="newyear-wall" class="wall">
+          <ChildhoodAvatarCrowd
+            ref="crowdRef"
+            :empty-text="$t('nationalDayMoments.wallEmpty')"
+            :load-error-text="$t('nationalDayMoments.wallError')"
+            :gallery-title="$t('nationalDayMoments.galleryLabel')"
+            variant="hero"
+            :picture-type="pictureType"
+            :decorations="festiveDecorations"
+            :use-local-crowd="false"
+            :scene-aspect="1"
+            :highlight-id="highlightPictureId"
+            @count-change="onCrowdUpdate"
+            @select-memory="selectMemory"
+          />
+        </section>
+        <div v-if="!isLogin || showTraditions" class="traditions">
           <img src="@/assets/newyear-2027.webp" alt="" />
           <button v-for="item in writingPrompts" :key="item.label" type="button"
             :aria-label="item.label" :title="item.label" :disabled="generating"
             @click="usePrompt(item.text)" />
         </div>
+        <button v-if="isLogin" type="button" class="wall-toggle" @click="showTraditions = !showTraditions">
+          {{ $t(showTraditions ? 'nationalDayMoments.galleryLabel' : 'nationalDayMoments.traditionsLabel') }}
+        </button>
       </div>
 
       <aside class="moment-split__right">
@@ -96,21 +115,6 @@
       <h2>{{ $t('nationalDayMoments.galleryLabel') }}</h2>
       <button type="button" class="open-card" @click="$store.commit('showMask')">{{ $t('nationalDayMoments.loginWall') }}</button>
     </section>
-    <section v-else id="newyear-wall" class="wall" :class="{ compact: !sceneCount }">
-        <ChildhoodAvatarCrowd
-          ref="crowdRef"
-          :empty-text="$t('nationalDayMoments.wallEmpty')"
-          :load-error-text="$t('nationalDayMoments.wallError')"
-          :gallery-title="$t('nationalDayMoments.galleryLabel')"
-          variant="hero"
-          :picture-type="pictureType"
-          :use-local-crowd="false"
-          :scene-aspect="1"
-          :highlight-id="highlightPictureId"
-          @count-change="onCrowdUpdate"
-          @select-memory="selectMemory"
-        />
-    </section>
     <NationalDayPostcard
       v-model="postcardOpen"
       :memory="activeMemory"
@@ -130,9 +134,8 @@ import {
   extractPictureRecord,
   resolvePictureUrl,
 } from '@/utils/childhoodPictureApi'
-import { loadImageBlob } from '@/utils/canvasImageCompose'
-import { canvasToDataUrl } from '@/utils/canvasMatting'
-import { loadImage } from '@/utils/lassoCrop'
+import { canvasToDataUrl, matChildhoodCutoutFromUrl } from '@/utils/canvasMatting'
+import { CHILDHOOD_MATTING_BG } from '@/utils/childhoodMoments'
 import {
   postCreateCharacter,
   isCreateCharacterResponseOk,
@@ -166,9 +169,14 @@ export default {
       savedImageUrl: '',
       savedStory: '',
       pictureType: NATIONAL_DAY_PICTURE_TYPE,
+      festiveDecorations: [
+        'firework', 'packet', 'confetti', 'orange', 'firework', 'confetti',
+        'packet', 'firework', 'orange', 'confetti', 'firework', 'packet',
+      ].map((name, index) => ({ key: name + index, url: '/images/newyear/' + name + '.svg' })),
       generating: false,
       placeholderIndex: 0,
       placeholderTimer: null,
+      showTraditions: false,
       sceneCount: 0,
       sceneAvatars: [],
       communityClock: Date.now(),
@@ -237,6 +245,7 @@ export default {
     isLogin() {
       this.memoriesReady = false
       this.memories = []
+      this.showTraditions = false
       this.sceneCount = 0
       this.sceneAvatars = []
       this.selectedMemory = null
@@ -272,7 +281,9 @@ export default {
     clearInterval(this.clockTimer)
   },
   methods: {
-    scrollToWall() {
+    async scrollToWall() {
+      this.showTraditions = false
+      await this.$nextTick()
       this.$el.querySelector('#newyear-wall')?.scrollIntoView({ behavior: 'smooth' })
     },
     selectMemory(memory) {
@@ -312,20 +323,6 @@ export default {
       this.$store.commit('showMask')
       return false
     },
-    async imageUrlToDataUrl(url) {
-      const blob = await loadImageBlob(url, { http: this.$http, apiBaseUrl: this.apiBaseUrl })
-      const objectUrl = URL.createObjectURL(blob)
-      try {
-        const image = await loadImage(objectUrl)
-        const canvas = document.createElement('canvas')
-        canvas.width = image.naturalWidth || image.width
-        canvas.height = image.naturalHeight || image.height
-        canvas.getContext('2d').drawImage(image, 0, 0)
-        return canvasToDataUrl(canvas)
-      } finally {
-        URL.revokeObjectURL(objectUrl)
-      }
-    },
     async shareMoment() {
       if (!this.generatedPrompt) {
         ElMessage.warning(this.$t('nationalDayMoments.sceneRequired'))
@@ -359,8 +356,15 @@ export default {
           return
         }
         const result = responseData.message
-        const imageUrl = resolveGenerationImageUrl(result, this.apiBaseUrl)
-        if (!imageUrl) throw new Error('no image url')
+        const sourceUrl = resolveGenerationImageUrl(result, this.apiBaseUrl)
+        if (!sourceUrl) throw new Error('no image url')
+        const cutout = await matChildhoodCutoutFromUrl(sourceUrl, CHILDHOOD_MATTING_BG, {
+          http: this.$http,
+          apiBaseUrl: this.apiBaseUrl,
+        })
+        const imageUrl = canvasToDataUrl(cutout)
+        this.showTraditions = false
+        await this.$nextTick()
 
         const previewId = `nd-${Date.now()}`
         const title = buildNationalDayPictureTitle(sceneText)
@@ -370,7 +374,7 @@ export default {
           title,
           description: sceneText,
           createdAt,
-          content: /^https?:\/\//i.test(imageUrl) ? imageUrl : '',
+          content: imageUrl,
         }
         this.selectedMemory = {
           id: previewId,
@@ -388,10 +392,9 @@ export default {
         })
 
         let pictureId = ''
-        let storedUrl = /^https?:\/\//i.test(imageUrl) ? imageUrl : ''
+        let storedUrl = imageUrl
         try {
-          const dataUrl = await this.imageUrlToDataUrl(imageUrl)
-          const response = await uploadPictureElement(this.$http, dataUrl, {
+          const response = await uploadPictureElement(this.$http, imageUrl, {
             title,
             type: NATIONAL_DAY_PICTURE_TYPE,
             desc: sceneText,
@@ -433,7 +436,7 @@ export default {
         }
         if (pictureId) ElMessage.success(this.$t('nationalDayMoments.generateSuccess'))
         else ElMessage.warning(this.$t('nationalDayMoments.saveFailed'))
-        this.postcardOpen = true
+        await this.scrollToWall()
         this.applyWeChatShare()
       } catch (err) {
         console.error('[NationalDay] shareMoment failed', err)
@@ -645,7 +648,7 @@ export default {
 .moment-split { grid-template-columns: 56% 44%; }
 .moment-split__left { justify-content:center; align-items:center; padding:14px; height:auto; }
 
-.moment-split__left {background:#fff3d6;}
+.moment-split__left {background:#fff3d6;flex-direction:column;gap:12px;}
 .traditions {position:relative; width:min(100%,max(480px,calc(100dvh - 155px))); aspect-ratio:1;}
 .traditions img {width:100%;display:block;mask-image:radial-gradient(ellipse 73% 73%,black 90%,transparent);}
 .traditions button {
@@ -693,8 +696,8 @@ export default {
 .login-link { display:block; margin:8px auto 0; padding:6px; background:none; border:0; color:#fff; text-decoration:underline; text-underline-offset:4px; font:inherit; cursor:pointer; }
 .wall-login {padding:26px;text-align:center;}
 .wall-login .open-card {background:#ffeae6;margin:12px;}
-.wall.compact {height:260px;min-height:0;}
-.wall {height:80dvh; min-height:440px; scroll-margin-top:60px; padding:24px; background:white;}
+.wall {display:flex;width:100%;height:var(--moment-stage-height);min-height:440px;scroll-margin-top:60px;}
+.wall-toggle {padding:8px 18px;border:1px solid currentColor;border-radius:20px;background:none;color:var(--moment-accent-deep);cursor:pointer;}
 @media(max-width:850px) {
  .traditions {width:100%;}
  .moment-split { display:flex; flex-direction:column; }
@@ -704,6 +707,6 @@ export default {
  .moment-panel__title::after {height:28px;}
  .moment-form__shortcut {display:none;}
  .memory-prompts button {padding:8px; font-size:14px;}
- .wall {padding:12px;}
+ .wall {height:65dvh;}
 }
 </style>
