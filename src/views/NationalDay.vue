@@ -5,6 +5,7 @@
         <section v-if="isLogin" v-show="!showTraditions" id="newyear-wall" class="wall">
           <ChildhoodAvatarCrowd
             ref="crowdRef"
+            wave
             :empty-text="$t('nationalDayMoments.wallEmpty')"
             :load-error-text="$t('nationalDayMoments.wallError')"
             :gallery-title="$t('nationalDayMoments.galleryLabel')"
@@ -110,6 +111,13 @@
               }}</span>
             </div>
           </a>
+          <button v-if="canLocate" type="button" class="locate-story" @click="locateMine">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/>
+              <path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>
+            </svg>
+            {{ $t('nationalDayMoments.locate') }}
+          </button>
           </div>
         </div>
       </aside>
@@ -168,6 +176,7 @@ export default {
       postcardOpen: false,
       lastMemory: null,
       memoriesReady: false,
+      locateOverride: '',
       savedPictureId: '',
       savedImageUrl: '',
       savedStory: '',
@@ -227,11 +236,15 @@ export default {
       return buildNationalDayPrompt(this.subjectScene)
     },
     highlightPictureId() {
-      return this.$route.query.mine || localStorage.getItem(MY_PICTURE_ID_KEY) || ''
+      return this.locateOverride || String(this.$route.query.mine || this.savedPictureId || '')
+    },
+    canLocate() {
+      return this.savedPictureId && this.memories.some(m => String(m.id) === this.savedPictureId)
     },
   },
   watch: {
     isLogin() {
+      this.locateOverride = ''
       this.memoriesReady = false
       this.memories = []
       this.showTraditions = false
@@ -241,6 +254,9 @@ export default {
       this.postcardOpen = false
     },
     '$route.query.mine'() {
+      this.locateOverride = ''
+      this.showTraditions = false
+      this.postcardOpen = false
       this.selectedMemory = null
     },
     activeMemory() {
@@ -266,10 +282,19 @@ export default {
     clearInterval(this.placeholderTimer)
   },
   methods: {
+    async locateMine() {
+      this.locateOverride = this.savedPictureId
+      this.selectedMemory = this.memories.find(m => String(m.id) === this.savedPictureId)
+      await this.scrollToWall()
+      this.$refs.crowdRef?.focusPersonById(this.savedPictureId)
+    },
     async scrollToWall() {
       this.showTraditions = false
       await this.$nextTick()
-      this.$el.querySelector('#newyear-wall')?.scrollIntoView({ behavior: 'smooth' })
+      if (window.matchMedia('(max-width: 850px)').matches) {
+        const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+        this.$el.querySelector('#newyear-wall')?.scrollIntoView({ behavior, block: 'center' })
+      }
     },
     selectMemory(memory) {
       this.selectedMemory = memory
@@ -279,15 +304,12 @@ export default {
       const illustrations = (payload?.memories || []).filter(person => person.imageUrl)
       this.memories = illustrations
       this.sceneCount = illustrations.length
-      this.sceneAvatars = illustrations.slice()
-        .sort((a, b) => Number(!!a.editorial) - Number(!!b.editorial))
+      this.sceneAvatars = illustrations.filter(p => !p.editorial).concat(illustrations.filter(p => p.editorial))
         .slice(0, 6)
         .map(person => person.avatarUrl || person.imageUrl)
-      this.memoriesReady = true
-      const sharedId = String(this.$route.query.mine || '')
-      if (!sharedId || this.selectedMemory) return
-      const shared = this.memories.find((memory) => String(memory.id) === sharedId)
-      if (shared) this.selectMemory(shared)
+      const firstLoad = !this.memoriesReady && illustrations.length
+      this.memoriesReady = Boolean(illustrations.length || payload?.failed)
+      if (firstLoad && illustrations.some(m => String(m.id) === this.highlightPictureId)) this.scrollToWall()
     },
     startWriting() {
       this.$nextTick(() => {
@@ -420,6 +442,7 @@ export default {
         this.subjectScene = ''
         this.savedImageUrl = storedUrl
         this.savedStory = sceneText
+        this.locateOverride = pictureId || previewId
         this.savedPictureId = pictureId
         try {
           localStorage.setItem(STORAGE_KEY, storedUrl)
@@ -688,6 +711,12 @@ export default {
 .moment-panel__stats-live {font-size:15px;}
 .open-card {margin:0 auto 16px; background:white; border:0; border-radius:24px; padding:10px 18px; color:#bd332a; cursor:pointer;}
 .login-link { display:block; margin:8px auto 0; padding:6px; background:none; border:0; color:#fff; text-decoration:underline; text-underline-offset:4px; font:inherit; cursor:pointer; }
+.locate-story {
+  display:flex;align-items:center;gap:6px;margin:12px auto 0;padding:7px 15px;
+  border:1px solid #ffdf91;border-radius:20px;background:transparent;color:#fff3c3;
+  font:inherit;font-size:14px;cursor:pointer;
+}
+.locate-story:hover,.locate-story:focus-visible {background:#ffe28c;color:#8b261d;}
 .wall-login {padding:26px;text-align:center;}
 .wall-login .open-card {background:#ffeae6;margin:12px;}
 .wall {display:flex;width:100%;height:var(--moment-stage-height);min-height:440px;scroll-margin-top:60px;}

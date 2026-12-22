@@ -61,6 +61,7 @@
           type="button"
           class="scene-gallery__item"
           :class="{
+            'wave-target': wave && person.id === waveTarget,
             'scene-gallery__item--in': person.visible,
             'scene-gallery__item--tip': person.tipOpen,
             'scene-gallery__item--focus': person.id === focusPersonId,
@@ -86,6 +87,7 @@
           <div v-else class="scene-gallery__text-chip">
             {{ person.note ? person.note.slice(0, 2) : '…' }}
           </div>
+          <span v-if="wave && person.id === waveTarget" :key="sparkleKey" class="gold-rays" aria-hidden="true">✦</span>
         </button>
         </div>
       </div>
@@ -113,6 +115,7 @@ import {
   makeSeededJitter,
   saveCrowdToStorage,
 } from '@/utils/avatarCrowd'
+import { layoutNewYearWave } from '@/utils/newYearWave.mjs'
 import { layoutGalleryScenes } from '@/utils/childhoodSceneLayout'
 import { selectDoodles, placeDoodles } from '@/utils/childhoodDoodles.mjs'
 
@@ -174,6 +177,7 @@ export default {
       default: 'default',
       validator: (v) => ['default', 'hero'].includes(v),
     },
+    wave: Boolean,
     highlightId: {
       type: String,
       default: '',
@@ -220,6 +224,8 @@ export default {
       isExpanded: false,
       focusPersonId: null,
       prefersReducedMotion: false,
+      waveTarget: '',
+      sparkleKey: 0,
       pendingAnchorId: '',
       didInitialFocus: false,
     }
@@ -235,7 +241,12 @@ export default {
   },
   watch: {
     highlightId(next) {
-      if (next && this.people.length) {
+      if (this.wave && !next) {
+        this.waveTarget = ''
+        this.relayout()
+        return
+      }
+      if (next && this.people.length && next !== this.waveTarget) {
         this.focusPersonById(next, { animate: false })
       }
     },
@@ -306,6 +317,13 @@ export default {
       if (!id) return
       const person = this.people.find((p) => String(p.id) === String(id))
       if (!person) return
+      if (this.wave) {
+        this.waveTarget = person.id
+        this.sparkleKey++
+        this.relayout()
+        this.$nextTick(() => this.scrollToPerson(person.id, animate))
+        return
+      }
       this.$nextTick(() => {
         this.scrollToPerson(id, animate)
         if (animate) {
@@ -315,12 +333,13 @@ export default {
     },
 
     maybeFocusHighlight() {
-      const id = this.pendingAnchorId || this.highlightId
+      const id = this.pendingAnchorId || this.waveTarget || this.highlightId
       if (!id || this.didInitialFocus) return
       const person = this.people.find((p) => String(p.id) === String(id))
       if (!person) return
       this.didInitialFocus = true
       this.pendingAnchorId = ''
+      if (this.wave) return this.focusPersonById(id, { animate: false })
       this.$nextTick(() => {
         this.scrollToPerson(id, false)
         this.runFocusSequence(person)
@@ -331,6 +350,7 @@ export default {
       clearTimeout(this.resizeTimer)
       this.resizeTimer = setTimeout(() => {
         this.relayout()
+        if (this.waveTarget) this.$nextTick(() => this.scrollToPerson(this.waveTarget, false))
         if (this.focusPersonId) {
           this.scrollToPerson(this.focusPersonId, false)
         }
@@ -430,6 +450,11 @@ export default {
           tipOpen: false,
         }))
         : []
+      // A generation can finish while the initial paginated gallery is still loading.
+      if (this.wave && !this.didInitialFocus && this.people.length) {
+        const loaded = new Set(seedPeople.map(p => p.id))
+        seedPeople.push(...this.people.filter(p => !loaded.has(p.id)))
+      }
       this.people = [...seedPeople, ...userPeople]
       if (this.prepareImage) this.prepareStoredImages(this.people)
       this.warmPeople(this.people)
@@ -447,7 +472,9 @@ export default {
     },
 
     async prepareStoredImages(people) {
-      for (const person of people) {
+      const priority = people.find(person => person.id === this.highlightId)
+      const queue = priority ? [priority, ...people.filter(person => person !== priority)] : people
+      for (const person of queue) {
         if (this.stopPreparing) return
         const url = person.imageUrl
         if (person.editorial || !url || url.startsWith('data:')) continue
@@ -497,9 +524,9 @@ export default {
     relayout() {
       const wrap = this.$refs.wrapRef
       const width = wrap?.clientWidth || 360
-      const { height, positions } = layoutGalleryScenes(this.people, width, {
-        sceneAspect: this.sceneAspect,
-      })
+      const { height, positions } = this.wave
+        ? layoutNewYearWave(this.people, width, wrap?.clientHeight || 0, this.waveTarget)
+        : layoutGalleryScenes(this.people, width, { sceneAspect: this.sceneAspect })
       this.stageHeight = height
       this.stageWidth = width
       this.positions = Object.fromEntries(positions.map((p) => [p.id, p]))
@@ -789,6 +816,21 @@ export default {
   opacity: 1;
   transform: translate3d(0, 0, 0) rotate(var(--item-rotate, 0deg)) scale(var(--base-scale, 1));
 }
+
+.wave-target::before {
+  content: ''; position: absolute; inset: -10%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, #ffc43f70, #ffdb6750 60%, transparent);
+}
+.gold-rays {
+  position:absolute; inset:0; pointer-events:none; text-align:left; color:#ed9b13;
+  font: 30px/1 Georgia, serif; text-shadow:0 1px 2px #fff;
+  animation: newyear-glint .65s ease-in-out .35s 2;
+}
+.gold-rays::before, .gold-rays::after { content:'✦'; position:absolute; color:#ffbd28; }
+.gold-rays::before {right:2%; top:15%; font-size:22px;}
+.gold-rays::after {left:4%; bottom:8%; font-size:18px;}
+@keyframes newyear-glint { 50% {opacity:.35;transform:scale(.91);} }
+@media (prefers-reduced-motion:reduce) { .gold-rays {animation:none;} }
 
 .scene-gallery__item--dim {
   opacity: 0.45;
